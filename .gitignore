@@ -1,0 +1,9 @@
+node_modules/
+.next/
+playwright-report/
+test-results/
+screenshots/
+recordings/
+.env*
+!.env.example
+*.tsbuildinfo

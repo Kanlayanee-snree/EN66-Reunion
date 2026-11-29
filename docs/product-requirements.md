@@ -1,0 +1,51 @@
+# Product requirements
+
+## Purpose and boundaries
+
+“EN66: คืนนี้มีเรื่อง” is a mobile-first fictional reunion adventure and preference study for roughly 501–800 Engineering cohort 66 students at Thammasat University. The result may inform an attendee-funded reunion after examinations/final projects. It is not a reservation, confirmed event, prize promise, or artist booking.
+
+Phase 1 provides a local introduction: a post-project room, a message from a future group chat, an invitation, and a boundary before future registration. It collects no name, major, student-ID suffix, survey result, identity, or analytics.
+
+Phase 1.1 follows five beats: submit the fictional final project, the first night without deadlines, a future group chat, a mysterious invitation, and a decision to imagine the reunion. Both sets of three narrative choices converge; they are not survey questions.
+
+Phase 1.2 presents the conversation in a responsive panel with ordered automatic playback, pause/resume, speed selection and safe skips. Playback stops at fictional submission, notification, invitation, narrative choices and the registration boundary. The story text is immediately visible; controls remain keyboard accessible.
+
+Phase 2 locally requests name/nickname and a provisional major. An optional Lucky Draw interest toggle asks for exactly four student-ID digits as a string; disabling it clears those digits. This is a fictional, in-memory preview, not registration for an event or an actual draw. The pass shows name, major and the configured bear, never ID digits. The five dressing-room outfits are avatar cosmetics and are not Q5 or any other survey answer. Party Glam is a short lavender A-line dress with bow details; its reaction is “วันนี้ขอสวยไว้ก่อน เรื่องอื่นค่อยว่ากัน”.
+
+Phase 3 replaces the provisional major catalog with the approved eleven options, in the order in `registration.ts`; there is no Other option. The local draft has ten fictional scenes, 30 planning questions (one conditional on artist input), four selected short encounters and a completion boundary. The event is fictional and fixed at 18:00–22:00. The implementation is not yet the complete Phase 3 experience; see handoff. The precise implemented wording, options and limits are in [the question catalog](phase3-question-catalog.md).
+
+Future Dream Party Board (approved concept, not implemented): interactive word clouds, bubble boards, sticker walls, and question-appropriate visualizations showing all options, percentages, and respondent counts.
+
+## Approved story baseline
+
+| Act | Beat | Core question(s) |
+| --- | --- | --- |
+| 0 | Mysterious invitation from “EN66 Official (มั้ง)”; future registration explains privacy and conditional prize eligibility. | Future inputs: full name, major, last four student-ID digits (string only; not authentication). |
+| 1 | Group chat wakes up. | Q1 initial reaction; Q2 timing after exams/projects, short break, before work, or flexible. |
+| 2 | Mysterious shuttle. | Q3 hotel ballroom/outdoor festival/event hall/campus; Q4 location and transport. |
+| 3 | Pretending to be rich. | Q5 gala/smart casual/retro/workshop shirt/fancy dress/unrestricted. |
+| 4 | Party doors open. | Q6 first activity: food, photos, friends, stage, prize registration, or seat. |
+| 5 | Food war. | Q7 food format; Q8 beverage, with non-alcoholic options and separately paid alcohol only where legal. |
+| 6 | Lights out; concert stage. | Q9 up to 3 genres; Q10 optional ranked dream artists up to 3; Q11 famous artist/cover band/DJ/student/no concert. Never imply a booking. |
+| 7 | Activity inventory. | Q12 spend three energy tickets across concert, photo booth, awards, lucky draw, engineering battle, meme cinema, open mic, chill zone. |
+| 8 | Optional funny random encounters. | Friendship, unfamiliar classmates, university life, light fictional romance; never real crush identity. |
+| 9 | Treasurer calculator boss. | Q13 comfortable ticket budget; Q14 maximum; Q15 feature sacrifice; Q16 extra willingness for favorite artist. |
+| 10 | Fictional dream-party poster. | Summary only. |
+| 11 | Fiction might become real. | Q17 conditional attendance intent; Q18 up to 3 attendance factors; clearly not reservation. |
+| 12 | Personality reveal. | Behavioral scoring only: หนูแดกงบ, แมวคอแตก, หมึกทุกภาค, คาปิแบตหมด, แรคคูนสายลุ้น, กบสร้างคอนเทนต์. |
+| 13 | Private Mystery Pass and teaser. | No admission, prize, or event guarantee. |
+
+Budget choices: up to THB 300; 301–500; 501–700; 701–1,000; 1,001–1,500; 1,501–2,000; above 2,000; unsure/not ready. Never shame financial choices.
+
+After the story unlock only Random Encounter, opt-in cross-major Connection System, and Avatar Studio. Event-day-only: QR check-in, cohort missions, shared projector avatars, live reactions, lucky draws, Final Frame. Standalone arcade mini-games are excluded.
+
+## Unconfirmed decisions
+
+- Official Engineering cohort-66 major list and eligible population.
+- Prize rules, eligibility, funding, terms, and legal review.
+- Identity-verification approach; ID suffix cannot authenticate anyone.
+- Event feasibility, ticket price, artist, venue, alcohol policy, date, and organizer authority.
+# Phase 3 completion update
+
+System text and questions should address the player as คุณ; natural character dialogue can use เรา, แก and nicknames. Theme is required editable free text, with “ไม่เจาะจง” supported. Its ranked suggestion heading is “เพื่อน ๆ คุณสนใจสิ่งนี้”. Artist suggestions follow the same editable pattern. Local lists are explicitly sample data, never actual responses; actual rankings require a future approved source and respondent counts. The current prototype has no backend or transmission. See the handoff for incomplete acceptance criteria.
+
