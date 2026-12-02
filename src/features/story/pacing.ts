@@ -3,6 +3,10 @@ export function readingDelay(text: string, speed: Speed): number {
   const count = Array.from(new Intl.Segmenter("th", { granularity: "grapheme" }).segment(text)).length;
   return Math.round(Math.min(7000, Math.max(1800, 1000 + count * 85)) / speed);
 }
+/** Include all visible story lines when estimating automatic reading time. */
+export function scenePassage(base:string,extras:readonly (string|null|undefined)[]):string {
+  return [base,...extras].filter((part):part is string=>Boolean(part)).join(" ");
+}
 /** Longer passive scene passages retain the same grapheme-based pace with a higher cap. */
 export function sceneReadingDelay(text:string, speed:Speed):number {
   const count=Array.from(new Intl.Segmenter("th",{granularity:"grapheme"}).segment(text)).length;

@@ -5,6 +5,16 @@ import { AvatarRenderer } from "./avatar-renderer";
 import { accessoryOptions, expressionOptions, furOptions, outfitOptions } from "./config";
 
 describe("avatar layer combinations", () => {
+  it("uses a shared curved forearm contour for each outfit without rectangular crop edges", () => {
+    for (const outfit of outfitOptions) {
+      const markup=renderToStaticMarkup(<AvatarRenderer config={{fur:"light",outfit:outfit.id,expression:"blank",accessory:"none"}} />);
+      expect(markup).toContain('data-avatar-template="bear-1024x1536"');
+      expect(markup).toContain('data-layer="garment-front"');
+      expect(markup).toContain('data-layer="forearms"');
+      expect(markup).toContain('data-mask="forearm-contours"');
+      expect(markup).not.toContain('M145 820 H316 V1125 H145 Z');
+    }
+  });
   it("renders all 400 supported configurations using the same body and layers", () => {
     let count = 0;
     for (const fur of furOptions) for (const outfit of outfitOptions) for (const expression of expressionOptions) for (const accessory of accessoryOptions) {
@@ -16,4 +26,13 @@ describe("avatar layer combinations", () => {
     }
     expect(count).toBe(400);
   });
+  it("uses distinct satin gradient IDs when multiple glam avatars render together", () => {
+    const config={fur:"light",outfit:"glam",expression:"blank",accessory:"none"} as const;
+    const markup=renderToStaticMarkup(<><AvatarRenderer config={config}/><AvatarRenderer config={config}/></>);
+    const ids=[...markup.matchAll(/<linearGradient id="([^"]+)"/g)].map(match=>match[1]);
+    expect(ids).toHaveLength(2);
+    expect(new Set(ids).size).toBe(2);
+    for (const id of ids) expect(markup).toContain(`url(#${id})`);
+  });
+
 });

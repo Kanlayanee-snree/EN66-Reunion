@@ -29,3 +29,99 @@ Current consolidated verification: 77 unit tests, typecheck, lint, build and 28 
 
 - PASS (focused): optional prompts no longer interrupt the main path; the post-game editor validates explicit changes and retains unanswered optional answers as absent. Two focused production Chromium paths exercised editing and replay; consolidated verification passed 80 unit tests, typecheck, lint, build, and 28 production Chromium tests, with two optional timing-only tests skipped.
 - Incomplete: visual scene redesign, richer concert and Treasurer gameplay, character fit and NPCs, full endings/results, collection, free roam and the post-game hub remain open. The existing editor does not establish human completion time or visual acceptance.
+
+## Local-baseline continuation
+
+- The concert now has a stage-focused composition and reduced-motion-aware light reveal; the Treasurer budget uses a receipt and decorative calculator. Both retain original answer semantics. The floating bear was hidden in these two scenes rather than redrawn. This is partial art direction, not completion of the remaining scene-specific work.
+- Seven provisional farewell variants now cover photo, snack, teamwork, dance, song, an optional imagined connection, and a quiet fallback. Tests exercise deterministic tie order and exclusion of budget and attendance. The complete encounter catalog, NPC identities, results, Memory Book, free roam, avatar recustomization and hub remain open.
+
+## Hub continuation in progress
+
+- Added a session-only Memory Book of completed fictional runs, a basic derived persona preview, a hub, avatar recustomization, and Free Roam through the existing six-zone map. Free Roam has a separate empty planning state and hides preference-voting controls. Completed memories and edited preferences survive in-session replay; refresh clears everything. Free-roam visits now remain in their separate in-memory state across replay.
+- The concert interaction is now a separate board with one stage artwork instead of an embedded duplicate. This does not complete the cinematic redesign or add a fictional performer. Party Glam renderer instances now have unique gradient IDs; final garment fit is not approved.
+- Still open: coherent recurring NPCs, richer relationships, full endings/persona and achievement catalog, layered character placement, a more immersive hub and scene layouts, mini-games and subjective visual/gameplay review. A consolidated production regression is running.
+
+Current hub regression: 88 unit tests, typecheck, lint, build and 28 production Chromium tests passed; two optional timing-only cases skipped. A focused two-viewport rerun also passed after checking Memory Book, Free Roam, replay, avatar selection and saved preference isolation. The Memory Book displays separate Free Roam actions and keeps them through replay. This does not complete the overall mission; prioritize scene-specific storytelling, coherent NPCs and garment fit next.
+
+Latest narrative slice: fictional photography friend พิม has distinct concert and farewell callbacks for photo versus preview, with no callback for visiting alone. This adds one character thread, not the required complete cast. Latest consolidated verification passed 89 unit tests, typecheck, lint, build and 28 production Chromium tests (two optional timing-only cases skipped). The main scene architecture, wider cast, deeper endings, remaining achievements and mini-games remain open.
+
+Additional callback slice: ข้าว (Food Zone) and โน้ต (Karaoke) have distinct active/quiet concert and farewell reactions. The normal mobile path verified listening quietly without a Photobooth action; the latest full regression passed 90 unit tests, typecheck, lint, build and 28 Chromium checks, with two optional timing-only cases skipped. These are text-only fictional identities and do not complete the visual cast or relationship model.
+
+Concert art update: the intro uses the original empty stage and the next beat shows a separate generated variant with a fictional emcee integrated into the venue. Focused mobile and desktop browser checks passed and both compositions were inspected. The character is flattened and the remaining dialogue/interaction layout and complete concert experience are still open; user acceptance is pending.
+
+Latest emcee build: 90 unit tests, typecheck, lint, build and 28 production Chromium checks passed; two optional timing-only cases skipped. Fresh contact sheets confirm remaining scene repetition and floating characters.
+
+Treasurer art update: the new separate scene variant places a fictional Treasurer behind the desk; the previous asset is retained. Both focused browser paths passed and both crops were inspected. This adds character context but does not complete the Treasurer gameplay or independent character reactions.
+
+## Menu and fictional-friend continuation, 2026-11-29
+
+- Partial: the post-game hub now has illustrated menu cards using existing artwork; the separate provisional Personality Card shows derived traits and fictional moments. Memory Book records six fictional friends with statuses derived from each completed run. Six additional achievements reflect actual zone actions, including quiet alternatives.
+- Partial: six friends have action-dependent concert and farewell text, but there are no independent animated NPC sprites, full romance or cooperative routes, complete ending catalog, or scene-specific cinematic architecture. A generated photographer sprite was rejected for its halo; clean transparent consistent character layers remain needed. Garment fit, mini-games and user acceptance remain open.
+- The existing energy-ticket achievement flags still reflect optional preference state rather than a separate replay-only gameplay ledger. Do not treat the present result or achievement system as complete.
+- Consolidated regression: 96 unit tests, typecheck, lint, production build and 28 production Chromium checks passed; two optional timing-only cases skipped. Fresh contact sheets confirm the unresolved shared-panel and floating-character defects. The automated recordings exist; only representative frames were inspected.
+
+## Scene and isolation continuation, 2026-11-30
+
+- Fixed: team and quiet achievements use fictional Game Zone and Chill Zone actions, not optional Energy planning answers. A replay starts with neither achievement and previous run snapshots remain intact. Scene-six encounters no longer require the optional Energy answer; their team/quiet context derives from fictional zone actions.
+- Partial: `SceneStage` separates actor/environment from the interaction surface for entrance and dining only. First mobile and desktop captures were reviewed; a dining placement over the foreground table was adjusted. The shared dialogue panel persists, the remaining scenes have not been migrated, and visual acceptance is pending.
+- Still open: scene-specific narrative and interactions across all scenes, natural garment fit and occlusion, consistent transparent NPC assets, expanded relationship and romance routes, complete results/endings and optional mini-games. The previously documented image-generation halo limitation remains; no new failed variants were integrated.
+- Verification: 99 unit tests, typecheck, lint, build and 28 production Chromium checks passed; two optional timing-only checks skipped. Fresh desktop/mobile contact sheets were inspected. The fixed desktop dining actor is on the floor; full scene and visual acceptance remain open.
+
+## Scene-stage migration continuation, 2026-11-30
+
+- Partial: all ten scenes select an explicit stage composition, and introductory narration is now rendered within the stage while choices use the existing interaction surface. Scenes with unsuitable or flattened character art omit the additional standing bear. This removes the universal aside dependency but does not resolve repetitive captions, foreground occlusion, natural garment fit, or complete scene-specific interactions.
+- Partial: a fictional friend selected by in-run zone interaction can refer to that interaction during the mission, with shared and quiet alternatives; replay clears the context. Complete relationship progression, romance, cooperative gameplay, endings and optional mini-games remain open.
+- A focused desktop concert run failed because the interaction surface covered the stage. A dedicated desktop concert stage area was restored; the consolidated production browser suite must verify the fix. Visual acceptance and human playtesting remain outstanding.
+- Final verification: 102 unit tests, typecheck, lint, build and 28 production Chromium checks passed; two optional timing-only checks skipped. A desktop dining overlap was reproduced by a new bounding-box assertion and corrected. The final mobile and desktop contact sheets were inspected and still show repetitive caption treatment and incomplete character integration.
+
+## Gameplay continuation, 2026-11-30
+
+- Narrative PARTIAL: scene-six choices now yield a collaborative or quiet-support mission memory in the farewell and per-run Memory Book. The six friends have contextual callbacks, but complete relationships, optional romance and cooperative gameplay remain unfinished.
+- Results/replay PARTIAL: replay can explore the fictional zone map without the preference-voting controls or writes to the original response. A focused production desktop path selected Food Zone on replay, observed ข้าว's mission callback and a different ending, and verified the prior preferences. Full personality and results remain provisional.
+- Mini-games NOT IMPLEMENTED: higher-priority narrative/results work remains incomplete. Visual polish remains incomplete; no new NPC artwork was generated.
+- Consolidated regression: 104 unit tests, typecheck, lint, build and 28 production Chromium checks passed; two optional timing-only checks skipped. Fresh mobile/desktop exploration screenshots show duplicate artwork and incomplete character grounding. Human playtesting remains NOT RUN.
+
+## Narrative continuation, 2026-11-30
+
+- Partial: interacted fictional friends can be selected for an explicit friendship, light romance or quiet follow-up, or skipped. The first two routes lead to different optional missions and endings; quiet/skip retain the regular seeded encounter. Relationship state resets on replay and when its source action is edited; it ignores planning constraints.
+- Still incomplete: the complete contextual encounter and choice-consequence catalog, deeper multi-step character development and broader narrative rewrite. No user playtesting has been performed. Final automated verification is in progress.
+- Final narrative continuation checks: 111 unit tests, typecheck, lint, build, and four production Chromium normal/skip paths passed; two autoplay paths were skipped in this targeted final run. Friendship, romance, friend selection, replay reset, route collection and planning isolation are covered, but the full encounter and narrative requirements remain incomplete.
+
+## Contextual narrative continuation, 2026-11-30
+
+- Partial: all current encounter choices have distinct immediate replies. Some earlier encounter decisions select related later encounters, and all six fictional friends have a possible concert follow-up that can be acknowledged by an explicitly selected mission. A changed source action clears dependent concert and mission records.
+- The full approved narrative milestone is not complete: many catalog decisions still do not produce individually authored downstream branches, and full relationship/ending coverage across every route has not been proven. No human playtesting was performed. Consolidated checks are running.
+- Final checks: 129 unit tests, typecheck, lint, build, and 28 full production Chromium checks passed; two optional timing-only checks skipped. The implemented branches pass, but downstream consequences and complete character arcs remain partial.
+
+## Bounded narrative acceptance, 2026-12-01
+
+- Implemented for verification: six fictional friend arcs, choice-specific immediate replies and authored next-beat continuations for the current catalog, event-ID disambiguation, optional relationship/mission routes, session arc snapshots, dependent-state invalidation and narrative-aware reading time.
+- Focused checks cover each friend, quiet/friendship/romance/skip, catalog consequence coverage, explicit mission eligibility, seed variation, replay reset, planning isolation and session retention. Full production Chromium regression is running. Human playtesting and subjective narrative acceptance remain outstanding.
+
+## Narrative acceptance verification, 2026-12-01
+
+- Ready for human narrative playtesting: six bounded fictional friend arcs, 26 catalog entries with authored immediate and next-beat consequences, explicit relationship routes, optional mission/independent alternatives, per-run arc collection, seeded replay and edit invalidation. Four skippable opportunities reconcile the prior approximate 4–7 total and 2–4 optional targets.
+- Final automated verification: 149 unit tests, typecheck, lint, build and 28 full production Chromium checks passed; two optional timing-only checks skipped. Human playtesting and subjective Thai narrative acceptance are NOT RUN. Other visual and post-game milestones remain outside this acceptance.
+
+## Personality and results continuation, 2026-12-01
+
+- Implemented: fictional-action-only scoring and evidence, deterministic six-persona mapping and tie order, food-first and quiet secret endings, a current-run Night Recap, and a privacy-limited avatar/persona share preview. The private poster, completed-run Memory Book and replay state are reused. No planning input is scored.
+- Partial: the visual results remain built from existing assets; share preview supports manual screen capture, not automatic image download. Existing persona mappings are design heuristics pending user acceptance. Subjective visual acceptance and human playtesting remain outstanding. Final production browser regression and screenshot inspection are tracked in the handoff.
+- Final checks: 154 unit tests, typecheck, lint, production build and 28 production Chromium tests passed; two timing-only tests skipped. Mobile and desktop results screenshots were inspected. See handoff for the command, evidence and limits.
+
+## Local results export and optional activities, 2026-12-02
+
+- Implemented: privacy-limited local PNG downloads for both result types; optional fictional Connection and Random Encounter activities with deterministic variation, action feedback and idempotent session achievements. They do not mutate planning or previous runs.
+- Pending decision: the documented requirements name six initial personas. The referenced twelve-persona proposal was not found in the available EN66 materials; additional categories and associations require the source proposal and user approval.
+- Verification and visual evidence are recorded in the latest handoff. Human playtesting and final visual acceptance remain outstanding.
+
+## Twelve personas and visual review, 2026-12-02
+
+- Implemented: approved twelve persona IDs and names, explicit fictional-action scoring, opt-in-only romance, diversity-gated wildcard, deterministic ties, evidence-backed primary and up to two secondary personas, deduplicated completed-run collection, local mascot artwork and privacy-limited PNG support. The previous six-persona restriction is superseded. Model reachability includes seeded encounter eligibility.
+- Partial: fresh ten-scene contact sheets still show repetitive dialogue-card presentation and limited character grounding; all five existing garments have not been redesigned. One image-generated test garment had a halo and could not be safely registered to the approved layered bear, so it was not integrated. The original bear and existing outfits remain in place. Final artwork, experience quality, and human playtesting remain unapproved.
+- Verification and screenshot paths are recorded in the latest handoff. Firefox/WebKit are not installed locally; no browser engine or dependency was installed.
+
+## Garment contours and grounding, 2026-12-02
+
+- PARTIAL: the existing shared avatar renderer now documents its coordinate template and uses curved forearm masks for all five outfits. A browser assertion exposed a gap between the contact shadow and the visible feet; the shadow is repositioned and the two focused production Chromium paths passed. The same renderer is used by dressing, Guest Pass, gameplay, results and PNG export.
+- OPEN: five outfit silhouettes, sleeve/neckline tailoring and physical cloth shading still need bespoke refinement and visual review. Ten-scene dialogue hierarchy, independent foreground occlusion and NPC staging remain incomplete. Flattened source scenes do not expose the depth layers needed for credible occlusion. See the latest handoff for fresh evidence and verification.

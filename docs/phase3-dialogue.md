@@ -205,3 +205,39 @@ Zone-action replies, by option order in each zone:
 | Dance Floor | เต้นกับเพื่อน — เพื่อน A: ลองท่าง่าย ๆ ไปพร้อมกันนะ | ฟังเพลงอยู่ข้าง ๆ — เพื่อน A: ยืนฟังเพลงตรงนี้ด้วยกันก็สนุกเหมือนกัน |
 
 The current question-specific replies are in `story-dialogue.ts`. They acknowledge the calendar, venue, travel, theme, dress code, atmosphere, drinks, catering, facilities, music, performance, partner, priorities, closing and feedback separately. Food, artist, budget, dietary and attendance questions have conditional or privacy-preserving replies; the text does not echo budget or dietary details. The source remains authoritative for these lines. Full scene scripts and transitions remain incomplete.
+
+## Additional provisional farewell lines
+
+The deterministic farewell now includes a last dance, a shared karaoke verse, and a short optional imagined connection in addition to the existing photo, shared snack, team and quiet variants. They refer only to recorded fictional choices and are not a complete branching screenplay. The fixed precedence and privacy exclusions are documented in `architecture.md`.
+
+## Fictional photography friend
+
+พิม is a fictional photography-loving friend associated with the Photobooth. Choosing to take a photo or to look first produces different later concert and farewell callbacks; merely visiting does not imply a photo or a relationship. This is a single recurring-character slice, not the complete NPC cast or an illustrated character. The story does not identify a real student.
+
+ข้าว is a fictional food-loving friend at Food Zone, and โน้ต is a fictional music-loving friend at Karaoke. Sharing food versus reading the menu, and singing versus listening quietly, produce distinct concert and farewell text. When more than one of these interactions occurred, the current provisional callback order is Photobooth, Food Zone, Karaoke; no real person or planning answer is used. These three text-only friends are not yet the complete illustrated NPC cast or a full relationship system.
+
+### Zone-friend callbacks (current implementation)
+
+Six fictional friends are associated with the six exploration zones: พิม (photography), ข้าว (food), โน้ต (music), ต้น (game), เมฆ (quiet corner), and แพร (dance). Each has a shared and a quieter action, with a corresponding concert and farewell callback. When several actions exist, the current deterministic precedence is photography, food, music, game, quiet corner, dance; it is not a complete relationship route or the approved full encounter rewrite. Actions and callbacks do not identify real classmates.
+
+### Mission return for a fictional zone friend
+
+At the scene-six introduction, the first eligible in-run zone interaction supplies a shared or quiet callback from the corresponding fictional friend. The line refers to that zone's activity (for example, ต้น refers to building the paper bridge or cheering). The precedence remains the catalog order: พิม, ข้าว, โน้ต, ต้น, เมฆ, แพร. No callback appears for a visit alone or at the start of replay. This is one contextual beat and does not constitute the complete approved dialogue or relationship routes.
+
+### Mission memory and replay
+
+After an optional scene-six encounter, the farewell and Memory Book describe either participating together or supporting the group quietly. If an eligible zone friend was previously encountered, that fictional friend is named; no real identity or planning constraint is used. Replay may explore the zones again and form a different fictional callback and ending without changing the original planning answers. These additions do not constitute the full approved screenplay or romance routes.
+
+### Explicit fictional follow-up and mission
+
+After an interaction with a fictional zone friend, the player may select any interacted friend and choose friendship, explicitly opt in to a light romantic thread, choose a quiet alternative, or skip. The first two routes offer different optional scene-six mission prompts; each of their three choices has an individual response. The quiet/skip path retains the ordinary seeded mission. Friendship and romance lead to distinct fictional endings, while quiet retains the normal action-based ending. This is a new route slice; the full approved contextual screenplay and catalog still need further work.
+
+### Contextual choice reactions and follow-ups
+
+Each current catalog choice now has its own immediate reaction. The catalog includes optional concert follow-ups for ข้าว, ต้น and แพร, while พิม, โน้ต and เมฆ can follow up through their photo, music and quiet concert situations. When a matching fictional concert choice occurs after the relevant zone action, an explicitly selected later mission can acknowledge the earlier meeting. Previous fictional choices can also influence some later encounter selection. The conversation remains fictional and independent of personal planning answers. The current implementation does not yet provide a complete multi-step branch for every possible catalog choice.
+
+### Bounded arcs and next-beat consequences
+
+The current catalog has choice-specific immediate replies and an authored next-beat continuation for each choice. The actual event ID distinguishes identical quiet choices in different missions. The six friends each have a zone introduction, an optional contextual concert follow-up, an optional mission or independent alternative, and a character-specific farewell resolution. Only a recorded follow-up or mission is described as having happened. Friendship, explicitly selected light romance, quiet and skip converge into existing scenes; no new main scene or planning question is introduced. Exact Thai lines and precedence are maintained in `dream.ts` and `story-dialogue.ts`.
+
+The three entrance greetings now have distinct immediate reactions and distinct farewell callbacks. Greeting validation requires a fictional person, a supported imagined outfit and an offered greeting; selecting the independent food-first path or skipping the greeting cannot fabricate one. These are fictional options, not real-person identities.

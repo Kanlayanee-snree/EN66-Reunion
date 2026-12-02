@@ -56,4 +56,27 @@ describe("party interactions", () => {
     expect(html).toContain('aria-pressed="true"');
     expect(html).toContain("ความปลอดภัยและการเข้าถึงเป็นพื้นฐานสำหรับทุกคน");
   });
+  it("presents a fictional stage reveal with the current music choice", () => {
+    const html=renderToStaticMarkup(<PartyInteraction kind="genres" options={["ป๊อป"]} selected={["ป๊อป"]} onToggle={vi.fn()} />);
+    expect(html).toContain('class="concert-reveal"');
+    expect(html).toContain("ป๊อป");
+    expect(html).toContain("เวทีสมมติ");
+    expect(html).toContain("ยังไม่มีการจองศิลปิน");
+  });
+  it("shows a fictional treasurer receipt without inventing costs", () => {
+    const html=renderToStaticMarkup(<PartyInteraction kind="budget_comfort" options={["unsure"]} selected={["unsure"]} onToggle={vi.fn()} />);
+    expect(html).toContain('class="budget-receipt"');
+    expect(html).toContain("ยังไม่ระบุช่วงงบ");
+    expect(html).toContain("ไม่ใช่ราคาบัตรจริง");
+  });
+
+});
+
+describe("concert interaction", () => {
+  it("groups music choices as an interactive stage board", () => {
+    const html=renderToStaticMarkup(<PartyInteraction kind="genres" options={["ป๊อป","ร็อก"]} selected={["ป๊อป"]} max={3} onToggle={vi.fn()} />);
+    expect(html).toContain('aria-label="เลือกเสียงเพลงสำหรับเวทีสมมติ"');
+    expect(html).toContain('aria-pressed="true"');
+    expect(html).toContain("ยังไม่มีการจองศิลปิน");
+  });
 });

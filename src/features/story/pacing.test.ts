@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { createPacer, readingDelay, sceneReadingDelay } from "./pacing";
+import { createPacer, readingDelay, sceneReadingDelay, scenePassage } from "./pacing";
 
 afterEach(() => vi.useRealTimers());
 describe("narrative pacing", () => {
@@ -25,6 +25,13 @@ describe("narrative pacing", () => {
   it("uses longer durations for longer text and scales with speed", () => {
     expect(readingDelay("ข้อความยาวกว่าข้อความสั้น", 1)).toBeGreaterThan(readingDelay("สั้น", 1));
     expect(readingDelay("ข้อความยาวกว่าข้อความสั้น", 2)).toBeLessThan(readingDelay("ข้อความยาวกว่าข้อความสั้น", 1));
+  });
+  it("includes visible narrative continuations in the scene reading time",()=>{
+    const base="สั้น";
+    const passage=scenePassage(base,[null,"เพื่อนสมมติชวนคุณฟังเพลงและเก็บเรื่องราวไว้ด้วยกัน",undefined]);
+    expect(passage).toContain("เพื่อนสมมติ");
+    expect(sceneReadingDelay(passage,1)).toBeGreaterThan(sceneReadingDelay(base,1));
+    expect(passage).not.toContain("undefined");
   });
   it("allows longer scene introductions time to be read while respecting playback speed", () => {
     const longText="เพื่อนชวนคุณออกไปสำรวจงานด้วยกัน ".repeat(8);

@@ -59,3 +59,39 @@ The suit and Party Handsome layers now use separate trouser and upper-body paths
 ## Master mission continuation, 2026-11-29
 
 The bedroom transition includes a code-rendered fictional poster using the existing avatar renderer and theme; it hides the separate scene avatar while the poster is shown to avoid presenting two bears. It is a functional preview, not an exportable finished poster. Its visual quality and placement require browser inspection and user acceptance. No new artwork or external fonts were added.
+
+Results continuation, 2026-12-01: the private poster retains the existing selected bear and purple-gold presentation. A separate sharing preview reuses the same avatar with only the fictional persona; no name or free-text response is placed in it. The Night Recap uses a distinct dark-purple and gold treatment inside the Memory Book. These are local UI compositions, not new illustrations or automatic image exports; human visual review remains necessary.
+
+## Concert and Treasurer continuation
+
+The concert uses the existing local stage artwork as a wide environment, hides the floating full-body avatar there, and places a smaller stage panel with a brief light reveal around the existing genre and performance choices. Reduced motion disables the reveal. The Treasurer interaction places the existing budget band and warning on a paper receipt beside a decorative calculator; no numeric price is inferred. On both scenes the separate bear is hidden instead of being floated over furniture. These are partial scene-specific treatments; the concert remains a question panel without a fictional performer illustration and other scene compositions, garment fit, and user art approval remain open.
+
+## Hub and concert board continuation
+
+The concert board no longer embeds another copy of the stage image; it reuses the existing background as the one stage environment. The post-game hub uses the approved layered avatar and the existing palette. Its controls and persona preview remain a simple panel, and Free Roam reuses the existing zone art. User acceptance, complete cinematic scenes, and full clothing tailoring are outstanding. A fixed SVG gradient ID for Party Glam was replaced with a per-renderer ID to prevent multiple avatar instances from sharing a conflicting gradient; all 400 configurations remain supported.
+
+## Fictional concert emcee variant
+
+`public/images/phase3/concert-emcee-v1.png` is an original generated edit of `scene-stage-floor-v1.png`, with a small fictional student emcee placed on the existing stage. The supplied 2D cartoon reference was used only for character rendering; the existing scene was used for composition and palette. The original empty stage is retained. Two earlier transparent sprite candidates and an attempted halo-removal edit were rejected because the glow and rendering were incompatible. The integrated variant is flattened, so the emcee cannot be independently posed or animated. Desktop and mobile captures `screenshots/performer-green-v3-20261129-skip-concert-desktop-chrome.png` and `screenshots/performer-green-20261129-skip-concert-mobile-chrome.png` were inspected: the character is visible with plausible stage contact, while the dialogue panel is still long and needs design work. User art approval remains pending.
+
+## Fictional Treasurer scene variant
+
+`public/images/phase3/treasurer-v2.png` is an original generated edit of `treasurer-v1.png`, using the supplied cartoon reference for character rendering only. It adds a fictional Treasurer behind the existing foreground desk with hands near the calculator and papers. The prior background remains available. The new image is flattened; character reactions and pose changes are not independent layers. The mobile and desktop captures `screenshots/treasurer-green-20261129-skip-treasurer-{mobile,desktop}-chrome.png` were inspected: the character and controls are visible, but the long interaction panel and overall Treasurer gameplay remain incomplete. User art acceptance is pending.
+
+### NPC artwork limitation, 2026-11-29
+
+A new transparent full-body photographer candidate was generated using the existing zone and supplied style reference. The output had a diffuse purple halo and a rendering style too polished for the approved scene, so it was rejected and was not added to the repository. The six named zone friends currently exist as text and callbacks, not reusable illustrated characters. Clean transparent, consistently scaled full-body sprites with compatible expressions and poses are still required; flattened scene characters cannot provide independent reactions. Existing approved artwork is preserved.
+
+### Entrance and dining stage slice (2026-11-30)
+
+The entrance and dining scenes now have a separate stage for the existing layered avatar. Desktop arrangements put the interaction surface on opposite sides, while mobile retains a readable surface below the venue. A first dining capture placed the character over a foreground table; positioning was adjusted toward the open floor. These changes do not yet provide scene-specific foreground occlusion, redesigned garments, independent NPC art, or a complete visual-novel dialogue composition. Existing emcee and Treasurer characters remain flattened; prior haloed NPC candidates remain rejected.
+
+### All-scene stage fallback, 2026-11-30
+
+The environmental stage now supplies a separate composition for every main scene, retaining existing local illustrations. When the available image already contains the emcee or Treasurer, the standing bear overlay is omitted. Bedroom, journey and reveal also omit the generic standing avatar where there is no convincing floor placement. This fallback avoids an unsupported floating character; it is not a substitute for approved, layered character artwork. Captions still look repetitive on mobile and existing art lacks independent foreground occlusion and complete garment fit. No rejected haloed NPC artwork was integrated.
+
+Persona update 2026-12-02: `public/images/phase3/persona-portraits-v1.png` is an original locally stored twelve-tile mascot sheet in the approved purple-gold palette. Each persona uses its own animal portrait and prop; the separate player bear retains its selected layers. The sheet is displayed as a cropped grid tile in the result card, session collection and privacy-limited PNG export. It awaits user visual acceptance.
+
+### Garment and grounding continuation, 2026-12-02
+
+The approved bear, palette and five outfit designs remain unchanged. The composited forearm layer now uses curved contours in the existing 1024×1536 coordinate space rather than a rectangular crop; the scene contact shadow is aligned with the visible feet. A focused Chromium path and customized PNG were inspected. This is an incremental fit correction, not finished bespoke garment artwork: sleeve attachment, necklines, cloth drape and front/back garment layering still require visual design and review for all five outfits. The scene backgrounds are flattened; reliable furniture occlusion and independently reacting NPCs require clean, registered foreground and character layers. The earlier generated overlay with halo remains rejected.

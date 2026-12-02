@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { questions } from "./dream";
+import { questions, encounters } from "./dream";
 import { questionDialogue, responseDialogue, encounterReply, zoneActionReply, sceneIntroductions } from "./story-dialogue";
 
 describe("scene conversation", () => {
@@ -36,4 +36,21 @@ describe("scene conversation", () => {
     expect(zoneActionReply("Photobooth","ชมภาพก่อน")).not.toContain("มุมพัก");
     expect(zoneActionReply("Karaoke","นั่งฟังเพลง")).toContain("เพลง");
   });
+});
+
+it("responds distinctly to each relationship mission choice",()=>{
+  expect(encounterReply("ช่วยจัดดาวด้วยกัน","romance_mission")).not.toEqual(encounterReply("คุยกันระหว่างช่วยทีม","romance_mission"));
+  expect(encounterReply("ช่วยประกอบด้วยกัน","friend_mission")).not.toEqual(encounterReply("ช่วยอ่านแบบให้เพื่อน","friend_mission"));
+});
+
+it("provides a specific distinct reaction to every catalog choice",()=>{
+  for (const encounter of encounters) {
+    const replies=encounter.choices.map(choice=>encounterReply(choice,encounter.id));
+    expect(new Set(replies).size,encounter.id).toBe(encounter.choices.length);
+  }
+});
+
+it("responds distinctly to each fictional entrance greeting",()=>{
+  const greetings=["โบกมือทักทาย","เดินเข้าไปคุย","ยิ้มให้จากตรงนี้"];
+  expect(new Set(greetings.map(choice=>encounterReply(choice,"entrance"))).size).toBe(3);
 });

@@ -32,12 +32,16 @@ Future Dream Party Board (approved concept, not implemented): interactive word c
 | 9 | Treasurer calculator boss. | Q13 comfortable ticket budget; Q14 maximum; Q15 feature sacrifice; Q16 extra willingness for favorite artist. |
 | 10 | Fictional dream-party poster. | Summary only. |
 | 11 | Fiction might become real. | Q17 conditional attendance intent; Q18 up to 3 attendance factors; clearly not reservation. |
-| 12 | Personality reveal. | Behavioral scoring only: หนูแดกงบ, แมวคอแตก, หมึกทุกภาค, คาปิแบตหมด, แรคคูนสายลุ้น, กบสร้างคอนเทนต์. |
+| 12 | Personality reveal. | Behavioral scoring only: หนูกินงบ, แมวคอแตก, หมึกทุกภาค, คาปิแบตหมด, แรคคูนสายลุ้น, กบสร้างคอนเทนต์. |
 | 13 | Private Mystery Pass and teaser. | No admission, prize, or event guarantee. |
 
 Budget choices: up to THB 300; 301–500; 501–700; 701–1,000; 1,001–1,500; 1,501–2,000; above 2,000; unsure/not ready. Never shame financial choices.
 
 After the story unlock only Random Encounter, opt-in cross-major Connection System, and Avatar Studio. Event-day-only: QR check-in, cohort missions, shared projector avatars, live reactions, lucky draws, Final Frame. Standalone arcade mini-games are excluded.
+
+Current local results: the six existing persona labels are derived from fictional actions only, with an explanation and deterministic ties. The private poster precedes the real-attendance question. A distinct sharing preview excludes registration information and all planning responses; it is available for manual capture and performs no upload. Night Recap and the Memory Book remain session-only. Persona mapping and subjective presentation require user review.
+
+2026-12-02 update: the privacy-limited share view can download local PNG versions of the Personality Card and Dream Party Poster. Optional fictional Connection and Random Encounter activities are available in the post-game hub; they do not match real people or change the planning response. Their session achievements are retained in memory only. No additional personas have been approved or added.
 
 ## Unconfirmed decisions
 
@@ -49,3 +53,5 @@ After the story unlock only Random Encounter, opt-in cross-major Connection Syst
 
 System text and questions should address the player as คุณ; natural character dialogue can use เรา, แก and nicknames. Theme is required editable free text, with “ไม่เจาะจง” supported. Its ranked suggestion heading is “เพื่อน ๆ คุณสนใจสิ่งนี้”. Artist suggestions follow the same editable pattern. Local lists are explicitly sample data, never actual responses; actual rankings require a future approved source and respondent counts. The current prototype has no backend or transmission. See the handoff for incomplete acceptance criteria.
 
+
+Approved update 2026-12-02: the personality catalog contains twelve named personas and supersedes the six initial personas in the earlier table. Scoring and evidence use fictional actions and explicit relationship choices only; wildcard requires demonstrated balanced diversity. See `game-design.md` for names, identifiers, tie-breaking and exclusions. Completed-run discoveries are collected in memory only.

@@ -21,3 +21,9 @@ describe("fictional exploration map", () => {
     expect(html).not.toContain("exploration-floorplan");
   });
 });
+
+it("can offer free exploration without preference voting controls", () => {
+  const html=renderToStaticMarkup(<ExplorationMap options={["Photobooth"]} selected={[]} visited={[]} actions={{}} active={null} onVisit={()=>{}} onReturn={()=>{}} onAction={()=>{}} onToggle={()=>{}} allowPreferences={false} />);
+  expect(html).toContain("สำรวจ Photobooth");
+  expect(html).not.toContain("โซนที่คุณสนใจ");
+});

@@ -5,7 +5,7 @@
 .dream-scene-4 { --mobile-scene:url('/images/phase3/scene-exploration-floor-v1.png'); background-image:linear-gradient(#29254377,#292543d9),var(--mobile-scene); }
 .dream-scene-5 { --mobile-scene:url('/images/phase3/scene-stage-floor-v1.png'); background-image:linear-gradient(#29254377,#292543d9),var(--mobile-scene); }
 .dream-scene-6 { --mobile-scene:url('/images/phase3/scene-activity-floor-v1.png'); background-image:linear-gradient(#29254377,#292543d9),var(--mobile-scene); }
-.dream-scene-7 { background-image:linear-gradient(#29254377,#292543d9),url('/images/phase3/treasurer-v1.png'); }
+.dream-scene-7 { background-image:linear-gradient(#29254377,#292543d9),url('/images/phase3/treasurer-v2.png'); }
 .dream-scene-8 { background-image:linear-gradient(#29254377,#292543d9),url('/images/phase3/farewell-v1.png'); }
 .dream-scene-0 { background-image:linear-gradient(#29254388,#292543df),url('/images/opening/room.png'); background-position:right center; }
 .dream-scene-9 { background-image:linear-gradient(#29254388,#292543df),url('/images/opening/room.png'); background-position:left center; }
@@ -116,3 +116,128 @@
 .preference-editor label { display:grid; gap:.5rem; }
 .preference-editor select { width:100%; min-height:48px; padding:.6rem; color:#292543; background:#fff0d9; border-radius:.5rem; }
 .preference-editor > button + button { margin-top:.6rem; }
+/* The concert uses the room as a stage, while its choice board sits below the lights. */
+.concert-stage { position:relative; isolation:isolate; overflow:hidden; min-height:12rem; display:grid; align-content:end; gap:.3rem; background:linear-gradient(170deg,#1c1939dd,#49436ddd),url('/images/phase3/scene-stage-floor-v1.png') center/cover; }
+.concert-stage::before,.concert-stage::after { content:""; position:absolute; top:-3rem; z-index:-1; width:38%; height:15rem; opacity:.34; background:linear-gradient(#f4ca83bb,transparent); filter:blur(8px); transform:rotate(-24deg); }
+.concert-stage::before { left:5%; }.concert-stage::after { right:5%; transform:rotate(24deg); }
+.concert-reveal { display:flex; justify-content:center; gap:1.6rem; color:#f4ca83; font-size:1.8rem; animation:concert-reveal 1s ease-out both; }
+@keyframes concert-reveal { from { opacity:0; transform:translateY(.5rem); } to { opacity:1; transform:none; } }
+/* Receipts are fictional band labels, not a quote or ticket price. */
+.budget-display { display:grid; grid-template-columns:minmax(0,1fr) minmax(5rem,7rem); gap:.8rem; align-items:center; background:repeating-linear-gradient(6deg,#76576d,#76576d 14px,#6e4e65 15px,#6e4e65 28px); }
+.budget-receipt { padding:.8rem; color:#292543; background:#fff0d9; border-radius:.25rem; box-shadow:0 4px 9px #17132955; }
+.budget-receipt strong { color:#49436d; }.budget-receipt small { color:#564d6c; }
+.budget-calculator { display:grid; gap:.3rem; padding:.65rem; color:#fff0d9; text-align:center; background:#292543; border:2px solid #a99bd5; border-radius:.65rem; box-shadow:0 5px 8px #17132977; font-size:.8rem; }
+.budget-calculator span:first-child { padding:.3rem; color:#292543; background:#e6d8eb; }
+@media(min-width:701px) { .dream-concert .dream-layout { grid-template-columns:1fr; max-width:900px; align-items:end; }.dream-concert .dream-character { display:none; }.dream-concert .dream-card { margin-top:24vh; border-radius:1.2rem 1.2rem .4rem .4rem; background:#292543ed; }.dream-treasurer .dream-layout { grid-template-columns:minmax(150px, .7fr) minmax(0,1.5fr); align-items:end; }.dream-treasurer .dream-card { border-radius:.4rem; transform:rotate(-.3deg); } }
+@media(max-width:700px) { .dream-concert .dream-character { display:none; }.dream-concert .dream-layout { padding-top:clamp(8rem,38vw,13rem); }.dream-concert .dream-card { border-radius:1.2rem 1.2rem .4rem .4rem; }.budget-display { grid-template-columns:minmax(0,1fr) 5rem; }.budget-calculator { font-size:.65rem; } }
+@media(prefers-reduced-motion:reduce) { .concert-reveal { animation:none; } }
+.dream-concert,.dream-treasurer { background-attachment:scroll; background-size:cover; background-position:center top; }
+.dream-treasurer .dream-character { display:none; }
+@media(min-width:701px) { .dream-concert .dream-card { margin-top:12vh; }.dream-treasurer .dream-layout { display:flex; justify-content:flex-end; align-items:flex-end; }.dream-treasurer .dream-card { width:min(100%,760px); } }
+@media(max-width:700px) { .dream-treasurer .dream-layout { padding-top:clamp(5rem,25vw,9rem); } }
+
+/* Stage art is rendered once by the scene; the board is a translucent foreground layer. */
+.concert-stage { min-height:8rem; background:linear-gradient(165deg,#49436d99,#292543cc); }
+.concert-board { padding:0; }
+.persona-preview { display:flex; gap:1rem; align-items:center; padding:1rem; margin:1rem 0; border:1px solid #f4ca83; border-radius:1rem; background:#49436d; }
+.persona-avatar { width:5.5rem; flex:none; }.persona-avatar .avatar-render { width:100%; }.persona-preview small { color:#f4ca83; }.persona-preview p { overflow-wrap:anywhere; }
+.persona-art { flex:none; display:grid; justify-items:center; gap:.4rem; }.persona-portrait { display:block; width:7rem; aspect-ratio:1; border:2px solid #f4ca83; border-radius:1rem; background-image:url('/images/phase3/persona-portraits-v1.png'); background-size:400% 300%; }.persona-collection { display:grid; grid-template-columns:repeat(auto-fit,minmax(8rem,1fr)); gap:.7rem; }.persona-collection figure { margin:0; display:grid; justify-items:center; text-align:center; gap:.35rem; }.persona-collection .locked .persona-portrait { filter:grayscale(1); opacity:.72; }.persona-collection figcaption { overflow-wrap:anywhere; }
+.result-share { display:flex; align-items:center; gap:1.2rem; padding:1.5rem; margin:1rem 0; border:2px solid #f4ca83; border-radius:1.4rem; background:radial-gradient(circle at 20% 20%,#8272b3,#292543 70%); }
+.result-share-avatar { flex:none; width:clamp(6rem,25vw,10rem); }.result-share-avatar .avatar-render { width:100%; }.result-share figcaption { display:grid; gap:.5rem; min-width:0; }.result-share strong { color:#f4ca83; font-size:clamp(1.4rem,5vw,2.4rem); }.result-share small { color:#fff0d9; }
+.night-recap { padding:1.2rem; margin:1rem 0; border:1px solid #f4ca83; border-radius:1.2rem; background:linear-gradient(135deg,#292543,#49436d); }.night-recap small { color:#f4ca83; letter-spacing:.08em; }.night-recap h2 { color:#fff0d9; }
+@media(max-width:520px) { .persona-preview { flex-direction:column; align-items:flex-start; }.persona-art { width:100%; display:flex; align-items:center; justify-content:center; }.persona-avatar { width:5rem; align-self:center; } }
+.hub-actions { display:grid; grid-template-columns:repeat(auto-fit,minmax(13rem,1fr)); gap:.6rem; }.memory-book article { padding:.8rem; margin:1rem 0; border-left:3px solid #f4ca83; background:#49436d; border-radius:.4rem; }
+.hub-avatar-preview { width:9rem; max-width:45%; margin:0 auto; }.hub-avatar-preview .avatar-render { width:100%; }.hub-wardrobe fieldset { border:0; padding:0; margin:1rem 0; }.hub-wardrobe legend { color:#f4ca83; font-weight:700; }.hub-wardrobe > button { margin:.3rem; }
+.dream-finished .dream-character { display:none; }.dream-finished .dream-layout { display:block; max-width:850px; }.dream-finished .dream-card { margin:auto; }
+@media(max-width:700px) { .dream-concert { background-size:100% 100%,100% auto; background-position:top center; background-repeat:no-repeat; background-color:#292543; } }
+/* The first scene beat has an empty stage; the next beat reveals a fictional emcee. */
+.dream-concert-reveal { --mobile-scene:url('/images/phase3/concert-emcee-v1.png'); }
+@media(min-width:701px) { .dream-concert { background-size:100% 100%,100% auto; background-repeat:no-repeat; background-color:#292543; }.dream-concert .dream-card { margin-top:clamp(24rem,38vw,34rem); } }
+
+.dream-treasurer { background-size:100% 100%,100% auto; background-position:top center; background-repeat:no-repeat; background-color:#292543; }
+/* Post-game destinations are illustrated tickets, with descriptions kept outside the artwork. */
+.hub-actions { grid-template-columns:repeat(3,minmax(0,1fr)); gap:.7rem; }
+.dream-card .hub-menu-card { position:relative; isolation:isolate; display:flex; flex-direction:column; justify-content:flex-end; gap:.2rem; min-height:9rem; padding:.8rem; overflow:hidden; color:#fff0d9; border-color:#f4ca83aa; background:#292543; }
+.hub-menu-card::before { content:""; position:absolute; z-index:-1; inset:0; background-image:linear-gradient(to top,#211b39 3%,#211b39aa 65%,#211b3966),var(--hub-art); background-size:cover; background-position:center; transition:transform .2s ease; }
+.hub-menu-card strong { color:#f4ca83; font-size:1rem; line-height:1.3; }.hub-menu-card span { font-size:.8rem; line-height:1.4; }
+.hub-menu-card:hover::before { transform:scale(1.035); }
+.hub-menu-poster { --hub-art:url('/images/phase3/entrance-v2.png'); }.hub-menu-memory { --hub-art:url('/images/phase3/zone-photo.png'); }.hub-menu-avatar { --hub-art:url('/images/phase2/dressing-room.png'); }.hub-menu-roam { --hub-art:url('/images/phase3/floorplan-v1.png'); }.hub-menu-preferences { --hub-art:url('/images/phase3/treasurer-v2.png'); }.hub-menu-replay { --hub-art:url('/images/phase3/scene-stage-floor-v1.png'); }
+@media(max-width:700px) { .hub-actions { grid-template-columns:repeat(2,minmax(0,1fr)); }.dream-card .hub-menu-card { min-height:8.3rem; padding:.7rem; } }
+@media(prefers-reduced-motion:reduce) { .hub-menu-card::before { transition:none; }.hub-menu-card:hover::before { transform:none; } }
+
+/* Entrance and dining use an environmental stage beside a separate interaction surface. */
+.dream-layout-staged .scene-stage { min-width:0; min-height:54vh; padding:0; display:flex; flex-direction:column; justify-content:flex-end; align-items:flex-start; isolation:isolate; }
+.dream-layout-staged .scene-stage::before { display:none; }
+.dream-layout-staged .scene-actor { position:relative; isolation:isolate; line-height:0; }
+.dream-layout-staged .scene-actor .avatar-render { position:relative; width:clamp(100px,12vw,175px); filter:drop-shadow(0 5px 3px #17132988); }
+.dream-layout-staged .scene-ground { position:absolute; z-index:-1; width:80%; height:12px; left:10%; bottom:2%; border-radius:50%; background:#171329aa; filter:blur(5px); }
+.dream-layout-staged .dream-character-meta { text-align:left; padding:.3rem .6rem; border-radius:.5rem; background:#292543b8; }
+.dream-layout-staged .dream-character-meta p { margin:0; }
+@media(min-width:701px) {
+  .dream-layout-staged { width:min(100%,1250px); grid-template-columns:minmax(0,1.05fr) minmax(340px,.85fr); align-items:end; }
+  .dream-scene-3 .dream-layout-staged { grid-template-columns:minmax(340px,.85fr) minmax(0,1.05fr); }
+  .dream-scene-3 .dream-layout-staged .scene-stage { grid-column:2; grid-row:1; align-items:flex-start; }
+  .dream-scene-3 .dream-layout-staged .dream-card { grid-column:1; grid-row:1; }
+  .dream-layout-staged .dream-card { margin-bottom:2rem; }
+}
+@media(max-width:700px) {
+  .dream-layout-staged .scene-stage { min-height:clamp(150px,48vw,240px); padding:0 .5rem; flex-direction:row; justify-content:flex-start; align-items:flex-end; gap:.4rem; }
+  .dream-layout-staged .scene-actor .avatar-render { width:clamp(76px,22vw,110px); }
+  .dream-scene-3 .dream-layout-staged .scene-stage { justify-content:flex-end; }
+  .dream-layout-staged .dream-character-meta { margin-bottom:.3rem; }
+}
+
+/* Stage and story surface are siblings throughout the adventure. */
+.dream-layout-staged .scene-stage[data-composition="bedroom"],
+.dream-layout-staged .scene-stage[data-composition="journey"],
+.dream-layout-staged .scene-stage[data-composition="concert"],
+.dream-layout-staged .scene-stage[data-composition="treasurer"],
+.dream-layout-staged .scene-stage[data-composition="reveal"] { justify-content:flex-start; }
+.dream-concert .dream-layout-staged .scene-stage,.dream-treasurer .dream-layout-staged .scene-stage { display:flex; }
+.dream-concert .dream-layout-staged .dream-card { margin-top:0; }
+@media(min-width:701px) {
+  .dream-scene-4 .dream-layout-staged,.dream-scene-8 .dream-layout-staged { grid-template-columns:minmax(340px,.85fr) minmax(0,1.05fr); }
+  .dream-scene-4 .dream-layout-staged .scene-stage,.dream-scene-8 .dream-layout-staged .scene-stage { grid-column:2; grid-row:1; }
+  .dream-scene-4 .dream-layout-staged .dream-card,.dream-scene-8 .dream-layout-staged .dream-card { grid-column:1; grid-row:1; }
+  .dream-concert .dream-layout-staged,.dream-treasurer .dream-layout-staged { max-width:1250px; grid-template-columns:minmax(0,1.1fr) minmax(340px,.8fr); }
+  .dream-scene-0 .dream-layout-staged,.dream-scene-9 .dream-layout-staged { grid-template-columns:minmax(0,1fr) minmax(340px,.85fr); }
+}
+@media(max-width:700px) {
+  .dream-concert .dream-layout-staged { padding-top:0; }
+  .dream-layout-staged .scene-stage[data-composition="concert"],.dream-layout-staged .scene-stage[data-composition="treasurer"] { min-height:clamp(180px,55vw,300px); }
+  .dream-scene-4 .dream-layout-staged .scene-stage,.dream-scene-8 .dream-layout-staged .scene-stage { justify-content:flex-end; }
+}
+
+/* Narrative belongs to the venue stage; choice controls remain a separate surface. */
+.dream-layout-intro { display:block; }
+.dream-layout-intro .scene-stage { width:100%; min-height:calc(100svh - 9rem); position:relative; }
+.dream-layout-intro .scene-caption { position:absolute; right:0; bottom:1rem; width:min(48%,36rem); text-align:left; }
+.dream-layout-intro .scene-narration { margin:0; }
+.dream-layout-intro .scene-stage[data-composition="dining"] .scene-caption,
+.dream-layout-intro .scene-stage[data-composition="exploration"] .scene-caption,
+.dream-layout-intro .scene-stage[data-composition="farewell"] .scene-caption { left:0; right:auto; }
+.dream-layout-intro .scene-stage[data-composition="dining"],
+.dream-layout-intro .scene-stage[data-composition="exploration"],
+.dream-layout-intro .scene-stage[data-composition="farewell"] { align-items:flex-end; }
+@media(min-width:701px) {
+  .dream-concert .dream-layout-intro { display:block; }
+  .dream-concert .dream-layout-intro .scene-stage { min-height:40rem; }
+  .dream-concert .dream-layout-intro .scene-caption { left:0; right:0; width:min(100%,45rem); margin:auto; }
+}
+@media(max-width:700px) {
+  .dream-layout-intro .scene-stage { display:flex; flex-wrap:wrap; min-height:0; padding:clamp(5rem,29vw,9rem) .25rem 0; }
+  .dream-layout-intro .scene-caption { position:relative; order:3; width:100%; left:auto !important; right:auto; bottom:auto; margin-top:.5rem; }
+  .dream-layout-intro .scene-stage[data-composition="concert"],.dream-layout-intro .scene-stage[data-composition="treasurer"] { min-height:0; padding-top:clamp(10rem,48vw,18rem); }
+  .dream-layout-intro .scene-narration { padding:1rem; }
+}
+@media(min-width:701px) {
+  .dream-concert .dream-layout-staged:not(.dream-layout-intro) { grid-template-columns:1fr; max-width:900px; }
+  .dream-concert .dream-layout-staged:not(.dream-layout-intro) .scene-stage { min-height:clamp(20rem,35vw,30rem); }
+}
+@media(min-width:701px) {
+  .dream-layout-intro .scene-stage[data-composition="dining"] { align-items:center; }
+}
+@media(min-width:701px) {
+  .dream-layout-intro .scene-stage[data-composition="dining"] .scene-actor,
+  .dream-layout-intro .scene-stage[data-composition="dining"] .dream-character-meta { transform:translateX(clamp(3rem,6vw,5rem)); }
+}
