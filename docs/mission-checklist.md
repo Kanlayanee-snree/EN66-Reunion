@@ -124,4 +124,13 @@ Treasurer art update: the new separate scene variant places a fictional Treasure
 ## Garment contours and grounding, 2026-12-02
 
 - PARTIAL: the existing shared avatar renderer now documents its coordinate template and uses curved forearm masks for all five outfits. A browser assertion exposed a gap between the contact shadow and the visible feet; the shadow is repositioned and the two focused production Chromium paths passed. The same renderer is used by dressing, Guest Pass, gameplay, results and PNG export.
-- OPEN: five outfit silhouettes, sleeve/neckline tailoring and physical cloth shading still need bespoke refinement and visual review. Ten-scene dialogue hierarchy, independent foreground occlusion and NPC staging remain incomplete. Flattened source scenes do not expose the depth layers needed for credible occlusion. See the latest handoff for fresh evidence and verification.
+## Immersive visual adventure redesign (`visual-polish`), 2026-12-02
+
+- **COMPLETE (code & automated Chromium verification):** Scoped design system (`en66-theme.css`) preserving `/` typography; Opening Chat with `NpcAvatar` badges, animated typing dots, and cropped empty panels; Collectible notched Guest Pass ticket; `AvatarRenderer` 5-layer outfits + `BearPose` (`pose-props`) across all 400 combinations; `NpcSprite`/`NpcAvatar` reusable cast (`npc-sprites.tsx`); live `ThemeStageOverlay` & `ThemePreviewCard` (`theme-stage.tsx`); world-reactive props (`journey`, `drinks` serving bar, `concert-lights` equalizer, `energy-booths`, `farewell-memories`, live Treasurer LCD); non-blocking `.encounter-resolution` and `.zone-resolution` mini-story conclusions; all 36 Chromium E2E tests (34 passed, 2 optional timing-only skipped) and 171 Vitest unit tests passed.
+- **PARTIAL (pending human acceptance / source-art constraints):** Natural Thai copywriting retained test-locked and disclosure-required labels (`สมมติ` / `จินตนาการ` / `จำลอง`) where required by privacy boundaries and existing specs; flattened emcee (`concert-emcee-v1.png`) and Treasurer (`treasurer-v2.png`) remain baked into their venue backgrounds alongside `NpcSprite` overlays; subjective visual & playtest acceptance remains pending.
+- **NOT RUN:** Human playtesting, Firefox/WebKit export testing (binaries not installed locally).
+
+## Visual regression corrections, 2026-12-02
+
+- Scene caption reading and playback, map hotspot positioning, and checkpoint homepage font stack: browser regression coverage added; see latest handoff for actual verification.
+- Deferred visual backlog: furniture occlusion in flattened scene artwork and independently posed NPC assets. Human visual acceptance and playtesting remain outstanding.

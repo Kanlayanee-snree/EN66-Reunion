@@ -28,5 +28,50 @@ it("supports every scene with a distinct named composition and avoids a floating
 it("places narrative captions in the environmental stage",()=>{
   const html=renderToStaticMarkup(<SceneStage scene={4} name="ตัวอย่าง" avatar={initialAvatar}><p>บทบรรยาย</p></SceneStage>);
   expect(html).toContain('class="scene-caption"');
+  expect(html).toContain('data-scene-theme="festival-hall"');
+  expect(html).toContain('data-layer="atmosphere"');
+  expect(html).toContain('data-layer="foreground"');
   expect(html).toContain("บทบรรยาย");
+});
+
+it("renders contextual NPC sprites, bear poses, live theme decorations, and world-reactive props", () => {
+  const entrance = renderToStaticMarkup(
+    <SceneStage
+      scene={2}
+      name="ตัวอย่าง"
+      avatar={initialAvatar}
+      pose="wave"
+      npcId="friendA"
+      npcMood="cheer"
+      visualState={{ theme: "คืนดาว" }}
+    />
+  );
+  expect(entrance).toContain('data-pose="wave"');
+  expect(entrance).toContain('data-npc-id="friendA"');
+  expect(entrance).toContain('data-theme-visual="starry"');
+
+  const journey = renderToStaticMarkup(
+    <SceneStage scene={1} name="ตัวอย่าง" avatar={initialAvatar} visualState={{ transport: "รถสาธารณะ", venue: "ห้องจัดเลี้ยงโรงแรม" }} />
+  );
+  expect(journey).toContain('data-world-prop="journey"');
+
+  const dining = renderToStaticMarkup(
+    <SceneStage scene={3} name="ตัวอย่าง" avatar={initialAvatar} pose="drink" visualState={{ drinks: ["ม็อกเทล"] }} />
+  );
+  expect(dining).toContain('data-world-prop="drinks"');
+
+  const concert = renderToStaticMarkup(
+    <SceneStage scene={5} name="ตัวอย่าง" avatar={initialAvatar} visualState={{ genres: ["ร็อก"] }} />
+  );
+  expect(concert).toContain('data-world-prop="concert-lights"');
+
+  const activities = renderToStaticMarkup(
+    <SceneStage scene={6} name="ตัวอย่าง" avatar={initialAvatar} visualState={{ energy: ["ภาพหมู่"] }} />
+  );
+  expect(activities).toContain('data-world-prop="energy-booths"');
+
+  const farewell = renderToStaticMarkup(
+    <SceneStage scene={8} name="ตัวอย่าง" avatar={initialAvatar} visualState={{ visitedZones: ["Photobooth"], endingTitle: "ภาพที่เก็บไว้" }} />
+  );
+  expect(farewell).toContain('data-world-prop="farewell-memories"');
 });

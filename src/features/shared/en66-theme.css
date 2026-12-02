@@ -1,0 +1,26 @@
+/* Scoped EN66 visual-novel design system. Never alters homepage (/) typography or layout. */
+.cinema,
+.phase2,
+.dream-screen {
+  --en66-font-ui: "Sarabun", "IBM Plex Sans Thai", "Noto Sans Thai", "Sukhumvit Set", "Thonburi", Tahoma, sans-serif;
+  --en66-bg-deep: #211c3a;
+  --en66-bg-plum: #292543;
+  --en66-surface: rgba(36, 30, 62, 0.9);
+  --en66-surface-soft: rgba(52, 44, 86, 0.82);
+  --en66-lavender: #a99bd5;
+  --en66-violet: #8272b3;
+  --en66-gold: #f4ca83;
+  --en66-cream: #fff0d9;
+  --en66-ink: #231e30;
+  font-family: var(--en66-font-ui);
+  color: var(--en66-cream);
+}
+
+.cinema button,
+.cinema select,
+.phase2 button,
+.phase2 select,
+.dream-screen button,
+.dream-screen select {
+  font-family: inherit;
+}

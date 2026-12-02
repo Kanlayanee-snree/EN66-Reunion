@@ -11,6 +11,8 @@ describe("avatar layer combinations", () => {
       expect(markup).toContain('data-avatar-template="bear-1024x1536"');
       expect(markup).toContain('data-layer="garment-front"');
       expect(markup).toContain('data-layer="forearms"');
+      expect(markup).toContain('data-layer="garment-sleeves"');
+      expect(markup.indexOf('data-layer="garment-sleeves"')).toBeGreaterThan(markup.indexOf('data-layer="forearms"'));
       expect(markup).toContain('data-mask="forearm-contours"');
       expect(markup).not.toContain('M145 820 H316 V1125 H145 Z');
     }
@@ -33,6 +35,15 @@ describe("avatar layer combinations", () => {
     expect(ids).toHaveLength(2);
     expect(new Set(ids).size).toBe(2);
     for (const id of ids) expect(markup).toContain(`url(#${id})`);
+  });
+  it("supports contextual bear poses and renders prop layers when active", () => {
+    const defaultHtml = renderToStaticMarkup(<AvatarRenderer config={{fur:"light",outfit:"casual",expression:"blank",accessory:"none"}} />);
+    expect(defaultHtml).toContain('data-pose="stand"');
+    for (const pose of ["wave", "eat", "drink", "cheer", "dance", "think"] as const) {
+      const html = renderToStaticMarkup(<AvatarRenderer config={{fur:"light",outfit:"casual",expression:"smile",accessory:"none"}} pose={pose} />);
+      expect(html).toContain(`data-pose="${pose}"`);
+      expect(html).toContain('data-layer="pose-props"');
+    }
   });
 
 });

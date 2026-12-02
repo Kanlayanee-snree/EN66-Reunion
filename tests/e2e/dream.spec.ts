@@ -68,14 +68,36 @@ for (const entry of ["skip", "normal", "autoplay"] as const) test(`${entry} open
     if (scene === 4) await expect.poll(()=>page.locator(".dream-screen").evaluate(element=>getComputedStyle(element).backgroundImage)).toContain("scene-exploration-floor-v1.png");
     if (scene === 2) await expect.poll(()=>page.locator(".dream-screen").evaluate(element=>getComputedStyle(element).backgroundImage)).toContain("entrance-v2.png");
     if (scene === 2 && entry === "skip") {
+      await expect(page.locator('.scene-stage [data-layer="atmosphere"]')).toHaveCount(1);
+      await expect(page.locator('.scene-stage [data-layer="foreground"]')).toHaveCount(1);
       const grounding=await page.locator(".scene-actor").evaluate(element=>{const bear=element.querySelector(".avatar-render")!.getBoundingClientRect();const shadow=element.querySelector(".scene-ground")!.getBoundingClientRect();return (bear.bottom-(shadow.top+shadow.height/2))/bear.height;});
       expect(grounding).toBeGreaterThanOrEqual(.03);
       expect(grounding).toBeLessThan(.12);
     }
+    if ([2, 5, 8].includes(scene)) expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(()=>window.innerWidth));
     if (scene === 5) await expect.poll(()=>page.locator(".dream-screen").evaluate(element=>getComputedStyle(element).backgroundImage)).toContain("scene-stage-floor-v1.png");
     if (scene === 6) await expect.poll(()=>page.locator(".dream-screen").evaluate(element=>getComputedStyle(element).backgroundImage)).toContain("scene-activity-floor-v1.png");
     if (scene === 7) await expect.poll(()=>page.locator(".dream-screen").evaluate(element=>getComputedStyle(element).backgroundImage)).toContain("treasurer-v2.png");
     if (scene === 8) await expect.poll(()=>page.locator(".dream-screen").evaluate(element=>getComputedStyle(element).backgroundImage)).toContain("farewell-v1.png");
+    if (scene === 8 && entry === "skip") {
+      const originalViewport=page.viewportSize()!;
+      if (info.project.name === "desktop-chrome") await page.setViewportSize({width:1000,height:550});
+      const copy=page.getByRole("region",{name:"บทบรรยายฉาก"});
+      const pause=page.getByRole("button",{name:"หยุดชั่วคราว"});
+      await pause.scrollIntoViewIfNeeded();
+      expect(await copy.evaluate(element=>element.scrollTop)).toBe(0);
+      const bounds=await pause.evaluate(element=>{const r=element.getBoundingClientRect();return {top:r.top,bottom:r.bottom,height:innerHeight};});
+      expect(bounds.top).toBeGreaterThanOrEqual(0);
+      expect(bounds.bottom).toBeLessThanOrEqual(bounds.height);
+      await pause.focus(); await page.keyboard.press("Enter");
+      await expect(page.getByRole("button",{name:"เล่นต่อ"})).toBeFocused();
+      await page.waitForTimeout(500);
+      await expect(page.locator(".dream-kicker")).toContainText("ฉากที่ 9");
+      await page.screenshot({path:`screenshots/${screenshotPrefix}-farewell-controls-${info.project.name}.png`});
+      await page.keyboard.press("Enter");
+      await expect(pause).toBeVisible();
+      if (info.project.name === "desktop-chrome") await page.setViewportSize(originalViewport);
+    }
     if (scene === 4 && info.project.name === "desktop-chrome") {
       const placement=await page.locator(".dream-character .avatar-render").evaluate(element=>({bottom:element.getBoundingClientRect().bottom,height:window.innerHeight}));
       expect(placement.bottom).toBeGreaterThan(placement.height * .7);
@@ -128,7 +150,10 @@ for (const entry of ["skip", "normal", "autoplay"] as const) test(`${entry} open
         await click(page.getByRole("button",{name:"ข้ามเรื่องนี้"}));
         await expect(page.locator(".dream-card[data-question-id] h2")).toBeVisible();
       } else await click(scene===2 ? options.nth(info.project.name === "desktop-chrome" ? 2 : 4) : options.first());
-      if (scene===2 && info.project.name === "mobile-chrome") await expect(page.locator(".character-response")).toContainText("นำทางไปโต๊ะขนม");
+      if (scene === 2 && info.project.name === "mobile-chrome") {
+        await expect(page.locator(".character-response")).toContainText("นำทางไปโต๊ะขนม");
+        await expect(page.locator(".encounter-resolution")).toBeVisible();
+      }
     }
     if(await page.getByText("คุณนึกภาพว่าเพื่อนในจินตนาการแต่งตัวแบบไหน?").isVisible()) {
       await click(page.getByRole("button", {name:"สบาย ๆ",exact:true}));
@@ -148,10 +173,13 @@ for (const entry of ["skip", "normal", "autoplay"] as const) test(`${entry} open
           await page.getByRole("button",{name:"คืนดาว",exact:true}).click();
           await expect(textarea).toHaveValue("คืนดาว");
           await expect(page.locator(".theme-preview")).toContainText("คืนดาว");
+          await expect(page.locator('.theme-stage-overlay[data-theme-visual="starry"]')).toHaveCount(1);
           await page.getByRole("button",{name:"ไม่เจาะจง",exact:true}).click();
           await expect(textarea).toHaveValue("ไม่เจาะจง");
+          await expect(page.locator('.theme-stage-overlay[data-theme-visual="none"]')).toHaveCount(1);
           await textarea.fill("คืนดาวของคุณ");
           await expect(page.locator(".theme-preview")).toContainText("คืนดาวของคุณ");
+          await expect(page.locator('.theme-stage-overlay[data-theme-visual="custom"]')).toHaveCount(1);
           await page.screenshot({path:`screenshots/${screenshotPrefix}-${entry}-theme-${info.project.name}.png`,fullPage:true});
         } else if(scene===5 && info.project.name==="desktop-chrome") {
           await page.getByRole("button",{name:"ศิลปินตัวอย่าง A"}).click();
@@ -202,7 +230,10 @@ for (const entry of ["skip", "normal", "autoplay"] as const) test(`${entry} open
         await expect(page.getByLabel("ภาพการเดินทางสมมติ")).toContainText("วางแผนที่จอดรถ");
         await page.getByRole("button",{name:"รถสาธารณะ",exact:true}).click();
       }
-      if (id === "drinks") await expect(page.getByText("เมนูเครื่องดื่มสมมติ",{exact:true})).toBeVisible();
+      if (id === "drinks") {
+        await expect(page.getByText("เมนูเครื่องดื่มสมมติ",{exact:true})).toBeVisible();
+        await expect(page.locator('.dream-card [data-world-prop="drinks"] .drink-glass-chip')).toHaveCount(1);
+      }
       if (id === "genres" || id === "performance") await expect(page.getByText("ยังไม่มีการจองศิลปิน",{exact:true})).toBeVisible();
       if (id === "genres") {
         await expect.poll(()=>page.locator(".dream-screen").evaluate(element=>getComputedStyle(element).backgroundImage)).toContain("concert-emcee-v1.png");
@@ -251,10 +282,18 @@ for (const entry of ["skip", "normal", "autoplay"] as const) test(`${entry} open
       if (id === "zones") {
         await expect(page.locator(".exploration-floorplan img")).toBeVisible();
         const photoHotspot=page.getByRole("button", {name:"สำรวจ Photobooth"});
-        if (info.project.name === "desktop-chrome") { await photoHotspot.focus(); await page.keyboard.press("Enter"); }
+        if (info.project.name === "desktop-chrome") {
+          const center=async()=>photoHotspot.evaluate(element=>{const r=element.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2};});
+          const initial=await center(); await photoHotspot.hover(); await page.waitForTimeout(200);
+          expect(await center()).toEqual(initial);
+          await page.emulateMedia({reducedMotion:"reduce"}); expect(await center()).toEqual(initial);
+          await photoHotspot.focus(); await page.keyboard.press("Enter");
+          await page.emulateMedia({reducedMotion:"no-preference"});
+        }
         else await photoHotspot.click();
         await expect.poll(()=>page.locator(".zone-experience").evaluate(element=>{const top=element.getBoundingClientRect().top;return top >= 0 && top < window.innerHeight*.6;})).toBe(true);
         await expect(page.getByRole("img",{name:"ภาพสถานที่สมมติ Photobooth"})).toBeVisible();
+        await expect(page.locator('.zone-stage-npc [data-npc-id="pim"]')).toBeVisible();
         await page.getByRole("img",{name:"ภาพสถานที่สมมติ Photobooth"}).evaluate(async image=>{await (image as HTMLImageElement).decode();});
         await expect.poll(()=>page.locator(".dream-screen").evaluate(element=>getComputedStyle(element).backgroundImage)).toContain("zone-photo.png");
         await expect(page.getByText(/พิมถือป้ายพร็อพกลับด้าน/)).toBeVisible();

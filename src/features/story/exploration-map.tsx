@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { zoneActions, zoneFriends } from "./dream";
+import { NpcAvatar, NpcSprite } from "./npc-sprites";
 import { zoneActionReply } from "./story-dialogue";
 
 type Props = {
@@ -22,11 +23,14 @@ export function ExplorationMap({options,selected,visited,actions,active,onVisit,
   const current=active ? zones[active] : undefined;
   const friend=zoneFriends.find(item=>item.zone===active);
   if (active && current) return <section className="zone-experience" aria-label={`สำรวจ ${active}`}>
-    <Image src={`/images/phase3/${current.art}`} alt={`ภาพสถานที่สมมติ ${active}`} width={1672} height={941} sizes="(max-width:700px) 90vw, 650px" loading="eager" />
-    <h3>{active}</h3>{friend && <p>{friend.name} · {friend.role}ในเรื่องสมมติ</p>}<p>{current.story}</p>
+    <div className="zone-stage-frame">
+      <Image src={`/images/phase3/${current.art}`} alt={`ภาพสถานที่สมมติ ${active}`} width={1672} height={941} sizes="(max-width:700px) 90vw, 650px" loading="eager" />
+      {friend && <div className="zone-stage-npc"><NpcSprite id={friend.id} mood={actions[active] ? "cheer" : "talk"} /></div>}
+    </div>
+    <h3>{active}</h3>{friend && <p className="zone-friend-badge"><NpcAvatar id={friend.id} size={26} /><span>{friend.name} · {friend.role}</span></p>}<p>{current.story}</p>
     <div className="zone-actions">{(zoneActions[active] ?? []).map(action=><button type="button" key={action} aria-pressed={actions[active] === action} onClick={()=>onAction(active,action)}>{action}</button>)}</div>
-    {actions[active] && <p role="status">{zoneActionReply(active,actions[active])}</p>}
-    <button type="button" onClick={onReturn}>กลับไปดูแผนที่</button>
+    {actions[active] && <div className="zone-resolution" data-zone-effect={friend?.id ?? "zone"}><p role="status">{zoneActionReply(active,actions[active])}</p><small>เก็บช่วงเวลานี้ไว้ในความทรงจำแล้ว</small></div>}
+    <button type="button" className="zone-return-btn" onClick={onReturn}>กลับไปดูแผนที่</button>
   </section>;
   return <section className="exploration-hub" aria-label="สำรวจแผนที่งานสมมติ">
     <p>คุณลองแวะสำรวจได้ตามสบาย การสำรวจไม่ใช่การเลือกโซนที่สนใจ</p>

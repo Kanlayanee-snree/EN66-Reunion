@@ -5,6 +5,8 @@ import { accessoryOptions, expressionOptions, furOptions, initialAvatar, outfitO
 import { initialRegistration, provisionalMajors, registrationValid, setLuckyDraw, guestPassData } from "./registration";
 import { readingDelay, type Speed } from "../story/pacing";
 import { DreamGame } from "../story/dream-game";
+import { NpcAvatar, speakerToNpcId } from "../story/npc-sprites";
+import "../shared/en66-theme.css";
 import "./phase2.css";
 
 const registrationChat = [["เพื่อน A","ก่อนอื่นลงทะเบียนก่อนนะ"],["เรา","อ้าว ต้องลงทะเบียนด้วยเหรอ"],["เพื่อน A","เออ จะได้รู้ว่าใครเป็นใคร"],["เพื่อน B","เรียนด้วยกันมาตั้งหลายปี ยังจำชื่อกันไม่ครบเลย"],["เพื่อน C","บางคนจำได้แต่หน้า 555"],["เหรัญญิก","ลงทะเบียนฟรี ยังไม่เก็บเงิน"],["เรา","ยังไม่ได้ถามเลย..."]];
@@ -35,7 +37,7 @@ export function Phase2({ initialStage = "intro" }: { initialStage?: "intro" | "r
   if (stage === "end") return <DreamGame name={pass.name} avatar={avatar} />;
   return <main className={`phase2 ${["dressing-intro","wardrobe","pass","closing","end"].includes(stage) ? "phase2-dressing" : "phase2-phone"}`}>
     <header className="phase2-header">EN66 · LOCAL PREVIEW</header>
-    {current && <section className={`phase2-dialogue ${stage === "intro" ? "phase2-chat" : ""}`} aria-live="polite">{stage === "intro" ? <><p className="phase2-kicker">EN66</p><div className="phase2-chat-history">{script.slice(0,line+1).map(([speaker,message], index) => <p className={speaker === "เรา" ? "phase2-own" : ""} key={index}><strong>{speaker}</strong><br />{message}</p>)}</div></> : <><strong>{current[0]}</strong><p>{current[1]}</p></>}<div className="phase2-actions"><button onClick={() => setPaused(value => !value)}>{paused ? "เล่นต่อ" : "หยุดชั่วคราว"}</button><label>ความเร็ว <select aria-label="ความเร็วการเล่น" value={speed} onChange={event => setSpeed(Number(event.target.value) as Speed)}><option value="1">1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></label><button onClick={finishScript}>ข้ามบทสนทนา</button></div></section>}
+    {current && <section className={`phase2-dialogue ${stage === "intro" ? "phase2-chat" : ""}`} aria-live="polite">{stage === "intro" ? <><p className="phase2-kicker">EN66 · แชตก่อนเริ่มงาน</p><div className="phase2-chat-history">{script.slice(0,line+1).map(([speaker,message], index) => <div className={`phase2-chat-row ${speaker === "เรา" ? "phase2-own" : ""}`} key={index}><span className="phase2-chat-avatar" aria-hidden="true"><NpcAvatar id={speakerToNpcId(speaker)} size={32} /></span><p><strong>{speaker}</strong><br />{message}</p></div>)}</div></> : <><strong>{current[0]}</strong><p>{current[1]}</p></>}<div className="phase2-actions"><button onClick={() => setPaused(value => !value)}>{paused ? "เล่นต่อ" : "หยุดชั่วคราว"}</button><label>ความเร็ว <select aria-label="ความเร็วการเล่น" value={speed} onChange={event => setSpeed(Number(event.target.value) as Speed)}><option value="1">1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></label><button onClick={finishScript}>ข้ามบทสนทนา</button></div></section>}
     {stage === "attachment" && <section className="phase2-card"><p>เพื่อน A ส่งไฟล์แนบ</p><button className="phase2-primary" onClick={() => setStage("registration")}>เปิด EN66 Guest Registration</button></section>}
     {stage === "registration" && <section className="phase2-card registration-card"><p className="phase2-kicker">EN66 GUEST REGISTRATION</p><h1>ทำความรู้จักกันหน่อย</h1><p>ก่อนจะไปป่วนงานรวมรุ่น</p><form onSubmit={event => { event.preventDefault(); if (registrationValid(effective)) { setStage("dressing-intro"); setLine(0); } }}>
       <label>ชื่อหรือชื่อเล่น <small>เพื่อเรียกคุณในบัตรจำลอง</small><input autoComplete="off" required value={registration.name} onChange={event => setRegistration({ ...registration, name:event.target.value })} /></label>
@@ -45,8 +47,35 @@ export function Phase2({ initialStage = "intro" }: { initialStage?: "intro" | "r
       <p className="privacy">ข้อมูลอยู่ในหน่วยความจำของหน้านี้เท่านั้น ไม่ถูกบันทึกหรือส่งออก การเล่นไม่ใช่การยืนยันเข้าร่วมงานจริง ยังไม่มีการจับรางวัล</p><button className="phase2-primary" disabled={!registrationValid(effective)}>ไปแต่งตัวกัน</button>
     </form></section>}
     {stage === "wardrobe" && <section className="wardrobe"><div className="wardrobe-preview"><p className="phase2-kicker">DRESSING ROOM</p><h1>คืนนี้คุณจะแต่งตัวอย่างไรดี</h1><AvatarRenderer config={avatar} /><p className="reaction">“{reaction}”</p></div><div className="wardrobe-controls">
-      {([{key:"fur",label:"สีขน",options:furOptions},{key:"outfit",label:"ชุด",options:outfitOptions},{key:"expression",label:"สีหน้า",options:expressionOptions},{key:"accessory",label:"เครื่องประดับ",options:accessoryOptions}] as const).map(group => <fieldset key={group.key}><legend>{group.label}</legend><div className="option-list">{group.options.map(option => <button key={option.id} type="button" aria-pressed={avatar[group.key] === option.id} onClick={() => setAvatar({ ...avatar, [group.key]:option.id })}>{option.label}</button>)}</div></fieldset>)}
+      {([{key:"fur",label:"สีขน",options:furOptions},{key:"outfit",label:"ชุด",options:outfitOptions},{key:"expression",label:"สีหน้า",options:expressionOptions},{key:"accessory",label:"เครื่องประดับ",options:accessoryOptions}] as const).map(group => <fieldset key={group.key}><legend>{group.label}</legend><div className="option-list">{group.options.map(option => <button key={option.id} type="button" aria-pressed={avatar[group.key] === option.id} onClick={() => setAvatar({ ...avatar, [group.key]:option.id })}>{group.key === "fur" && <span className={`fur-swatch fur-swatch-${option.id}`} aria-hidden="true" />}{option.label}</button>)}</div></fieldset>)}
       <div className="phase2-actions"><button onClick={() => setAvatar(randomizeAvatar())}>สุ่มชุด</button><button onClick={() => setAvatar(initialAvatar)}>รีเซ็ต</button><button className="phase2-primary" onClick={() => setStage("pass")}>รับ Guest Pass</button></div></div></section>}
-    {stage === "pass" && <section className="guest-pass"><p className="phase2-kicker">EN66 · DREAM PARTY</p><h1>คืนนี้มีเรื่อง</h1><div className="pass-inner"><AvatarRenderer config={avatar} /><div><p>GUEST PASS</p><h2>{pass.name}</h2><p>{pass.major}</p><p>วันจัดงาน<br /><strong>ยังเถียงกันอยู่</strong></p></div></div><p className="privacy">บัตรจำลอง ไม่ใช่บัตรเข้าร่วมงานจริง</p><button className="phase2-primary" onClick={() => { setStage("closing"); setLine(0); }}>ไปต่อ</button></section>}
+    {stage === "pass" && <section className="guest-pass guest-pass-ticket" aria-label="EN66 Guest Pass">
+      <header className="pass-ribbon">
+        <span className="phase2-kicker">EN66 · DREAM PARTY</span>
+        <span className="pass-serial" aria-hidden="true">ADMIT ONE · NO. EN-066</span>
+      </header>
+      <h1>คืนนี้มีเรื่อง</h1>
+      <div className="pass-inner">
+        <div className="pass-portrait-stage">
+          <AvatarRenderer config={avatar} />
+        </div>
+        <div className="pass-stub">
+          <p className="pass-badge">GUEST PASS</p>
+          <h2>{pass.name}</h2>
+          <p className="pass-major">{pass.major}</p>
+          <dl className="pass-meta">
+            <div><dt>วันจัดงาน</dt><dd><strong>ยังเถียงกันอยู่</strong></dd></div>
+            <div><dt>เวลาในฝัน</dt><dd><strong>18:00 – 22:00 น.</strong></dd></div>
+          </dl>
+          <svg className="pass-barcode" viewBox="0 0 180 28" aria-hidden="true">
+            <rect x="4" y="2" width="4" height="24" fill="#f4ca83" /><rect x="12" y="2" width="2" height="24" fill="#f4ca83" /><rect x="18" y="2" width="6" height="24" fill="#f4ca83" /><rect x="28" y="2" width="3" height="24" fill="#f4ca83" /><rect x="35" y="2" width="5" height="24" fill="#f4ca83" /><rect x="44" y="2" width="2" height="24" fill="#f4ca83" /><rect x="50" y="2" width="6" height="24" fill="#f4ca83" /><rect x="60" y="2" width="2" height="24" fill="#f4ca83" /><rect x="66" y="2" width="4" height="24" fill="#f4ca83" /><rect x="74" y="2" width="5" height="24" fill="#f4ca83" /><rect x="83" y="2" width="2" height="24" fill="#f4ca83" /><rect x="89" y="2" width="6" height="24" fill="#f4ca83" /><rect x="99" y="2" width="3" height="24" fill="#f4ca83" /><rect x="106" y="2" width="4" height="24" fill="#f4ca83" /><rect x="114" y="2" width="2" height="24" fill="#f4ca83" /><rect x="120" y="2" width="6" height="24" fill="#f4ca83" /><rect x="130" y="2" width="3" height="24" fill="#f4ca83" /><rect x="138" y="2" width="5" height="24" fill="#f4ca83" /><rect x="148" y="2" width="2" height="24" fill="#f4ca83" /><rect x="155" y="2" width="6" height="24" fill="#f4ca83" /><rect x="166" y="2" width="4" height="24" fill="#f4ca83" />
+          </svg>
+        </div>
+      </div>
+      <footer className="pass-footer">
+        <p className="privacy">บัตรจำลอง ไม่ใช่บัตรเข้าร่วมงานจริง</p>
+        <button className="phase2-primary" onClick={() => { setStage("closing"); setLine(0); }}>ไปต่อ</button>
+      </footer>
+    </section>}
   </main>;
 }
