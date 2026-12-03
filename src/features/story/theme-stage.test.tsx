@@ -16,6 +16,7 @@ describe("live theme visualization", () => {
   it("renders distinct stage decorations and live signage without faking generated art", () => {
     const starry = renderToStaticMarkup(<ThemeStageOverlay theme="คืนดาว" />);
     expect(starry).toContain('data-theme-visual="starry"');
+    expect(starry).toContain('data-theme-atmosphere="starry"');
     expect(starry).toContain("<svg");
 
     const custom = renderToStaticMarkup(<ThemePreviewCard text="คืนดาวของคุณ" />);

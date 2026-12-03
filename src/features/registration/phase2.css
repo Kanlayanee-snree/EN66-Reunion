@@ -184,6 +184,37 @@
   box-shadow: inset 0 0 0 5px rgba(244, 202, 131, 0.18), 0 20px 54px rgba(15, 11, 30, 0.78);
   animation: pass-reveal 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
+.pass-foil-sweep {
+  position: absolute;
+  inset: -20% -60%;
+  background: linear-gradient(112deg, transparent 36%, rgba(255, 240, 217, 0.12) 48%, rgba(244, 202, 131, 0.22) 50%, rgba(255, 240, 217, 0.1) 52%, transparent 64%);
+  pointer-events: none;
+  animation: foil-sweep 4.6s ease-in-out infinite;
+}
+@keyframes foil-sweep {
+  0%, 100% { transform: translateX(-35%); }
+  50% { transform: translateX(35%); }
+}
+.pass-filigree {
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  opacity: 0.7;
+  pointer-events: none;
+}
+.pass-filigree-tl { top: 8px; left: 8px; }
+.pass-filigree-tr { top: 8px; right: 8px; }
+.pass-stub-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.pass-crest {
+  width: 38px;
+  height: 38px;
+  flex: none;
+}
 .guest-pass-ticket::before,
 .guest-pass-ticket::after {
   content: "";
@@ -285,6 +316,7 @@
   .avatar-render { width: 155px; }
   .pass-inner { grid-template-columns: 1fr; text-align: center; gap: 0.85rem; }
   .pass-portrait-stage { border-right: 0; border-bottom: 1px dashed rgba(244, 202, 131, 0.42); padding-bottom: 0.85rem; }
+  .pass-stub-top { justify-content: center; }
   .pass-inner .avatar-render { width: 130px; }
   .pass-barcode { margin: 0.35rem auto 0; }
   .pass-footer { justify-content: center; text-align: center; }
@@ -293,6 +325,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .phase2 button,
-  .guest-pass-ticket { animation: none; transition: none; }
+  .guest-pass-ticket,
+  .pass-foil-sweep { animation: none; transition: none; }
   .phase2 button:hover:not(:disabled) { transform: none; }
 }

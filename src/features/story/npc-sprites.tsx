@@ -107,92 +107,195 @@ export function NpcAvatar({ id, size = 36 }: { id: NpcId; size?: number }) {
 /** Independent, reusable 2D storybook NPC sprite in the warm purple-and-gold palette. */
 export function NpcSprite({ id, mood = "idle" }: { id: NpcId; mood?: NpcMood }) {
   const p = palettes[id];
+  const armMode = mood === "cheer" ? "raised" : mood === "talk" ? "gesture" : "relaxed";
   return (
-    <div className="npc-sprite" data-npc-id={id} data-npc-mood={mood} aria-hidden="true">
-      <svg viewBox="0 0 260 360" className="npc-sprite-svg">
-        <ellipse cx="130" cy="342" rx="64" ry="11" fill="#171329" opacity=".5" />
+    <div
+      className="npc-sprite"
+      data-npc-id={id}
+      data-npc-mood={mood}
+      data-npc-arm={armMode}
+      data-npc-rim="true"
+      aria-hidden="true"
+    >
+      <svg viewBox="0 0 280 410" className="npc-sprite-svg">
+        {/* Floor contact shadow */}
+        <ellipse cx="140" cy="390" rx="70" ry="12" fill="#171329" opacity=".52" />
+
+        {/* Back hair silhouette for longer styles */}
+        {(id === "pim" || id === "khao" || id === "prae" || id === "friendB") && (
+          <path
+            d={id === "khao"
+              ? "M170 92 Q212 108 206 168 Q190 158 178 136 Z"
+              : "M82 96 Q74 162 94 186 L186 186 Q206 162 198 96 Z"}
+            fill={p.hair}
+            stroke={ink}
+            strokeWidth="4.5"
+            strokeLinejoin="round"
+          />
+        )}
+
         {/* Legs & shoes */}
-        <path d="M100 245 L94 334 H116 L122 252 M160 245 L166 334 H144 L138 252" fill="#2d274a" stroke={ink} strokeWidth="4.5" strokeLinejoin="round" />
-        <ellipse cx="102" cy="336" rx="16" ry="7" fill="#1f1a36" stroke={ink} strokeWidth="3.5" />
-        <ellipse cx="158" cy="336" rx="16" ry="7" fill="#1f1a36" stroke={ink} strokeWidth="3.5" />
-        {/* Torso & arms */}
         <path
-          d="M84 148 Q130 134 176 148 L194 218 Q182 224 170 218 L166 250 Q130 260 94 250 L90 218 Q78 224 66 218 Z"
+          d="M110 272 L102 380 H126 L134 278 M170 272 L178 380 H154 L146 278"
+          fill="#2c2648"
+          stroke={ink}
+          strokeWidth="4.5"
+          strokeLinejoin="round"
+        />
+        <ellipse cx="112" cy="382" rx="18" ry="8" fill="#1d1833" stroke={ink} strokeWidth="3.5" />
+        <ellipse cx="168" cy="382" rx="18" ry="8" fill="#1d1833" stroke={ink} strokeWidth="3.5" />
+
+        {/* Torso & layered outfit */}
+        <path
+          d="M90 164 Q140 148 190 164 L182 276 Q140 288 98 276 Z"
           fill={p.shirt}
           stroke={ink}
           strokeWidth="4.5"
           strokeLinejoin="round"
         />
-        <circle cx="77" cy="222" r="10" fill={p.skin} stroke={ink} strokeWidth="4" />
-        <circle cx="183" cy="222" r="10" fill={p.skin} stroke={ink} strokeWidth="4" />
-        {/* Collar & character prop */}
-        <path d="M112 142 L130 164 L148 142" fill="#fff0d9" stroke={ink} strokeWidth="3.5" strokeLinejoin="round" />
+        {/* Soft vertical shading & golden rim light */}
+        <path
+          d="M98 170 Q114 216 106 272 L98 272 Z"
+          fill="#f4ca83"
+          opacity=".22"
+        />
+        <path d="M120 158 L140 184 L160 158" fill="#fff0d9" stroke={ink} strokeWidth="3.5" strokeLinejoin="round" />
+
+        {/* Left arm */}
+        <path
+          d="M92 168 Q68 206 72 246 Q82 252 94 244 L100 192"
+          fill={p.shirt}
+          stroke={ink}
+          strokeWidth="4.5"
+          strokeLinejoin="round"
+        />
+        <circle cx="80" cy="250" r="10.5" fill={p.skin} stroke={ink} strokeWidth="4" />
+
+        {/* Right articulated arm by mood */}
+        {armMode === "raised" ? (
+          <g className="npc-arm-raised">
+            <path
+              d="M188 168 Q218 144 230 106 Q240 108 242 120 Q226 168 194 196 Z"
+              fill={p.shirt}
+              stroke={ink}
+              strokeWidth="4.5"
+              strokeLinejoin="round"
+            />
+            <circle cx="236" cy="106" r="11" fill={p.skin} stroke={ink} strokeWidth="4" />
+            <polygon points="246,72 249,80 258,81 251,86 253,95 246,90 239,95 241,86 234,81 243,80" fill="#f4ca83" stroke={ink} strokeWidth="2.5" />
+          </g>
+        ) : armMode === "gesture" ? (
+          <g className="npc-arm-gesture">
+            <path
+              d="M188 168 Q216 196 226 176 Q234 182 232 194 Q212 224 186 198 Z"
+              fill={p.shirt}
+              stroke={ink}
+              strokeWidth="4.5"
+              strokeLinejoin="round"
+            />
+            <circle cx="230" cy="180" r="10.5" fill={p.skin} stroke={ink} strokeWidth="4" />
+          </g>
+        ) : (
+          <g>
+            <path
+              d="M188 168 Q212 206 208 246 Q198 252 186 244 L180 192"
+              fill={p.shirt}
+              stroke={ink}
+              strokeWidth="4.5"
+              strokeLinejoin="round"
+            />
+            <circle cx="200" cy="250" r="10.5" fill={p.skin} stroke={ink} strokeWidth="4" />
+          </g>
+        )}
+
+        {/* Character props */}
         {id === "pim" && (
           <g stroke={ink} strokeWidth="3.5">
-            <rect x="114" y="180" width="32" height="22" rx="4" fill="#292543" />
-            <circle cx="130" cy="191" r="6.5" fill="#f4ca83" />
+            <rect x="122" y="198" width="36" height="25" rx="5" fill="#292543" />
+            <circle cx="140" cy="210" r="7.5" fill="#f4ca83" />
           </g>
         )}
         {id === "khao" && (
           <g stroke={ink} strokeWidth="3.5">
-            <ellipse cx="178" cy="212" rx="22" ry="8" fill="#fff0d9" />
-            <path d="M170 209 L178 195 L186 209 Z" fill="#f4ca83" />
+            <ellipse cx="188" cy="236" rx="24" ry="9" fill="#fff0d9" />
+            <path d="M179 233 L188 216 L197 233 Z" fill="#f4ca83" />
           </g>
         )}
         {id === "note" && (
           <g stroke={ink} strokeWidth="3.5">
-            <line x1="184" y1="184" x2="184" y2="216" stroke="#f4ca83" strokeWidth="4" />
-            <circle cx="184" cy="180" r="8" fill="#f4ca83" />
+            <line x1="200" y1="204" x2="200" y2="238" stroke="#f4ca83" strokeWidth="4.5" />
+            <circle cx="200" cy="198" r="9" fill="#f4ca83" />
           </g>
         )}
         {id === "ton" && (
           <g stroke={ink} strokeWidth="3.5">
-            <rect x="74" y="182" width="12" height="34" rx="4" fill="#fff0d9" transform="rotate(-14 80 198)" />
-            <circle cx="144" cy="172" r="5" fill="#f4ca83" />
+            <rect x="74" y="204" width="13" height="36" rx="4" fill="#fff0d9" transform="rotate(-14 80 222)" />
+            <circle cx="154" cy="190" r="5.5" fill="#f4ca83" />
           </g>
         )}
         {id === "mek" && (
           <g stroke={ink} strokeWidth="3.5">
-            <rect x="168" y="200" width="18" height="20" rx="3" fill="#fff0d9" />
-            <path d="M174 192 Q178 186 175 180" fill="none" stroke="#f4ca83" strokeWidth="2.5" strokeLinecap="round" />
+            <rect x="176" y="220" width="20" height="22" rx="4" fill="#fff0d9" />
+            <path d="M182 212 Q186 204 183 198" fill="none" stroke="#f4ca83" strokeWidth="2.5" strokeLinecap="round" />
           </g>
         )}
         {(id === "prae" || id === "emcee" || id === "friendA") && (
-          <polygon points="150,164 153,171 160,172 155,176 156,183 150,179 144,183 145,176 140,172 147,171" fill="#f4ca83" stroke={ink} strokeWidth="2.5" />
+          <polygon points="160,180 163,187 171,188 165,193 167,200 160,196 153,200 155,193 149,188 157,187" fill="#f4ca83" stroke={ink} strokeWidth="2.5" />
         )}
         {id === "treasurer" && (
           <g stroke={ink} strokeWidth="3.5">
-            <rect x="162" y="196" width="24" height="30" rx="4" fill="#292543" />
-            <rect x="166" y="201" width="16" height="7" fill="#fff0d9" />
+            <rect x="170" y="214" width="26" height="32" rx="4" fill="#292543" />
+            <rect x="175" y="220" width="16" height="7" fill="#fff0d9" />
           </g>
         )}
-        {/* Head */}
-        <circle cx="130" cy="96" r="44" fill={p.skin} stroke={ink} strokeWidth="4.5" />
-        <path d="M84 94 Q86 44 130 46 Q174 44 176 94 Q158 68 130 72 Q102 68 84 94 Z" fill={p.hair} stroke={ink} strokeWidth="4.5" strokeLinejoin="round" />
-        {p.beret && <ellipse cx="136" cy="48" rx="38" ry="12" fill={p.accent} stroke={ink} strokeWidth="4" />}
+
+        {/* Neck & Sculpted Storybook Head */}
+        <rect x="131" y="140" width="18" height="22" rx="6" fill={p.skin} stroke={ink} strokeWidth="3.5" />
+        <path
+          d="M94 100 Q94 52 140 52 Q186 52 186 100 Q186 144 140 148 Q94 144 94 100 Z"
+          fill={p.skin}
+          stroke={ink}
+          strokeWidth="4.5"
+        />
+        {/* Hair & rim highlight */}
+        <path
+          d="M90 102 Q90 44 140 44 Q190 44 190 102 Q170 72 140 76 Q110 72 90 102 Z"
+          fill={p.hair}
+          stroke={ink}
+          strokeWidth="4.5"
+          strokeLinejoin="round"
+        />
+        <path d="M108 58 Q140 50 172 60" fill="none" stroke="#f4ca83" strokeWidth="3" opacity=".45" strokeLinecap="round" />
+        {p.beret && <ellipse cx="146" cy="48" rx="40" ry="13" fill={p.accent} stroke={ink} strokeWidth="4" />}
         {p.headphones && (
           <g>
-            <path d="M82 94 A48 48 0 0 1 178 94" fill="none" stroke="#f4ca83" strokeWidth="7" />
-            <rect x="76" y="84" width="12" height="26" rx="5" fill="#f4ca83" stroke={ink} strokeWidth="3.5" />
-            <rect x="172" y="84" width="12" height="26" rx="5" fill="#f4ca83" stroke={ink} strokeWidth="3.5" />
+            <path d="M88 100 A52 52 0 0 1 192 100" fill="none" stroke="#f4ca83" strokeWidth="7" />
+            <rect x="82" y="88" width="13" height="28" rx="5" fill="#f4ca83" stroke={ink} strokeWidth="3.5" />
+            <rect x="185" y="88" width="13" height="28" rx="5" fill="#f4ca83" stroke={ink} strokeWidth="3.5" />
           </g>
         )}
-        {/* Face */}
-        <circle cx="114" cy="98" r="4.2" fill={ink} />
-        <circle cx="146" cy="98" r="4.2" fill={ink} />
-        <ellipse cx="105" cy="109" rx="6" ry="3.2" fill="#f09a9b" opacity=".55" />
-        <ellipse cx="155" cy="109" rx="6" ry="3.2" fill="#f09a9b" opacity=".55" />
+
+        {/* Expressive Eyes, Brows & Smile */}
+        <path d="M113 92 Q122 87 130 92 M150 92 Q158 87 167 92" fill="none" stroke={ink} strokeWidth="3" strokeLinecap="round" />
+        <g className="npc-eyes" data-rig-part="eyes">
+          <ellipse cx="122" cy="105" rx="5.2" ry="6.2" fill={ink} />
+          <ellipse cx="158" cy="105" rx="5.2" ry="6.2" fill={ink} />
+          <circle cx="120" cy="102.5" r="2" fill="#fff4e3" />
+          <circle cx="156" cy="102.5" r="2" fill="#fff4e3" />
+        </g>
+        <ellipse cx="110" cy="117" rx="7" ry="3.5" fill="#f09a9b" opacity=".55" />
+        <ellipse cx="170" cy="117" rx="7" ry="3.5" fill="#f09a9b" opacity=".55" />
         {p.glasses && (
           <g fill="none" stroke="#f4ca83" strokeWidth="3.2">
-            <circle cx="114" cy="98" r="11" />
-            <circle cx="146" cy="98" r="11" />
-            <path d="M125 98 H135" />
+            <circle cx="122" cy="105" r="12" />
+            <circle cx="158" cy="105" r="12" />
+            <path d="M134 105 H146" />
           </g>
         )}
         {mood === "cheer" || mood === "talk" ? (
-          <path d="M119 115 Q130 128 141 115 Z" fill="#e27d88" stroke={ink} strokeWidth="3.2" strokeLinejoin="round" />
+          <path d="M128 124 Q140 138 152 124 Z" fill="#e27d88" stroke={ink} strokeWidth="3.2" strokeLinejoin="round" />
         ) : (
-          <path d="M120 116 Q130 124 140 116" fill="none" stroke={ink} strokeWidth="3.5" strokeLinecap="round" />
+          <path d="M129 125 Q140 133 151 125" fill="none" stroke={ink} strokeWidth="3.5" strokeLinecap="round" />
         )}
       </svg>
     </div>

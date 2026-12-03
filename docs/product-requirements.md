@@ -55,3 +55,11 @@ System text and questions should address the player as คุณ; natural charac
 
 
 Approved update 2026-12-02: the personality catalog contains twelve named personas and supersedes the six initial personas in the earlier table. Scoring and evidence use fictional actions and explicit relationship choices only; wildcard requires demonstrated balanced diversity. See `game-design.md` for names, identifiers, tie-breaking and exclusions. Completed-run discoveries are collected in memory only.
+
+Scene-by-scene Game Design V1 supersedes prior visual completion reports. The approved ten-scene specification requires environmental interactions, distinct compositions and authored character actions. Moving the planning calendar out of the question surface is only a partial implementation; it does not satisfy the seated desk scene or the rest of the approved specification.
+
+The pose-based overnight mission supersedes the rigid modular animation approach. Complete authored character poses must preserve the selected outfit and character identity; missing poses must be explicit and cannot silently fall back to another outfit.
+
+The six optional exploration zones now expose explicit arrival, setup, choice, consequence and resolution beats. Their action is saved through the existing story model only at the resolution transition; leaving early retains a visit but does not invent a completed action. The user may return to the map at any beat. The visual interactions remain incomplete relative to V1.
+
+M2 continuation: food transfers and an experimental beverage counter use the existing food and beverage answer IDs. The beverage illustration represents the most recently selected answer; the question remains multi-select. This is an interim presentation pending visual acceptance and the complete approved counter composition.

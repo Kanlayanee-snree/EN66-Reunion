@@ -46,32 +46,52 @@ it("renders contextual NPC sprites, bear poses, live theme decorations, and worl
       visualState={{ theme: "คืนดาว" }}
     />
   );
+  expect(entrance).toContain('class="scene-cast"');
   expect(entrance).toContain('data-pose="wave"');
   expect(entrance).toContain('data-npc-id="friendA"');
   expect(entrance).toContain('data-theme-visual="starry"');
+
+  const bedroom = renderToStaticMarkup(
+    <SceneStage scene={0} name="ตัวอย่าง" avatar={initialAvatar} visualState={{ period: "หลังสอบ", days: ["ศุกร์"] }} />
+  );
+  expect(bedroom).toContain('data-world-prop="bedroom"');
 
   const journey = renderToStaticMarkup(
     <SceneStage scene={1} name="ตัวอย่าง" avatar={initialAvatar} visualState={{ transport: "รถสาธารณะ", venue: "ห้องจัดเลี้ยงโรงแรม" }} />
   );
   expect(journey).toContain('data-world-prop="journey"');
+  expect(journey).toContain('data-journey-vehicle="shuttle"');
+  expect(journey).toContain('data-journey-venue="hotel"');
 
   const dining = renderToStaticMarkup(
-    <SceneStage scene={3} name="ตัวอย่าง" avatar={initialAvatar} pose="drink" visualState={{ drinks: ["ม็อกเทล"] }} />
+    <SceneStage scene={3} name="ตัวอย่าง" avatar={initialAvatar} pose="drink" visualState={{ food: ["อาหารไทย"], drinks: ["ม็อกเทล"] }} />
   );
   expect(dining).toContain('data-world-prop="drinks"');
+  expect(dining).toContain('data-drink-glass="mocktail"');
+  expect(dining).toContain('data-dining-dish="อาหารไทย"');
 
   const concert = renderToStaticMarkup(
     <SceneStage scene={5} name="ตัวอย่าง" avatar={initialAvatar} visualState={{ genres: ["ร็อก"] }} />
   );
   expect(concert).toContain('data-world-prop="concert-lights"');
+  expect(concert).toContain('data-concert-beam="rock"');
 
   const activities = renderToStaticMarkup(
     <SceneStage scene={6} name="ตัวอย่าง" avatar={initialAvatar} visualState={{ energy: ["ภาพหมู่"] }} />
   );
   expect(activities).toContain('data-world-prop="energy-booths"');
+  expect(activities).toContain('data-ticket-stub="ภาพหมู่"');
 
   const farewell = renderToStaticMarkup(
     <SceneStage scene={8} name="ตัวอย่าง" avatar={initialAvatar} visualState={{ visitedZones: ["Photobooth"], endingTitle: "ภาพที่เก็บไว้" }} />
   );
   expect(farewell).toContain('data-world-prop="farewell-memories"');
+  expect(farewell).toContain('data-memory-polaroid="Photobooth"');
+  expect(farewell).toContain("zone-photo.png");
+});
+
+it("places an interactive scene object in the environment outside the question card",()=>{
+  const html=renderToStaticMarkup(<SceneStage scene={0} name="ตัวอย่าง" avatar={initialAvatar} world={<button>เลือกวัน</button>}><section className="dream-card">คำถาม</section></SceneStage>);
+  expect(html).toMatch(/data-layer="world-objects"[^]*เลือกวัน[^]*class="scene-caption"/);
+  expect(html).not.toMatch(/class="dream-card"[^]*เลือกวัน/);
 });

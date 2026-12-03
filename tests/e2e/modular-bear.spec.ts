@@ -1,0 +1,22 @@
+import {expect,test} from "@playwright/test";
+test("modular bear shows original comparison, supported outfits and articulated clips",async({page},info)=>{
+ await page.goto('/character-playground');
+ await page.locator('.rig-controls select').first().selectOption('bear');
+ const clip=page.getByRole('combobox',{name:/^ท่าทาง/});
+ const outfit=page.getByRole('combobox',{name:/^ชุด/});
+ await clip.selectOption('idle');
+ await expect(page.locator('.avatar-render')).toBeVisible();
+ const rig=page.locator('.modular-bear'); await expect(rig).toHaveAttribute('data-garment','casual');
+ await page.screenshot({path:`screenshots/bear-modular-${info.project.name}-stand.png`});
+ await clip.selectOption('wave'); await page.screenshot({path:`screenshots/bear-modular-${info.project.name}-wave-before.png`}); const arm=rig.locator('[data-part="upper-arm-right"]');
+ const start=await arm.evaluate(e=>getComputedStyle(e).transform); await page.waitForTimeout(650);
+ const during=await arm.evaluate(e=>getComputedStyle(e).transform); expect(during).not.toBe(start);
+ await page.screenshot({path:`screenshots/bear-modular-${info.project.name}-wave.png`});
+ await page.getByRole('button',{name:'หยุดชั่วคราว'}).click(); await expect(page.locator('.rig-modular')).toHaveAttribute('data-playing','false');
+ await page.waitForTimeout(100); const paused=await arm.evaluate(e=>getComputedStyle(e).transform);await page.waitForTimeout(250);expect(await arm.evaluate(e=>getComputedStyle(e).transform)).toBe(paused);
+ await page.getByRole('button',{name:'เล่นต่อ'}).click(); await page.waitForTimeout(1450); await page.screenshot({path:`screenshots/bear-modular-${info.project.name}-wave-after.png`});
+ await clip.selectOption('sit'); await page.screenshot({path:`screenshots/bear-modular-${info.project.name}-sit-before.png`}); const leg=rig.locator('[data-part="thigh-left"]'); await page.waitForTimeout(800); await page.screenshot({path:`screenshots/bear-modular-${info.project.name}-sit-during.png`}); await page.waitForTimeout(1300); expect(await leg.evaluate(e=>getComputedStyle(e).transform)).not.toBe('none');
+ await expect(page.locator('.rig-desk')).toBeVisible(); await page.screenshot({path:`screenshots/bear-modular-${info.project.name}-sit.png`});
+ await outfit.selectOption('formal'); await expect(rig).toHaveAttribute('data-garment','formal'); await page.screenshot({path:`screenshots/bear-modular-${info.project.name}-formal.png`});
+ await outfit.selectOption('glam'); await expect(page.getByText('ยังไม่รองรับชุดนี้ในหมีแบบแยกชิ้น')).toBeVisible();
+});

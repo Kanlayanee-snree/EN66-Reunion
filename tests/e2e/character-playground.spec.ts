@@ -1,0 +1,54 @@
+import { expect, test } from "@playwright/test";
+
+test("local playground plays and pauses an articulated NPC arm and preserves bear options", async ({page},info)=>{
+  await page.goto("/character-playground");
+  const arm=page.locator('.rig-character .npc-arm-raised');
+  await expect(arm).toBeVisible();
+  const start=await arm.evaluate(el=>getComputedStyle(el).transform);
+  await page.screenshot({path:`screenshots/rig-${info.project.name}-wave-start.png`});
+  await page.waitForTimeout(500);
+  const during=await arm.evaluate(el=>getComputedStyle(el).transform);
+  expect(during).not.toBe(start);
+  await page.screenshot({path:`screenshots/rig-${info.project.name}-wave-during.png`});
+  await page.getByRole("button",{name:"หยุดชั่วคราว"}).click();
+  await expect(page.locator(".rig-character")).toHaveAttribute("data-playing","false");
+  await page.waitForTimeout(100);
+  const paused=await arm.evaluate(el=>getComputedStyle(el).transform);
+  await page.waitForTimeout(300);
+  expect(await arm.evaluate(el=>getComputedStyle(el).transform)).toBe(paused);
+  await page.getByRole("button",{name:"เล่นต่อ"}).click();
+  await page.waitForTimeout(300);
+  expect(await arm.evaluate(el=>getComputedStyle(el).transform)).not.toBe(paused);
+  await page.getByLabel("ลดการเคลื่อนไหว").check();
+  await expect(page.locator(".rig-character")).toHaveAttribute("data-playing","false");
+  await page.waitForTimeout(100);
+  const reduced=await arm.evaluate(el=>getComputedStyle(el).transform);
+  await page.waitForTimeout(250);
+  expect(await arm.evaluate(el=>getComputedStyle(el).transform)).toBe(reduced);
+  await page.locator(".rig-controls select").first().selectOption("bear");
+  await page.getByLabel("สีขน").selectOption("cream");
+  await page.getByRole("combobox",{name:/^ชุด/}).selectOption("glam");
+  await page.getByLabel("เครื่องประดับ").selectOption("crown");
+  await expect(page.locator(".avatar-render")).toHaveClass(/fur-cream/);
+  await expect(page.locator('[data-layer="garment-front"] linearGradient')).toHaveCount(1);
+  await expect(page.getByRole("status")).toContainText("ยังไม่พร้อม");
+  await page.screenshot({path:`screenshots/rig-${info.project.name}-bear-options.png`});
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await page.locator(".rig-controls select").first().selectOption("npc");
+  await expect(page.locator(".npc-arm-raised")).toHaveCSS("animation-name","none");
+});
+
+test("NPC blink uses an eye layer and replay restarts it",async({page},info)=>{
+  await page.goto("/character-playground");
+  await page.getByRole("combobox",{name:/^ท่าทาง/}).selectOption("blink");
+  const eyes=page.locator('.npc-eyes');
+  await expect(eyes).toBeVisible();
+  await eyes.evaluate(element=>{const animation=element.getAnimations()[0];animation.pause();animation.currentTime=0;});
+  const open=await eyes.evaluate(element=>getComputedStyle(element).transform);
+  await page.screenshot({path:`screenshots/rig-${info.project.name}-blink-open.png`});
+  await eyes.evaluate(element=>{element.getAnimations()[0].currentTime=940;});
+  expect(await eyes.evaluate(element=>getComputedStyle(element).transform)).not.toBe(open);
+  await page.screenshot({path:`screenshots/rig-${info.project.name}-blink-closed.png`});
+  await page.getByRole("button",{name:"เล่นใหม่"}).click();
+  await expect(page.locator('.npc-eyes')).toBeVisible();
+});

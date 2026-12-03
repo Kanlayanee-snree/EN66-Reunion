@@ -155,10 +155,11 @@ export function entranceCallback(state:DreamState, beat:"concert"|"farewell"):st
     ? "เพื่อน B ยื่นขนมชิ้นเล็กมาให้ แล้วชวนคุณฟังเพลงจากมุมที่สบายใจ"
     : "ก่อนกลับ เพื่อน B โบกมือลาจากมุมขนมให้คุณ";
   if (!state.story.greeting) return null;
+  const personLabel = person.endsWith("ในจินตนาการ") ? person : `${person}ในจินตนาการ`;
   if (beat === "concert") return `${person}ที่คุณนึกถึงในจินตนาการชวนฟังเพลง: “เพลงนี้ชอบเหมือนกันเหรอ?”`;
-  if (state.story.greeting === "ยิ้มให้จากตรงนี้") return `ก่อนกลับ ${person}ในจินตนาการยิ้มตอบคุณจากอีกฝั่งของห้อง`;
-  if (state.story.greeting === "โบกมือทักทาย") return `ก่อนกลับ คุณกับ${person}ในจินตนาการโบกมือให้กันอีกครั้ง`;
-  return `ก่อนกลับ ${person}ในจินตนาการขอบคุณสำหรับบทสนทนาที่คุณเดินเข้าไปเริ่ม`;
+  if (state.story.greeting === "ยิ้มให้จากตรงนี้") return `ก่อนกลับ ${personLabel}ยิ้มตอบคุณจากอีกฝั่งของห้อง`;
+  if (state.story.greeting === "โบกมือทักทาย") return `ก่อนกลับ คุณกับ${personLabel}โบกมือให้กันอีกครั้ง`;
+  return `ก่อนกลับ ${personLabel}ขอบคุณสำหรับบทสนทนาที่คุณเดินเข้าไปเริ่ม`;
 }
 export function partnerCallback(state:DreamState):string|null {
   const cooperation=deriveRelationship(state).cooperation;

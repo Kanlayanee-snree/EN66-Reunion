@@ -1,5 +1,14 @@
 # Overnight mission checklist
 
+## Immersive visual redesign update — 2026-12-02 (`visual-polish` over `6b388a4`)
+
+- **Phase B (Unified UI & Guest Pass):** `COMPLETE` — scoped post-homepage typography/tokens, opening chat bubbles, gold-foil collectible Guest Pass with crest & filigree.
+- **Phase C (Scene composition & layer separation):** `COMPLETE` — crisp sentence reveal, borderless atmospheric narration scrim, side-by-side `.scene-cast` floor alignment, contextual dialogue bubbles, full-bleed background without dark void.
+- **Phase D (Bear poses, NPCs & foregrounds):** `COMPLETE` (with documented limitation: `ForegroundOcclusion` uses `xMidYMid slice` ambient star/bokeh framing rather than extracted foreground furniture cutouts from flattened PNGs) — 9 non-stand articulated `BearPose` states + 12 storybook `NpcSprite` illustrations.
+- **Phase E (Ten distinct reactive scenes):** `COMPLETE` — scene-specific illustrated `WorldReactiveProps` (bedroom calendar, journey vehicle/venue, live theme stage lighting wash, dining dishes & drinks, zone scenes, genre concert beams, energy ticket stubs, treasurer calculator/receipt, farewell Polaroid thumbnails, dawn poster epilogue).
+- **Phase F (Mini-stories & Thai copy):** `COMPLETE` — fixed `entranceCallback` double-text bug, enriched encounter setup bubbles, trimmed repetitive `"สมมติ"` in casual friend lines while preserving disclosures.
+- **Phase G (Consolidated verification):** `PASS` — 171/171 unit tests, `typecheck`, `lint` (0 errors/0 warnings), `build`, `git diff --check`, and 36/38 production Chromium E2E (2 `E2E_MEASURE` skipped). Human playtesting & subjective visual acceptance remain pending.
+
 Current scope is local Phase 2.1 and Phase 3; no backend or persistence. This is a continuation checklist, not evidence of completed acceptance. See `handoff.md` for earlier work and tests.
 
 | Area | Current evidence and dependency | Status / remaining work |
@@ -134,3 +143,26 @@ Treasurer art update: the new separate scene variant places a fictional Treasure
 
 - Scene caption reading and playback, map hotspot positioning, and checkpoint homepage font stack: browser regression coverage added; see latest handoff for actual verification.
 - Deferred visual backlog: furniture occlusion in flattened scene artwork and independently posed NPC assets. Human visual acceptance and playtesting remain outstanding.
+
+## Scene-by-scene Game Design V1
+
+- PARTIAL: Scene 1 period/day board is a separate interactive environment layer; selection and validation reuse the existing planning state. Actual seated, articulated, customizable bear, desk occlusion, notification/chat sequence and compact desktop/mobile composition remain outstanding.
+- NOT IMPLEMENTED in this continuation: Scenes 2–10 V1 compositions, scene-specific character performances, six multi-beat exploration encounters, visual-object interactions and motion evidence. Existing immersive output was rejected and must not be treated as completion.
+- NOT RUN: human visual acceptance and playtesting. See the latest handoff for test status and concrete artwork needs.
+
+## Pose-based continuation
+
+- PARTIAL: typed pose availability and independent frame-timing controller; no approved authored action frames or integration with story state yet.
+- PARTIAL: Scene 3 removes the duplicate theme card while retaining stage signage/decorations. Scene 4 moves its existing plate and menu into the environmental stage, preserving answer semantics and accessible removal; it is still a long interim composition with rejected character sprites and no authored eating or drinking poses.
+- BLOCKED on appropriate artwork: selected-outfit complete action poses, validated fur-only masks, consistent human poses and scene-specific foregrounds. The first generated candidate was rejected; see pose-asset-inventory.md.
+- NOT STARTED in this continuation: full six-zone state progression, other approved scene transitions, direct scene preview, ticket movement and production character-frame integration. Human visual acceptance remains NOT RUN.
+
+## Scene interactions continuation
+
+- PARTIAL Scene 5: all six zones have guarded multi-beat state, action-specific preliminary overlays, explicit return, and an isolated `/zone-preview`. Existing action values, visit/vote separation and replay model are reused. Dance Floor has an optional-response choice before resolution. Art and rich activity requirements remain incomplete: photo uses the same venue image rather than a character photograph; effects are schematic, karaoke/game/food do not yet demonstrate full object interactions, and no final pose artwork is present.
+- NOT IMPLEMENTED in this continuation: V1 completion for Scenes 1–4 and 6–10, ticket/receipt motion, all-scene preview, full character-free cinematic compositions and motion recordings.
+
+## M2 food and beverage continuation
+
+- PARTIAL: plate and a new beverage illustration render outside the question card; source-to-destination food movement, reversible answer state, keyed beverage filling and reduced-motion handling are implemented. `/food-preview` allows direct inspection without registration.
+- OPEN: visual treatment is still simplified; the mobile beverage layout scrolls and does not yet meet the requested polished counter composition. Food serving options still use cards and the transfer is an overlay while the selected item is already visible on the plate. Confirm animation, final story behavior and screenshot evidence in the latest handoff. Selected-outfit eating/drinking artwork remains pending.

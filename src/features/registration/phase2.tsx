@@ -50,6 +50,9 @@ export function Phase2({ initialStage = "intro" }: { initialStage?: "intro" | "r
       {([{key:"fur",label:"สีขน",options:furOptions},{key:"outfit",label:"ชุด",options:outfitOptions},{key:"expression",label:"สีหน้า",options:expressionOptions},{key:"accessory",label:"เครื่องประดับ",options:accessoryOptions}] as const).map(group => <fieldset key={group.key}><legend>{group.label}</legend><div className="option-list">{group.options.map(option => <button key={option.id} type="button" aria-pressed={avatar[group.key] === option.id} onClick={() => setAvatar({ ...avatar, [group.key]:option.id })}>{group.key === "fur" && <span className={`fur-swatch fur-swatch-${option.id}`} aria-hidden="true" />}{option.label}</button>)}</div></fieldset>)}
       <div className="phase2-actions"><button onClick={() => setAvatar(randomizeAvatar())}>สุ่มชุด</button><button onClick={() => setAvatar(initialAvatar)}>รีเซ็ต</button><button className="phase2-primary" onClick={() => setStage("pass")}>รับ Guest Pass</button></div></div></section>}
     {stage === "pass" && <section className="guest-pass guest-pass-ticket" aria-label="EN66 Guest Pass">
+      <div className="pass-foil-sweep" aria-hidden="true" />
+      <svg className="pass-filigree pass-filigree-tl" viewBox="0 0 36 36" aria-hidden="true"><path d="M4 26 V8 Q4 4 8 4 H26 M10 10 H18 M10 10 V18" fill="none" stroke="#f4ca83" strokeWidth="2.2" strokeLinecap="round" /></svg>
+      <svg className="pass-filigree pass-filigree-tr" viewBox="0 0 36 36" aria-hidden="true"><path d="M32 26 V8 Q32 4 28 4 H10 M26 10 H18 M26 10 V18" fill="none" stroke="#f4ca83" strokeWidth="2.2" strokeLinecap="round" /></svg>
       <header className="pass-ribbon">
         <span className="phase2-kicker">EN66 · DREAM PARTY</span>
         <span className="pass-serial" aria-hidden="true">ADMIT ONE · NO. EN-066</span>
@@ -60,7 +63,14 @@ export function Phase2({ initialStage = "intro" }: { initialStage?: "intro" | "r
           <AvatarRenderer config={avatar} />
         </div>
         <div className="pass-stub">
-          <p className="pass-badge">GUEST PASS</p>
+          <div className="pass-stub-top">
+            <p className="pass-badge">GUEST PASS</p>
+            <svg className="pass-crest" viewBox="0 0 44 44" aria-hidden="true">
+              <circle cx="22" cy="22" r="19" fill="rgba(244,202,131,0.16)" stroke="#f4ca83" strokeWidth="1.8" strokeDasharray="3 2" />
+              <circle cx="22" cy="22" r="12" fill="#292543" stroke="#f4ca83" strokeWidth="1.6" />
+              <polygon points="22,12 24.4,18.5 31,19 25.8,23.2 27.6,29.8 22,26 16.4,29.8 18.2,23.2 13,19 19.6,18.5" fill="#f4ca83" />
+            </svg>
+          </div>
           <h2>{pass.name}</h2>
           <p className="pass-major">{pass.major}</p>
           <dl className="pass-meta">

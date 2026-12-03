@@ -585,48 +585,76 @@ export function AvatarRenderer({ config, pose = "stand" }: { config: AvatarConfi
 
       {pose !== "stand" && (
         <svg className="avatar-layer avatar-pose-props" data-layer="pose-props" viewBox={bearTemplate.viewBox} aria-hidden="true">
+          {pose === "sit" && (
+            <g data-pose-prop="sit" stroke={ink} strokeWidth="7" strokeLinejoin="round">
+              <ellipse cx="512" cy="1408" rx="286" ry="52" fill="#4f4378" />
+              <ellipse cx="512" cy="1394" rx="254" ry="34" fill="#6b5ca5" stroke="none" opacity=".7" />
+              <path d="M268 1404 Q512 1456 756 1404" fill="none" stroke="#f4ca83" strokeWidth="6" />
+              <circle cx="246" cy="1402" r="11" fill="#f4ca83" />
+              <circle cx="778" cy="1402" r="11" fill="#f4ca83" />
+            </g>
+          )}
+          {pose === "walk" && (
+            <g data-pose-prop="walk" stroke={ink} strokeWidth="6" strokeLinecap="round">
+              <path d="M180 1425 Q235 1405 270 1428 M760 1428 Q815 1405 856 1425" fill="none" stroke="#f4ca83" strokeWidth="7" opacity=".75" />
+              <ellipse cx="225" cy="1442" rx="34" ry="12" fill="#e9daf6" stroke="none" opacity=".45" />
+              <ellipse cx="798" cy="1442" rx="34" ry="12" fill="#e9daf6" stroke="none" opacity=".45" />
+            </g>
+          )}
           {pose === "wave" && (
-            <g fill="none" stroke="#f4ca83" strokeWidth="9" strokeLinecap="round">
-              <path d="M876 835 Q908 872 886 912" />
-              <path d="M906 822 Q944 872 918 925" opacity=".7" />
-              <polygon points="870,775 876,790 892,792 880,802 884,818 870,809 856,818 860,802 848,792 864,790" fill="#f4ca83" stroke={ink} strokeWidth="5" />
+            <g data-pose-prop="wave" className="pose-arm-wave" fill="none" stroke="#f4ca83" strokeWidth="9" strokeLinecap="round">
+              <path d="M876 835 Q916 872 892 918" />
+              <path d="M910 818 Q954 872 924 932" opacity=".72" />
+              <polygon points="878,765 885,782 904,784 890,796 894,815 878,805 862,815 866,796 852,784 871,782" fill="#f4ca83" stroke={ink} strokeWidth="5" />
+            </g>
+          )}
+          {pose === "talk" && (
+            <g data-pose-prop="talk" stroke={ink} strokeWidth="6" strokeLinecap="round">
+              <path d="M775 435 Q816 408 854 432" fill="none" stroke="#f4ca83" strokeWidth="8" />
+              <path d="M788 470 Q824 456 852 476" fill="none" stroke="#fff0d9" strokeWidth="7" />
+              <circle cx="880" cy="442" r="9" fill="#f4ca83" />
             </g>
           )}
           {pose === "eat" && (
-            <g stroke={ink} strokeWidth="7" strokeLinejoin="round">
-              <ellipse cx="812" cy="1058" rx="74" ry="26" fill="#fff0d9" />
-              <ellipse cx="812" cy="1054" rx="54" ry="16" fill="#f7e3c4" strokeWidth="4" />
-              <path d="M782 1048 L812 998 L842 1048 Z" fill="#f4ca83" />
-              <circle cx="812" cy="996" r="10" fill="#e27d88" />
+            <g data-pose-prop="eat" className="pose-hand-prop" stroke={ink} strokeWidth="7" strokeLinejoin="round">
+              <ellipse cx="812" cy="1058" rx="80" ry="28" fill="#fff0d9" />
+              <ellipse cx="812" cy="1054" rx="58" ry="18" fill="#f7e3c4" strokeWidth="4" />
+              <path d="M780 1048 L812 992 L844 1048 Z" fill="#f4ca83" />
+              <circle cx="812" cy="990" r="11" fill="#e27d88" />
+              <path d="M785 955 Q778 932 790 912 M832 952 Q825 930 838 910" fill="none" stroke="#fff0d9" strokeWidth="5" opacity=".75" />
             </g>
           )}
           {pose === "drink" && (
-            <g stroke={ink} strokeWidth="7" strokeLinejoin="round">
-              <path d="M776 968 H844 L832 1068 H788 Z" fill="#bca9db" fillOpacity=".9" />
-              <path d="M784 1002 H836 L830 1062 H790 Z" fill="#f4ca83" stroke="none" opacity=".78" />
-              <path d="M814 968 L836 918 H856" fill="none" stroke="#fff0d9" strokeWidth="7" strokeLinecap="round" />
-              <circle cx="812" cy="988" r="5" fill="#fff0d9" stroke="none" />
+            <g data-pose-prop="drink" className="pose-hand-prop" stroke={ink} strokeWidth="7" strokeLinejoin="round">
+              <path d="M774 964 H846 L832 1068 H788 Z" fill="#bca9db" fillOpacity=".92" />
+              <path d="M782 1000 H838 L830 1062 H790 Z" fill="#f4ca83" stroke="none" opacity=".82" />
+              <path d="M814 964 L838 914 H860" fill="none" stroke="#fff0d9" strokeWidth="7" strokeLinecap="round" />
+              <circle cx="806" cy="988" r="6" fill="#fff0d9" stroke="none" />
+              <circle cx="824" cy="974" r="4" fill="#fff0d9" stroke="none" />
             </g>
           )}
           {pose === "cheer" && (
-            <g stroke={ink} strokeWidth="7" strokeLinejoin="round">
-              <rect x="758" y="968" width="112" height="68" rx="12" fill="#f4ca83" transform="rotate(-14 814 1002)" />
-              <polygon points="814,982 819,994 832,995 822,1003 825,1016 814,1009 803,1016 806,1003 796,995 809,994" fill="#292543" stroke="none" />
+            <g data-pose-prop="cheer" className="pose-hand-prop" stroke={ink} strokeWidth="7" strokeLinejoin="round">
+              <rect x="756" y="964" width="116" height="72" rx="12" fill="#f4ca83" transform="rotate(-14 814 1000)" />
+              <polygon points="814,978 820,992 835,993 824,1002 827,1017 814,1009 801,1017 804,1002 793,993 808,992" fill="#292543" stroke="none" />
+              <polygon points="186,845 191,858 205,860 194,869 197,882 186,874 175,882 178,869 167,860 181,858" fill="#f4ca83" stroke={ink} strokeWidth="4" />
             </g>
           )}
           {pose === "dance" && (
-            <g fill="#f4ca83" stroke={ink} strokeWidth="6" strokeLinejoin="round">
+            <g data-pose-prop="dance" fill="#f4ca83" stroke={ink} strokeWidth="6" strokeLinejoin="round">
               <path d="M210 265 V195 L268 180 V250" fill="none" stroke="#f4ca83" strokeWidth="10" strokeLinecap="round" />
               <circle cx="198" cy="270" r="17" />
               <circle cx="256" cy="255" r="17" />
               <polygon points="824,185 831,202 850,204 835,216 840,234 824,224 808,234 813,216 798,204 817,202" />
+              <polygon points="175,795 180,808 194,810 183,818 186,831 175,823 164,831 167,818 156,810 170,808" />
             </g>
           )}
           {pose === "think" && (
-            <g fill="#fff0d9" stroke={ink} strokeWidth="6">
+            <g data-pose-prop="think" fill="#fff0d9" stroke={ink} strokeWidth="6">
               <circle cx="792" cy="238" r="11" />
               <circle cx="826" cy="202" r="16" />
-              <ellipse cx="868" cy="154" rx="34" ry="24" />
+              <ellipse cx="872" cy="152" rx="42" ry="28" />
+              <circle cx="872" cy="152" r="11" fill="none" stroke="#8272b3" strokeWidth="5" />
             </g>
           )}
         </svg>

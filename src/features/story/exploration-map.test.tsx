@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { ExplorationMap } from "./exploration-map";
+import { zoneActions } from "./dream";
 
 const props = {options:["Photobooth","Karaoke","Game Zone","Chill Zone","Food Zone","Dance Floor"], selected:["Karaoke"], visited:["Photobooth"], actions:{Photobooth:"ชมภาพก่อน"}, active:null, onVisit:vi.fn(), onReturn:vi.fn(), onAction:vi.fn(), onToggle:vi.fn()};
 
@@ -16,7 +17,8 @@ describe("fictional exploration map", () => {
   it("opens a distinct zone scene with its own actions and a return control", () => {
     const html=renderToStaticMarkup(<ExplorationMap {...props} active="Photobooth" />);
     expect(html).toContain("zone-photo.png");
-    expect(html).toContain("ชมภาพก่อน");
+    expect(html).toContain('data-zone-beat="arrival"');
+    expect(zoneActions.Photobooth).toContain("ชมภาพก่อน");
     expect(html).toContain("กลับไปดูแผนที่");
     expect(html).not.toContain("exploration-floorplan");
   });

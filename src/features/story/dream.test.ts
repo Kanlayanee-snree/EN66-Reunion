@@ -207,6 +207,7 @@ describe("dream reunion model", () => {
     const imagined=recordGreeting(recordEncounter(initialDream(),"คนที่เคยแอบชอบในจินตนาการ",2),"casual","ยิ้มให้จากตรงนี้");
     expect(entranceCallback(imagined,"concert")).toContain("คนที่เคยแอบชอบในจินตนาการ");
     expect(entranceCallback(imagined,"farewell")).toContain("ยิ้ม");
+    expect(entranceCallback(imagined,"farewell")).not.toContain("ในจินตนาการในจินตนาการ");
     expect(entranceCallback(initialDream(),"concert")).toBeNull();
   });
   it("remembers fictional cooperation without treating a planning preference as an event", () => {

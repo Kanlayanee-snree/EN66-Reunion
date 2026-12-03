@@ -39,10 +39,24 @@ describe("avatar layer combinations", () => {
   it("supports contextual bear poses and renders prop layers when active", () => {
     const defaultHtml = renderToStaticMarkup(<AvatarRenderer config={{fur:"light",outfit:"casual",expression:"blank",accessory:"none"}} />);
     expect(defaultHtml).toContain('data-pose="stand"');
-    for (const pose of ["wave", "eat", "drink", "cheer", "dance", "think"] as const) {
-      const html = renderToStaticMarkup(<AvatarRenderer config={{fur:"light",outfit:"casual",expression:"smile",accessory:"none"}} pose={pose} />);
+    const poseMarkers: Record<string, string> = {
+      sit: 'data-pose-prop="sit"',
+      walk: 'data-pose-prop="walk"',
+      wave: 'data-pose-prop="wave"',
+      talk: 'data-pose-prop="talk"',
+      eat: 'data-pose-prop="eat"',
+      drink: 'data-pose-prop="drink"',
+      dance: 'data-pose-prop="dance"',
+      cheer: 'data-pose-prop="cheer"',
+      think: 'data-pose-prop="think"',
+    };
+    for (const [pose, marker] of Object.entries(poseMarkers)) {
+      const html = renderToStaticMarkup(
+        <AvatarRenderer config={{fur:"light",outfit:"casual",expression:"smile",accessory:"none"}} pose={pose as never} />
+      );
       expect(html).toContain(`data-pose="${pose}"`);
       expect(html).toContain('data-layer="pose-props"');
+      expect(html).toContain(marker);
     }
   });
 

@@ -1,3 +1,4 @@
+import Image from "next/image";
 import type { ReactNode } from "react";
 import { AvatarRenderer, type BearPose } from "../avatar/avatar-renderer";
 import type { AvatarConfig } from "../avatar/config";
@@ -6,6 +7,8 @@ import { NpcSprite, type NpcId, type NpcMood } from "./npc-sprites";
 import { ThemeStageOverlay } from "./theme-stage";
 
 export type SceneVisualState = {
+  period?: string;
+  days?: readonly string[];
   theme?: string;
   venue?: string;
   area?: string;
@@ -18,6 +21,48 @@ export type SceneVisualState = {
   visitedZones?: readonly string[];
   endingTitle?: string;
 };
+
+const zoneThumbMap: Record<string, string> = {
+  Photobooth: "/images/phase3/zone-photo.png",
+  Karaoke: "/images/phase3/zone-karaoke.png",
+  "Game Zone": "/images/phase3/zone-game.png",
+  "Chill Zone": "/images/phase3/zone-chill.png",
+  "Food Zone": "/images/phase3/zone-food.png",
+  "Dance Floor": "/images/phase3/zone-dance.png",
+};
+
+function resolveVehicleKind(transport?: string) {
+  if (transport === "รถสาธารณะ") return "shuttle";
+  if (transport === "รถส่วนตัว") return "car";
+  if (transport === "ไปกับเพื่อน") return "friends";
+  return "route";
+}
+
+function resolveVenueKind(venue?: string) {
+  if (venue === "ห้องจัดเลี้ยงโรงแรม") return "hotel";
+  if (venue === "ร้านอาหารเหมาทั้งร้าน") return "restaurant";
+  if (venue === "สถานที่แสดงดนตรี") return "music";
+  if (venue === "พื้นที่จัดงานกลางแจ้ง") return "outdoor";
+  return "dream";
+}
+
+function resolveDrinkKind(drink: string) {
+  if (drink.includes("น้ำเปล่า")) return "water";
+  if (drink.includes("ชา")) return "tea";
+  if (drink.includes("ม็อกเทล")) return "mocktail";
+  if (drink.includes("แอลกอฮอล์")) return "toast";
+  return "other";
+}
+
+function resolveGenreBeam(genre?: string) {
+  if (genre === "ร็อก") return "rock";
+  if (genre === "ป๊อป") return "pop";
+  if (genre === "อินดี้") return "indie";
+  if (genre === "ฮิปฮอป") return "hiphop";
+  if (genre === "ลูกทุ่ง") return "lukthung";
+  if (genre === "อิเล็กทรอนิกส์") return "edm";
+  return "stage";
+}
 
 /** Composition describes the environment, not story state or a planning answer. */
 const compositions = [
@@ -40,7 +85,7 @@ export function sceneTheme(scene: number) {
 function ForegroundOcclusion({ compositionId }: { compositionId: (typeof compositions)[number]["id"] }) {
   if (compositionId === "entrance") {
     return (
-      <svg className="scene-fg-svg" viewBox="0 0 1200 400" preserveAspectRatio="none" aria-hidden="true">
+      <svg className="scene-fg-svg" viewBox="0 0 1200 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
         <circle cx="88" cy="36" r="14" fill="#f4ca83" opacity=".22" />
         <circle cx="1112" cy="40" r="16" fill="#f4ca83" opacity=".22" />
         <polygon points="154,28 158,36 167,37 160,42 162,51 154,46 146,51 148,42 141,37 150,36" fill="#f4ca83" opacity=".55" />
@@ -50,16 +95,16 @@ function ForegroundOcclusion({ compositionId }: { compositionId: (typeof composi
   }
   if (compositionId === "dining") {
     return (
-      <svg className="scene-fg-svg" viewBox="0 0 1200 400" preserveAspectRatio="none" aria-hidden="true">
-        <circle cx="1120" cy="340" r="22" fill="#f4ca83" opacity=".16" />
-        <circle cx="1095" cy="365" r="10" fill="#fff0d9" opacity=".28" />
+      <svg className="scene-fg-svg" viewBox="0 0 1200 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <circle cx="1120" cy="340" r="18" fill="#f4ca83" opacity=".18" />
+        <circle cx="1095" cy="365" r="9" fill="#fff0d9" opacity=".26" />
         <polygon points="1136,42 1140,50 1149,51 1142,56 1144,65 1136,60 1128,65 1130,56 1123,51 1132,50" fill="#f4ca83" opacity=".5" />
       </svg>
     );
   }
   if (compositionId === "exploration") {
     return (
-      <svg className="scene-fg-svg" viewBox="0 0 1200 400" preserveAspectRatio="none" aria-hidden="true">
+      <svg className="scene-fg-svg" viewBox="0 0 1200 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
         <polygon points="74,36 78,44 87,45 80,50 82,59 74,54 66,59 68,50 61,45 70,44" fill="#f4ca83" opacity=".52" />
         <polygon points="1124,40 1128,48 1137,49 1130,54 1132,63 1124,58 1116,63 1118,54 1111,49 1120,48" fill="#f4ca83" opacity=".52" />
       </svg>
@@ -67,7 +112,7 @@ function ForegroundOcclusion({ compositionId }: { compositionId: (typeof composi
   }
   if (compositionId === "activities") {
     return (
-      <svg className="scene-fg-svg" viewBox="0 0 1200 400" preserveAspectRatio="none" aria-hidden="true">
+      <svg className="scene-fg-svg" viewBox="0 0 1200 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
         <polygon points="290,374 295,383 305,384 297,390 300,399 290,393 280,399 283,390 275,384 285,383" fill="#f4ca83" opacity=".6" />
         <polygon points="910,376 914,384 923,385 916,390 918,398 910,393 902,398 904,390 897,385 906,384" fill="#f4ca83" opacity=".5" />
       </svg>
@@ -75,7 +120,7 @@ function ForegroundOcclusion({ compositionId }: { compositionId: (typeof composi
   }
   if (compositionId === "farewell") {
     return (
-      <svg className="scene-fg-svg" viewBox="0 0 1200 400" preserveAspectRatio="none" aria-hidden="true">
+      <svg className="scene-fg-svg" viewBox="0 0 1200 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
         <polygon points="180,374 185,384 196,385 187,391 190,401 180,395 170,401 173,391 164,385 175,384" fill="#f4ca83" opacity=".62" />
         <polygon points="945,368 950,377 960,378 952,384 954,394 945,388 936,394 938,384 930,378 940,377" fill="#f4ca83" opacity=".55" />
       </svg>
@@ -83,7 +128,7 @@ function ForegroundOcclusion({ compositionId }: { compositionId: (typeof composi
   }
   if (compositionId === "concert") {
     return (
-      <svg className="scene-fg-svg" viewBox="0 0 1200 400" preserveAspectRatio="none" aria-hidden="true">
+      <svg className="scene-fg-svg" viewBox="0 0 1200 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
         <circle cx="190" cy="36" r="18" fill="#f4ca83" opacity=".2" />
         <circle cx="1010" cy="36" r="18" fill="#f4ca83" opacity=".2" />
         <circle cx="600" cy="24" r="22" fill="#fff0d9" opacity=".18" />
@@ -101,33 +146,124 @@ function WorldReactiveProps({
   visualState?: SceneVisualState;
 }) {
   if (!visualState) return null;
-  if (compositionId === "journey" && (visualState.transport || visualState.venue || visualState.area)) {
+  if (compositionId === "bedroom" && (visualState.period || (visualState.days && visualState.days.length > 0))) {
     return (
-      <div className="world-prop world-prop-journey" data-world-prop="journey" aria-hidden="true">
-        <span className="world-prop-pill">{visualState.transport || "ออกเดินทาง"}</span>
-        <span className="world-prop-track"><span className="world-prop-dot" /></span>
-        <span className="world-prop-pill">{visualState.venue || visualState.area || "สถานที่ในฝัน"}</span>
+      <div className="world-prop world-prop-bedroom" data-world-prop="bedroom" aria-hidden="true">
+        <svg viewBox="0 0 42 42" width="32" height="32">
+          <rect x="4" y="8" width="34" height="30" rx="5" fill="#fff4e4" stroke="#f4ca83" strokeWidth="2.5" />
+          <rect x="4" y="8" width="34" height="9" rx="4" fill="#8272b3" />
+          <circle cx="14" cy="25" r="3" fill="#f4ca83" />
+          <circle cx="22" cy="25" r="3" fill="#8272b3" />
+          <circle cx="30" cy="25" r="3" fill="#f4ca83" />
+        </svg>
+        <div className="world-prop-stack">
+          <strong>{visualState.period || "ปักหมุดวันว่าง"}</strong>
+          {visualState.days && visualState.days.length > 0 && (
+            <small>{visualState.days.slice(0, 3).join(" · ")}</small>
+          )}
+        </div>
       </div>
     );
   }
-  if (compositionId === "dining" && visualState.drinks && visualState.drinks.length > 0) {
+  if (compositionId === "journey" && (visualState.transport || visualState.venue || visualState.area)) {
+    const vehicleKind = resolveVehicleKind(visualState.transport);
+    const venueKind = resolveVenueKind(visualState.venue);
+    return (
+      <div
+        className="world-prop world-prop-journey"
+        data-world-prop="journey"
+        data-journey-vehicle={vehicleKind}
+        data-journey-venue={venueKind}
+        aria-hidden="true"
+      >
+        <svg className="world-journey-svg" viewBox="0 0 260 54">
+          <path d="M18 42 H242" stroke="#f4ca83" strokeWidth="2.5" strokeDasharray="6 6" opacity=".75" />
+          <g className="journey-vehicle-glide">
+            {vehicleKind === "shuttle" ? (
+              <g>
+                <rect x="12" y="16" width="36" height="20" rx="5" fill="#8272b3" stroke="#f4ca83" strokeWidth="2" />
+                <rect x="17" y="20" width="10" height="7" rx="1" fill="#fff0d9" />
+                <rect x="31" y="20" width="12" height="7" rx="1" fill="#fff0d9" />
+                <circle cx="20" cy="38" r="4" fill="#231e30" stroke="#f4ca83" strokeWidth="1.8" />
+                <circle cx="40" cy="38" r="4" fill="#231e30" stroke="#f4ca83" strokeWidth="1.8" />
+              </g>
+            ) : (
+              <g>
+                <path d="M12 34 L18 20 H38 L46 34 Z" fill="#bca9db" stroke="#f4ca83" strokeWidth="2" />
+                <circle cx="20" cy="37" r="4" fill="#231e30" stroke="#f4ca83" strokeWidth="1.8" />
+                <circle cx="38" cy="37" r="4" fill="#231e30" stroke="#f4ca83" strokeWidth="1.8" />
+              </g>
+            )}
+          </g>
+          {/* Destination Venue Silhouette */}
+          <g transform="translate(204, 8)">
+            {venueKind === "outdoor" ? (
+              <g>
+                <circle cx="18" cy="22" r="12" fill="#7ca47e" stroke="#f4ca83" strokeWidth="1.8" />
+                <rect x="16" y="30" width="4" height="8" fill="#f4ca83" />
+              </g>
+            ) : venueKind === "music" ? (
+              <g>
+                <rect x="4" y="12" width="30" height="26" rx="3" fill="#49436d" stroke="#f4ca83" strokeWidth="1.8" />
+                <circle cx="19" cy="24" r="6" fill="#f4ca83" />
+              </g>
+            ) : (
+              <g>
+                <rect x="4" y="12" width="30" height="26" rx="2" fill="#49436d" stroke="#f4ca83" strokeWidth="1.8" />
+                <path d="M2 12 L19 4 L36 12" fill="none" stroke="#f4ca83" strokeWidth="2" />
+                <rect x="15" y="25" width="8" height="13" fill="#f4ca83" />
+              </g>
+            )}
+          </g>
+        </svg>
+        <div className="world-prop-meta">
+          <span className="world-prop-pill">{visualState.transport || "ออกเดินทาง"}</span>
+          <span className="world-prop-pill">{visualState.venue || visualState.area || "สถานที่ในฝัน"}</span>
+        </div>
+      </div>
+    );
+  }
+  if (compositionId === "dining" && ((visualState.drinks && visualState.drinks.length > 0) || (visualState.food && visualState.food.length > 0))) {
     return (
       <div className="world-prop world-prop-drinks" data-world-prop="drinks" aria-hidden="true">
-        {visualState.drinks.slice(0, 4).map((drink) => (
-          <span className="world-glass-badge" key={drink}>
-            <svg viewBox="0 0 20 20" width="14" height="14">
-              <path d="M5 4 H15 L13.5 17 H6.5 Z" fill="#fff0d9" stroke="#f4ca83" strokeWidth="1.5" />
-              <path d="M10 4 L12 1 H14" fill="none" stroke="#f4ca83" strokeWidth="1.5" />
+        {visualState.food?.slice(0, 3).map((dish) => (
+          <span className="world-dish-badge" data-dining-dish={dish} key={dish}>
+            <svg viewBox="0 0 24 20" width="18" height="15">
+              <path d="M3 15 H21 Q20 7 12 7 Q4 7 3 15 Z" fill="#f4ca83" stroke="#231e30" strokeWidth="1.4" />
+              <circle cx="12" cy="5.5" r="2" fill="#fff0d9" />
+              <line x1="2" y1="16.5" x2="22" y2="16.5" stroke="#fff0d9" strokeWidth="2" strokeLinecap="round" />
             </svg>
-            {drink}
+            {dish}
           </span>
         ))}
+        {visualState.drinks?.slice(0, 4).map((drink) => {
+          const glassKind = resolveDrinkKind(drink);
+          return (
+            <span className="world-glass-badge" data-drink-glass={glassKind} key={drink}>
+              <svg viewBox="0 0 22 24" width="16" height="18">
+                <path d="M5 6 H17 L15 20 H7 Z" fill="#fff0d9" stroke="#f4ca83" strokeWidth="1.6" />
+                <path
+                  d="M6.5 12 H15.5 L14.5 19 H7.5 Z"
+                  fill={glassKind === "mocktail" ? "#bca9db" : glassKind === "tea" ? "#d8a85b" : glassKind === "toast" ? "#f4ca83" : "#a9d6e5"}
+                />
+                <path d="M11 6 L14 2 H17" fill="none" stroke="#f4ca83" strokeWidth="1.6" strokeLinecap="round" />
+              </svg>
+              {drink}
+            </span>
+          );
+        })}
       </div>
     );
   }
   if (compositionId === "concert" && ((visualState.genres && visualState.genres.length > 0) || visualState.performance)) {
+    const beamKind = resolveGenreBeam(visualState.genres?.[0]);
     return (
-      <div className="world-prop world-prop-concert" data-world-prop="concert-lights" aria-hidden="true">
+      <div
+        className="world-prop world-prop-concert"
+        data-world-prop="concert-lights"
+        data-concert-beam={beamKind}
+        aria-hidden="true"
+      >
         <div className="world-eq">
           <span /><span /><span /><span /><span />
         </div>
@@ -139,7 +275,7 @@ function WorldReactiveProps({
     return (
       <div className="world-prop world-prop-energy" data-world-prop="energy-booths" aria-hidden="true">
         {visualState.energy.slice(0, 3).map((item) => (
-          <span className="world-prop-pill" key={item}>✦ {item}</span>
+          <span className="world-ticket-stub" data-ticket-stub={item} key={item}>✦ {item}</span>
         ))}
       </div>
     );
@@ -149,7 +285,10 @@ function WorldReactiveProps({
       <div className="world-prop world-prop-memories" data-world-prop="farewell-memories" aria-hidden="true">
         {visualState.endingTitle && <span className="world-prop-pill">★ ความทรงจำคืนนี้</span>}
         {visualState.visitedZones?.slice(0, 3).map((zone) => (
-          <span className="world-prop-pill" key={zone}>{zone}</span>
+          <figure className="world-memory-polaroid" data-memory-polaroid={zone} key={zone}>
+            {zoneThumbMap[zone] && <Image src={zoneThumbMap[zone]} alt="" width={64} height={38} />}
+            <figcaption>{zone}</figcaption>
+          </figure>
         ))}
       </div>
     );
@@ -166,6 +305,8 @@ export function SceneStage({
   npcId = null,
   npcMood = "idle",
   visualState,
+  world,
+  hideActors = false,
   children,
 }: {
   scene: number;
@@ -175,6 +316,8 @@ export function SceneStage({
   npcId?: NpcId | null;
   npcMood?: NpcMood;
   visualState?: SceneVisualState;
+  world?: ReactNode;
+  hideActors?: boolean;
   children?: ReactNode;
 }) {
   const composition = compositions[scene] ?? compositions[0];
@@ -187,17 +330,22 @@ export function SceneStage({
     >
       <div className="scene-atmosphere" data-layer="atmosphere" aria-hidden="true" />
       {composition.id === "entrance" && <ThemeStageOverlay theme={visualState?.theme} />}
-      <WorldReactiveProps compositionId={composition.id} visualState={visualState} />
-      {composition.actor && (
-        <div className="scene-actor">
-          <span className="scene-ground" aria-hidden="true" />
-          <span className="scene-floor-glow" aria-hidden="true" />
-          <AvatarRenderer config={avatar} pose={pose} />
-        </div>
-      )}
-      {npcId && (
-        <div className="scene-npc">
-          <NpcSprite id={npcId} mood={npcMood} />
+      {!world && <WorldReactiveProps compositionId={composition.id} visualState={visualState} />}
+      {world && <div className="scene-world-objects" data-layer="world-objects">{world}</div>}
+      {!hideActors && (composition.actor || npcId) && (
+        <div className="scene-cast">
+          {composition.actor && (
+            <div className="scene-actor">
+              <span className="scene-ground" aria-hidden="true" />
+              <span className="scene-floor-glow" aria-hidden="true" />
+              <AvatarRenderer config={avatar} pose={pose} />
+            </div>
+          )}
+          {npcId && (
+            <div className="scene-npc">
+              <NpcSprite id={npcId} mood={npcMood} />
+            </div>
+          )}
         </div>
       )}
       <div className="scene-foreground" data-layer="foreground" aria-hidden="true">

@@ -1,0 +1,19 @@
+# Character animation playground — partial prototype
+
+Run `npm run dev` and open `http://localhost:3000/character-playground`. The route is independent of the story and holds all selections in component memory. It is not an approved or complete rig.
+
+The bear uses the existing 1024×1536 raster master and existing composited outfit, forearm, face and accessory layers. Those layers share coordinates but the underlying arms and legs are baked into the master, so no bear action is offered as a working clip. Proper rigging requires separately authored overlapping torso, limbs, bent seated legs, hands, and clothing pieces aligned across all five outfits and four fur treatments. Existing Guest Pass and PNG export rendering were not changed.
+
+The human preview reuses `NpcSprite` (280×410); a right-arm group rotates about the existing shoulder (188,170), and an independently grouped eye layer supports blinking. The SVG prototype is the previously rejected provisional human design, not user-approved final NPC art. Wave and blink are the only enabled NPC experiments. Every other required action is labeled unavailable. No prop-attachment system, full limb rig, seated silhouette, contact animation, two-character interaction or garment deformation is implemented. The desk and chair are simple test shapes; they do not demonstrate a valid seated pose or occlusion.
+
+Speed, pause/resume and replay control those two CSS experiments. The preview's reduced-motion control pauses the animation; the operating-system preference removes animation. The experimental style is scoped to the playground. Static start/during wave and open/closed blink screenshots exist for desktop and mobile; they show the prototype only and do not establish animation or art acceptance.
+
+## Modular bear experiment, 2026-12-03
+
+The playground now renders `ModularBear`, a separately authored 300×450 SVG, alongside the unchanged raster reference. It separates head, torso, two upper arms, forearms, paws, thighs, lower legs and feet. Shoulder and hip/knee groups have explicit SVG transform origins; sleeves are inside upper-arm groups and suit trousers inside leg groups. The experimental poses are standing (`idle` in the existing clip ID), seated (a one-shot upper-body translation and opposing leg/knee rotations) and waving (right shoulder rotation). The reduced-motion preview resolves the pose without a prolonged animation. The optional debug overlay shows rest-pose joint coordinates, not moving joint tracking.
+
+Four fur colors, four expressions and five accessories are mapped to the reconstruction. Casual and formal clothing are experimental vector adaptations; gown, Party Handsome and Party Glam explicitly show an unsupported message. No modular art is used by gameplay, Guest Pass or exports. The simplified vector's face, proportions, garment finish, leg joints and chair contact differ from the approved raster and remain for user review. Desk and chair are simple playground shapes; the desk partly occludes the seated figure, but the seated silhouette and natural contact still require artwork refinement. The current animation rotates rigid pieces; it does not yet provide pose-specific cloth deformation or an elbow wave. Do not consider this final character artwork.
+
+## Pose-based direction supersedes rigid experiment
+
+The user rejected the modular bear and rigid-limb approach. The playground explicitly labels it rejected; preserve it for history, not production. The current resolver returns the existing standing composite or a missing status, never a substitute outfit. A separate frame controller supports looping, one-shot completion, pause, replay, speed and cancellation, and local-only image preloading. No compatible frame sequence or gameplay integration exists yet. The rejected generated seated candidate and missing scene asset matrix are documented in `pose-asset-inventory.md`.

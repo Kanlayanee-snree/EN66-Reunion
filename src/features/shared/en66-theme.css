@@ -10,8 +10,12 @@
   --en66-lavender: #a99bd5;
   --en66-violet: #8272b3;
   --en66-gold: #f4ca83;
+  --en66-gold-deep: #e6b461;
   --en66-cream: #fff0d9;
   --en66-ink: #231e30;
+  --en66-radius-lg: 1.35rem;
+  --en66-radius-md: 0.85rem;
+  --en66-shadow-elevated: 0 18px 46px rgba(15, 11, 30, 0.68);
   font-family: var(--en66-font-ui);
   color: var(--en66-cream);
 }
@@ -23,4 +27,11 @@
 .dream-screen button,
 .dream-screen select {
   font-family: inherit;
+}
+
+.cinema :focus-visible,
+.phase2 :focus-visible,
+.dream-screen :focus-visible {
+  outline: 3px solid #ffffff;
+  outline-offset: 3px;
 }

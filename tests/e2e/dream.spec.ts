@@ -172,13 +172,14 @@ for (const entry of ["skip", "normal", "autoplay"] as const) test(`${entry} open
           await expect(page.getByText(/ข้อมูลตัวอย่างเพื่อสาธิตเท่านั้น/)).toBeVisible();
           await page.getByRole("button",{name:"คืนดาว",exact:true}).click();
           await expect(textarea).toHaveValue("คืนดาว");
-          await expect(page.locator(".theme-preview")).toContainText("คืนดาว");
+          await expect(page.locator(".dream-card .theme-preview")).toHaveCount(0);
+          await expect(page.locator(".scene-stage .theme-stage-marquee")).toContainText("คืนดาว");
           await expect(page.locator('.theme-stage-overlay[data-theme-visual="starry"]')).toHaveCount(1);
           await page.getByRole("button",{name:"ไม่เจาะจง",exact:true}).click();
           await expect(textarea).toHaveValue("ไม่เจาะจง");
           await expect(page.locator('.theme-stage-overlay[data-theme-visual="none"]')).toHaveCount(1);
           await textarea.fill("คืนดาวของคุณ");
-          await expect(page.locator(".theme-preview")).toContainText("คืนดาวของคุณ");
+          await expect(page.locator(".scene-stage .theme-stage-marquee")).toContainText("คืนดาวของคุณ");
           await expect(page.locator('.theme-stage-overlay[data-theme-visual="custom"]')).toHaveCount(1);
           await page.screenshot({path:`screenshots/${screenshotPrefix}-${entry}-theme-${info.project.name}.png`,fullPage:true});
         } else if(scene===5 && info.project.name==="desktop-chrome") {
@@ -232,7 +233,9 @@ for (const entry of ["skip", "normal", "autoplay"] as const) test(`${entry} open
       }
       if (id === "drinks") {
         await expect(page.getByText("เมนูเครื่องดื่มสมมติ",{exact:true})).toBeVisible();
-        await expect(page.locator('.dream-card [data-world-prop="drinks"] .drink-glass-chip')).toHaveCount(1);
+        await expect(page.locator('.scene-stage .beverage-counter')).toBeVisible();
+        await expect(page.locator('.dream-card .beverage-counter')).toHaveCount(0);
+        await expect(page.locator('.beverage-counter')).toHaveAttribute("data-drink-kind","water");
       }
       if (id === "genres" || id === "performance") await expect(page.getByText("ยังไม่มีการจองศิลปิน",{exact:true})).toBeVisible();
       if (id === "genres") {
@@ -269,11 +272,14 @@ for (const entry of ["skip", "normal", "autoplay"] as const) test(`${entry} open
         await expect(page.getByRole("button",{name:"นำ อาหาร ออกจากสิ่งที่ปกป้อง"})).toBeVisible();
       }
       if (id === "days") {
+        await expect(page.locator('.scene-stage [data-layer="world-objects"] .planning-board')).toBeVisible();
+        await expect(page.locator('.dream-card .planning-board')).toHaveCount(0);
         await expect(page.getByText(/ไม่มีวันที่จัดงานจริง/)).toBeVisible();
         const dayButtons=page.locator(".interaction-days button");
         for (const button of await dayButtons.all()) {
           const box=await button.boundingBox();
           expect(box && box.width >= 44 && box.height >= 44).toBeTruthy();
+          expect(await button.evaluate(element=>element.scrollWidth <= element.clientWidth)).toBe(true);
         }
         await dayButtons.nth(1).click();
         await expect(dayButtons.nth(1)).toHaveAttribute("aria-pressed","true");
@@ -293,16 +299,22 @@ for (const entry of ["skip", "normal", "autoplay"] as const) test(`${entry} open
         else await photoHotspot.click();
         await expect.poll(()=>page.locator(".zone-experience").evaluate(element=>{const top=element.getBoundingClientRect().top;return top >= 0 && top < window.innerHeight*.6;})).toBe(true);
         await expect(page.getByRole("img",{name:"ภาพสถานที่สมมติ Photobooth"})).toBeVisible();
-        await expect(page.locator('.zone-stage-npc [data-npc-id="pim"]')).toBeVisible();
+        await expect(page.locator('.zone-stage-npc')).toHaveCount(0);
+        await expect(page.locator('.scene-stage .exploration-floorplan')).toHaveCount(0);
+        await expect(page.locator('.dream-card .zone-experience')).toHaveCount(0);
         await page.getByRole("img",{name:"ภาพสถานที่สมมติ Photobooth"}).evaluate(async image=>{await (image as HTMLImageElement).decode();});
         await expect.poll(()=>page.locator(".dream-screen").evaluate(element=>getComputedStyle(element).backgroundImage)).toContain("zone-photo.png");
         await expect(page.getByText(/พิมถือป้ายพร็อพกลับด้าน/)).toBeVisible();
         if (!(entry === "normal" && info.project.name === "mobile-chrome")) {
+          await page.getByRole("button",{name:"เข้าไปดู"}).click();
+          await page.getByRole("button",{name:"เลือกว่าจะทำอะไร"}).click();
           await page.getByRole("button",{name:"ถ่ายภาพกับเพื่อน",exact:true}).click();
           await expect(page.getByText(/เดี๋ยวเรานับหนึ่งถึงสาม/)).toBeVisible();
+          await page.getByRole("button",{name:"เลือกใหม่"}).click();
           await page.getByRole("button",{name:"ชมภาพก่อน",exact:true}).click();
-          await expect(page.getByRole("button",{name:"ชมภาพก่อน",exact:true})).toHaveAttribute("aria-pressed","true");
           await expect(page.getByText(/ลองดูภาพตัวอย่างก่อนได้/)).toBeVisible();
+          await page.getByRole("button",{name:"เก็บช่วงเวลานี้"}).click();
+          await expect(page.locator('.zone-experience')).toHaveAttribute('data-zone-beat','resolution');
         }
         await page.screenshot({path:`screenshots/${screenshotPrefix}-${entry}-exploration-${info.project.name}.png`,fullPage:true});
         await page.getByRole("button", {name:"กลับไปดูแผนที่"}).click();
@@ -311,7 +323,10 @@ for (const entry of ["skip", "normal", "autoplay"] as const) test(`${entry} open
         await expect(page.getByRole("button",{name:"Karaoke",exact:true})).toHaveAttribute("aria-pressed","false");
         await page.getByRole("button",{name:"สำรวจ Karaoke"}).click();
         await expect(page.getByRole("img",{name:"ภาพสถานที่สมมติ Karaoke"})).toBeVisible();
-        if (entry === "normal" && info.project.name === "mobile-chrome") await page.getByRole("button",{name:"นั่งฟังเพลง",exact:true}).click();
+        if (entry === "normal" && info.project.name === "mobile-chrome") {
+          await page.getByRole("button",{name:"เข้าไปดู"}).click(); await page.getByRole("button",{name:"เลือกว่าจะทำอะไร"}).click();
+          await page.getByRole("button",{name:"นั่งฟังเพลง",exact:true}).click(); await page.getByRole("button",{name:"เก็บช่วงเวลานี้"}).click();
+        }
         await expect.poll(()=>page.locator(".dream-screen").evaluate(element=>getComputedStyle(element).backgroundImage)).toContain("zone-karaoke.png");
         await page.getByRole("button",{name:"กลับไปดูแผนที่"}).click();
         await expect(page.getByRole("button",{name:"Karaoke",exact:true})).toHaveAttribute("aria-pressed","false");
@@ -326,6 +341,8 @@ for (const entry of ["skip", "normal", "autoplay"] as const) test(`${entry} open
         }
       }
       if (id === "food") {
+        await expect(page.locator(".scene-stage .food-builder")).toBeVisible();
+        await expect(page.locator(".dream-card .food-builder")).toHaveCount(0);
         await expect(page.getByRole("button",{name:"นำ อาหารไทย ออกจากจาน"})).toBeVisible();
         await page.getByRole("button",{name:"นำ อาหารไทย ออกจากจาน"}).click();
         await expect(page.getByText("คุณยังไม่ได้เลือกอาหาร")).toBeVisible();
@@ -455,7 +472,8 @@ for (const entry of ["skip", "normal", "autoplay"] as const) test(`${entry} open
     await expect(page.locator(".zone-preferences")).toHaveCount(0);
     await page.getByRole("button",{name:"สำรวจ Karaoke"}).click();
     await expect(page.getByRole("img",{name:"ภาพสถานที่สมมติ Karaoke"})).toBeVisible();
-    await page.getByRole("button",{name:"นั่งฟังเพลง",exact:true}).click();
+    await page.getByRole("button",{name:"เข้าไปดู"}).click(); await page.getByRole("button",{name:"เลือกว่าจะทำอะไร"}).click();
+    await page.getByRole("button",{name:"นั่งฟังเพลง",exact:true}).click(); await page.getByRole("button",{name:"เก็บช่วงเวลานี้"}).click();
     await page.screenshot({path:`screenshots/${screenshotPrefix}-${entry}-free-roam-${info.project.name}.png`,fullPage:true});
     await page.getByRole("button",{name:"กลับไปหน้าจบเรื่อง"}).click();
     await page.getByRole("button",{name:"Memory Book"}).click();
@@ -528,10 +546,12 @@ for (const entry of ["skip", "normal", "autoplay"] as const) test(`${entry} open
       await expect(page.getByLabel("สำรวจแผนที่งานสมมติ")).toBeVisible();
       await expect(page.locator(".zone-preferences")).toHaveCount(0);
       await page.getByRole("button",{name:"สำรวจ Food Zone"}).click();
-      await page.getByRole("button",{name:"แบ่งขนมกับเพื่อน",exact:true}).click();
+      await page.getByRole("button",{name:"เข้าไปดู"}).click(); await page.getByRole("button",{name:"เลือกว่าจะทำอะไร"}).click();
+      await page.getByRole("button",{name:"แบ่งขนมกับเพื่อน",exact:true}).click(); await page.getByRole("button",{name:"เก็บช่วงเวลานี้"}).click();
       await page.getByRole("button",{name:"กลับไปดูแผนที่"}).click();
       await page.getByRole("button",{name:"สำรวจ Karaoke"}).click();
-      await page.getByRole("button",{name:"นั่งฟังเพลง",exact:true}).click();
+      await page.getByRole("button",{name:"เข้าไปดู"}).click(); await page.getByRole("button",{name:"เลือกว่าจะทำอะไร"}).click();
+      await page.getByRole("button",{name:"นั่งฟังเพลง",exact:true}).click(); await page.getByRole("button",{name:"เก็บช่วงเวลานี้"}).click();
       await page.getByRole("button",{name:"กลับไปดูแผนที่"}).click();
       await page.getByRole("button",{name:"สำรวจเสร็จแล้ว"}).click();
     }

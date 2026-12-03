@@ -80,11 +80,17 @@ export function ThemeStageOverlay({ theme }: { theme?: string }) {
   const kind = resolveThemeVisual(theme);
   const label = theme?.trim();
   return (
-    <div className="theme-stage-overlay" data-theme-visual={kind} aria-hidden="true">
+    <div
+      className="theme-stage-overlay"
+      data-theme-visual={kind}
+      data-theme-atmosphere={kind}
+      aria-hidden="true"
+    >
+      <div className={`theme-stage-wash theme-wash-${kind}`} />
       <ThemeDecorSvg kind={kind} />
       {label && label !== "ไม่เจาะจง" && (
         <div className="theme-stage-marquee">
-          <span>{label}</span>
+          <span>✦ {label} ✦</span>
         </div>
       )}
     </div>
@@ -97,7 +103,6 @@ export function ThemePreviewCard({ text }: { text: string }) {
   const trimmed = text.trim();
   return (
     <div className={`theme-preview theme-preview-${kind}`} data-theme-visual={kind} aria-label="ตัวอย่างป้ายธีมสมมติ">
-      <ThemeDecorSvg kind={kind} />
       <small>ป้ายธีมหน้างาน</small>
       <strong>{trimmed || "ไอเดียของคุณจะปรากฏตรงนี้"}</strong>
       <span className="theme-preview-note">

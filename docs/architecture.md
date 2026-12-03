@@ -1,5 +1,10 @@
 # Architecture
 
+## Immersive presentation layer — 2026-12-02
+
+- `SceneStage` (`src/features/story/scene-stage.tsx`) renders `.scene-atmosphere`, `ThemeStageOverlay` (Scene 3), illustrated `WorldReactiveProps` (bedroom calendar, journey vehicle/venue SVG, dining dishes/drinks, concert genre spotlight indicator, energy ticket stubs, farewell visited-zone `<Image>` Polaroids), horizontal floor-aligned `.scene-cast` (`.scene-actor` + `.scene-npc`), and `xMidYMid slice` `ForegroundOcclusion` without altering game state or scoring contracts.
+- `entranceCallback` (`src/features/story/dream.ts`) avoids appending `"ในจินตนาการ"` when the fictional person label already ends with `"ในจินตนาการ"`.
+
 ## Scene-driven continuation
 
 `FoodPlate` renders locally stored illustrated category sprites in stable positions on a CSS plate, with keyboard-accessible add/remove buttons bound to the existing food draft. `ExplorationMap` renders a fictional floor plan and six zone-specific backgrounds; it receives visit history and explicit preferences separately and invokes the existing `visitZone` and `chooseZoneAction` model functions. It does not add question IDs or persist state. `DreamGame` changes the environment for an active zone and restores the map on return; scene and question changes reset scroll, while zone navigation brings the zone or map into view within the available scroll range. Existing pacing, eligibility, answers and scoring remain owned by their prior modules. These changes do not add network transmission or storage.
@@ -125,3 +130,25 @@ Visual continuation, 2026-12-02: `AvatarRenderer` now exposes the existing 1024�
 ### Caption accessibility regression fix, 2026-12-02
 
 Scene narration uses a keyboard-focusable, independently scrollable text region and a non-scrolling playback row; the stage still owns scene positioning and the existing pacer owns cancellation, pause and speed. Intro reading time scales with all visible Thai graphemes without the prior 14-second ceiling; manual advancement remains available. Hotspot hover, focus, active and reduced-motion states preserve the map's centering transform. Homepage typography uses the checkpoint stack; the newer Thai stack is scoped to registration and dream screens.
+
+### Scene-by-scene V1 continuation
+
+The approved V1 brief supersedes earlier claims of visual completion. `SceneStage` exposes an optional world-object slot, currently used for the existing date-free period/day planning board. Its controls use the existing selection, validation and editing state; the question surface remains a sibling. This is a partial Scene 1 slice, not a completed environment-first architecture. The seated articulated bear, desk occlusion, opening chat sequence, other scene-specific visual interactions and exploration encounter state progression are not implemented by this change.
+
+### Character playground prototype
+
+`/character-playground` is an isolated local preview; it reuses the existing avatar and human sprites without changing gameplay state or export. `character-playground/rig.ts` records the existing 1024×1536 bear and 280×410 human coordinate spaces and the human shoulder pivot, and explicitly marks unsupported clips unavailable. The only experimental animation is the existing human raised arm rotating about that pivot and a separately grouped eye layer. The bear's raster body and static outfit overlays cannot yet deform as one articulated character; the full rig, prop attachment and pose-specific garment pipeline remain unimplemented. See `character-animation.md`.
+
+The playground now also includes an isolated authored SVG `modular-bear.tsx` (300×450, independent articulated groups), side by side with the existing raster `AvatarRenderer`. Scoped CSS supplies experimental sit and wave clips. Casual and formal are implemented as part-attached proof-of-concept vector garments; other outfits remain unsupported. No production story or export consumer uses the experimental renderer.
+
+### Pose-based continuation
+
+`pose-assets.ts` resolves the original standing composite as approved and records missing pose/outfit combinations without substituting another outfit; the rejected modular experiment is labeled in the playground. `pose-player.ts` provides a local-only frame preloader and independent cancellable playback controller. It has no scene integration or authored animation assets yet. During food selection the existing `FoodPlate` is passed into the `SceneStage` world-object slot, while validation and confirmation retain their existing state. Theme input now updates only the existing environmental stage decoration/sign, without a second question-card preview. Neither change establishes a complete V1 scene.
+
+### Zone interaction continuation
+
+`zone-flow.ts` models arrival → setup → choice → consequence → resolution for each existing `zoneActions` entry. `ExplorationMap` owns an ephemeral per-visit draft; `chooseZoneAction` is called only when the player saves a consequence, preserving existing validation and relationship invalidation. Returning early discards the draft. Exploration in `DreamGame` renders through the existing stage world-object slot, suppresses unavailable pose actors, and keeps voting separate from visits. `/zone-preview` uses the same component and local `DreamState` without registration or persistence. The zone overlays are preliminary: they are not a substitute for authored scene interactions or final art.
+
+### Food and beverage interaction continuation
+
+`FoodPlate` retains the existing answer draft while a short-lived keyed overlay moves the selected local image between the clicked source and destination. A later click replaces the pending overlay; answer updates remain synchronous and reduced motion bypasses transfer. `BeverageCounter` resolves the last selected drink into a local vector glass and keyed fill animation; the answer remains the existing multi-selection. Both are rendered in the environmental world slot while the question card retains choices/confirmation. No eating or drinking character pose is substituted. `/food-preview` reuses those components and question definitions with local temporary state.

@@ -8,9 +8,13 @@ describe("reusable NPC sprites and speaker avatars", () => {
       const html = renderToStaticMarkup(<NpcSprite id={id} mood="talk" />);
       expect(html).toContain(`data-npc-id="${id}"`);
       expect(html).toContain('data-npc-mood="talk"');
+      expect(html).toContain('data-npc-arm="gesture"');
+      expect(html).toContain('data-npc-rim="true"');
       expect(html).toContain("<svg");
       expect(html).not.toContain("http");
     }
+    const cheerHtml = renderToStaticMarkup(<NpcSprite id="pim" mood="cheer" />);
+    expect(cheerHtml).toContain('data-npc-arm="raised"');
   });
 
   it("maps Thai speaker labels to matching NPC avatars", () => {

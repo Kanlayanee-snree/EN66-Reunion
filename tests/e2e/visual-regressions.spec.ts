@@ -52,3 +52,34 @@ test("long scene keeps playback controls visible while text scrolls",async({page
   await page.getByRole("button",{name:"หยุดชั่วคราว"}).focus();
   await expect(page.getByRole("button",{name:"หยุดชั่วคราว"})).toBeFocused();
 });
+
+test("bear and NPC stand side by side on the floor plane with crisp narration",async({page},info)=>{
+  await page.goto("/start");
+  await page.getByLabel(/ชื่อหรือชื่อเล่น/).fill("ทดสอบ");
+  await page.getByLabel(/สาขาวิศวกรรม/).selectOption("วิศวกรรมคอมพิวเตอร์");
+  await page.getByRole("button",{name:"ไปแต่งตัวกัน"}).click();
+  await page.getByRole("button",{name:"ข้ามบทสนทนา"}).click();
+  await page.getByRole("button",{name:"รับ Guest Pass"}).click();
+  await page.getByRole("button",{name:"ไปต่อ"}).click();
+  await page.getByRole("button",{name:"ข้ามบทสนทนา"}).click();
+  for (let scene=0;scene<2;scene++) {
+    await page.getByRole("button",{name:"เริ่มฉาก →"}).click();
+    if (await page.getByRole("button",{name:"ข้ามเรื่องนี้"}).isVisible()) await page.getByRole("button",{name:"ข้ามเรื่องนี้"}).click();
+    while (!(await page.getByRole("button",{name:"ไปต่อ →"}).isVisible())) {
+      const firstOption=page.locator(".dream-options button").first();
+      if (await firstOption.isVisible()) await firstOption.click();
+      await page.getByRole("button",{name:"ยืนยัน →"}).click();
+    }
+    await page.getByRole("button",{name:"ไปต่อ →"}).click();
+  }
+  await expect(page.locator('.scene-stage[data-composition="entrance"]')).toBeVisible();
+  const sentenceFilter=await page.locator(".narration-sentence").first().evaluate(el=>getComputedStyle(el).filter);
+  expect(sentenceFilter).toBe("none");
+  const castGeometry=await page.locator(".scene-cast").evaluate(cast=>{
+    const bear=cast.querySelector(".scene-actor")!.getBoundingClientRect();
+    const npc=cast.querySelector(".scene-npc")!.getBoundingClientRect();
+    return {verticalDiff:Math.abs(bear.bottom-npc.bottom),horizontalGap:npc.left-bear.right};
+  });
+  expect(castGeometry.verticalDiff).toBeLessThan(60);
+  if (info.project.name==="desktop-chrome") expect(castGeometry.horizontalGap).toBeGreaterThanOrEqual(0);
+});

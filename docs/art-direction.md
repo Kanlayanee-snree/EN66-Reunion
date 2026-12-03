@@ -1,5 +1,11 @@
 # Art direction
 
+## Immersive visual redesign — 2026-12-02
+
+- **Cast & Poses:** `AvatarRenderer` keeps `pose="stand"` identical between Dressing Room and Guest Pass, and adds articulated action overlays/animations for `sit`, `walk`, `wave`, `talk`, `eat`, `drink`, `dance`, `cheer`, and `think`. `NpcSprite` renders 12 storybook characters (`viewBox="0 0 280 410"`) with almond eyes, golden rim lighting, distinct outfits/props, and mood-driven arm poses (`idle`, `talk`, `cheer`, `smile`) inside `.scene-cast` side-by-side with the bear.
+- **Narration vs. Cards:** Intro narration uses a borderless midnight-plum atmospheric scrim with crisp `opacity`/`translate` sentence reveal (no blur) and varied per-scene placement; bordered `.dream-card` surfaces are reserved for interactive questions/choices.
+- **Limitation:** Existing flattened room PNGs do not separate furniture into independent alpha layers; `ForegroundOcclusion` therefore provides clean `xMidYMid slice` ambient star/bokeh framing rather than overlapping characters' faces.
+
 ## Phase 3 draft
 
 Travel, food and stage backgrounds are newly generated original local scene illustrations referencing the approved purple-and-gold venue style. Other scenes reuse the existing venue. The customized bear appears in a framed UI portrait, not integrated into each environment; this is a known visual limitation requiring scene-specific composition and user review.
@@ -112,3 +118,17 @@ The approved bear, palette and five outfit designs remain unchanged. The composi
 ### Regression scope, 2026-12-02
 
 The homepage retains its checkpoint type stack; registration and dream screens retain the visual-polish stack. Playback remains outside the scrollable narration on compact viewports. Flattened furniture occlusion and independently posed NPC artwork remain deferred: the source scenes lack separately registered foreground and character layers, and addressing them requires suitable clean artwork and user review.
+
+### Scene-by-scene V1 status
+
+The user rejected the prior immersive scene redesign; prior code-level or screenshot-based completion claims are superseded. Preserve the accepted homepage, opening chat and Guest Pass. Scene 1 now places the existing calendar in a separate stage layer, but the standing master bear cannot produce a true seated silhouette and the flattened bedroom has no registered desk foreground. Required assets include a seated bear compatible with every existing fur, outfit, expression and accessory, separately articulable arms and hands, and a registered desk/chair/laptop/phone foreground. Do not substitute a bobbing standing sprite for those assets. Remaining scenes require their own approved compositions and motion evidence; subjective acceptance is pending.
+
+### Character rig prototype
+
+The isolated playground is a technical review tool, not an approved art direction or a completed rig. It displays the existing provisional human sprite (previously rejected for the immersive scenes) for a limited arm-pivot and blink experiment. No character identity, garment, or approved homepage artwork has been replaced. The desk/chair test shapes are not final illustration or proof of seated contact. Proper pose-specific layered bear garments and compatible authored human artwork remain required.
+
+The 2026-12-03 modular bear is an exploratory vector reconstruction, not approved character artwork. Side-by-side captures reveal differences in face/body proportions, texture, garment detail and seated contact; the simplified rigid leg and shoulder joints still need refinement. Preserve the original art and defer integration until user review.
+
+### Pose-based direction
+
+The user rejected the prior rigid modular bear and full-body puppet approach. They are preserved as rejected experiments, not production character assets. The first generated seated bear candidate was rejected on inspection because its proportions diverged and its edges retained a halo. The detailed scene-by-scene status and future asset brief are in `pose-asset-inventory.md`. New pose artwork remains subject to user review.
