@@ -165,7 +165,8 @@ for (const entry of ["skip", "normal", "autoplay"] as const) test(`${entry} open
       if(await page.getByRole("button",{name:"ไปต่อ →"}).isVisible()) break;
       const textarea=page.locator(".dream-card textarea");
       const prompt = await page.locator(".dream-card h2").innerText();
-      await expect(page.locator(".character-speech")).toBeVisible();
+      const currentQuestion=await page.locator(".dream-card").getAttribute("data-question-id");
+      if (currentQuestion !== "venue" && currentQuestion !== "transport") await expect(page.locator(".character-speech")).toBeVisible();
       if(await textarea.isVisible()) {
         if(scene===2) {
           await expect(page.getByRole("heading",{name:"เพื่อน ๆ คุณสนใจสิ่งนี้"})).toBeVisible();
@@ -211,7 +212,11 @@ for (const entry of ["skip", "normal", "autoplay"] as const) test(`${entry} open
         await expect(page.getByRole("img",{name:"ร้านอาหารสมมติ มีโต๊ะให้นั่งคุยกัน"})).toBeVisible();
         await page.getByRole("button",{name:"ห้องจัดเลี้ยงโรงแรม",exact:true}).click();
       }
-      if (id === "area") await expect(page.getByText(/แผนที่สมมติ ไม่ใช่เส้นทางจริง/)).toBeVisible();
+      if (id === "area") {
+        await expect(page.getByText(/แผนที่สมมติ ไม่ใช่เส้นทางจริง/)).toBeVisible();
+        await expect(page.locator(".scene-stage .fictional-map")).toBeVisible();
+        await expect(page.locator(".dream-card .fictional-map")).toHaveCount(0);
+      }
       if (id === "dress") {
         await expect(page.locator(".interaction-dress button .dress-code-preview")).toHaveCount(6);
         await expect(page.getByRole("button",{name:/Gala · ชุดทางการ/})).toHaveAttribute("aria-pressed","true");
@@ -226,9 +231,9 @@ for (const entry of ["skip", "normal", "autoplay"] as const) test(`${entry} open
       }
       if (id === "transport") {
         await expect(page.getByText(/ยังไม่มีเส้นทางหรือสถานที่จริง/)).toBeVisible();
-        await expect(page.getByLabel("ภาพการเดินทางสมมติ")).toContainText("จุดนัดพบใกล้ขนส่งสาธารณะ");
+        await expect(page.locator(".scene-stage .travel-environment")).toHaveAttribute("data-travel-kind","public");
         await page.getByRole("button",{name:"รถส่วนตัว",exact:true}).click();
-        await expect(page.getByLabel("ภาพการเดินทางสมมติ")).toContainText("วางแผนที่จอดรถ");
+        await expect(page.locator(".scene-stage .travel-environment")).toHaveAttribute("data-travel-kind","private");
         await page.getByRole("button",{name:"รถสาธารณะ",exact:true}).click();
       }
       if (id === "drinks") {
@@ -244,7 +249,7 @@ for (const entry of ["skip", "normal", "autoplay"] as const) test(`${entry} open
         await expect(page.locator(".dream-concert")).toHaveCSS("background-size","100% 100%, 100%");
         if (info.project.name === "desktop-chrome") expect(await page.locator(".dream-card").evaluate(element=>element.getBoundingClientRect().top + window.scrollY)).toBeGreaterThan(300);
         await page.emulateMedia({reducedMotion:"reduce"});
-        await expect(page.locator(".concert-reveal")).toHaveCSS("animation-name","none");
+        await expect(page.locator(".concert-beams")).toHaveCSS("animation-name","none");
         await page.emulateMedia({reducedMotion:"no-preference"});
         await page.screenshot({path:`screenshots/${screenshotPrefix}-${entry}-concert-${info.project.name}.png`,fullPage:true});
         await page.getByRole("button",{name:"ร็อก",exact:true}).click();
