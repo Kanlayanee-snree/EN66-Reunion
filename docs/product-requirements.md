@@ -63,3 +63,15 @@ The pose-based overnight mission supersedes the rigid modular animation approach
 The six optional exploration zones now expose explicit arrival, setup, choice, consequence and resolution beats. Their action is saved through the existing story model only at the resolution transition; leaving early retains a visit but does not invent a completed action. The user may return to the map at any beat. The visual interactions remain incomplete relative to V1.
 
 M2 continuation: food transfers and an experimental beverage counter use the existing food and beverage answer IDs. The beverage illustration represents the most recently selected answer; the question remains multi-select. This is an interim presentation pending visual acceptance and the complete approved counter composition.
+
+M3 continuation retains the four private venue choices plus unsure, and the existing public/private/friends/unsure travel values. Venue imagery represents fictional examples, not actual bookings. The scene currently uses a selected venue environment and a short arrival effect; exact future transport art remains unavailable.
+
+M4 in progress: theme text remains editable with explicitly labeled sample suggestions, and controls a provisional visual overlay on the selected fictional venue. The complete animated entrance and story confirmation reveal remain outstanding.
+
+M5 in progress: concert and three-ticket selections retain their existing answer contracts and are visualized in the stage. Artist names remain fictional and unbooked. Dedicated stage reveal and illustrated ticket stations remain incomplete; ticket animations do not determine saved answers.
+
+M6 continuation: a simulated budget note reflects only confirmed valid budget bands, is not a payment request, and disappears when the dependent answer is reopened. The farewell gallery distinguishes zone visits from recorded activity choices; it is in-memory and does not alter survey or personality rules. Scene art and motion remain subject to visual review.
+
+M7 continuation keeps the actual period/day catalog and fixed fictional 18:00–22:00 schedule. A confirmation stamp represents availability preferences only, not a selected event date. The planning preview links to the existing opening chat; an integrated planning chat and authored desk interaction remain incomplete.
+
+M9A preparation does not change the four fur colors, four expressions, five accessories or five outfits. Experimental sheet-derived pose candidates currently support only original light fur, blank face and no accessory; unsupported choices remain selectable and are reported missing in the experimental viewer. No gameplay or export customization is downgraded.

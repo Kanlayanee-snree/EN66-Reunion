@@ -19,3 +19,15 @@ The pose-based continuation has not delivered final authored action poses. Scene
 Run `npm run dev`, then open `http://localhost:3000/zone-preview` to inspect the six zone interactions without registration. This preview uses in-memory sample state only and has no preference controls. Return before saving to discard an action; completed actions are stored only in that preview session. This route does not preview all ten main scenes.
 
 Open `http://localhost:3000/food-preview` after `npm run dev` for the current food and drink interaction. Selections are temporary and the preview is separate from the main game. It is an interim implementation; compare against the approved M2 brief rather than assuming art or mobile layout acceptance.
+
+Open `http://localhost:3000/travel-preview` after `npm run dev` to inspect temporary transport/venue selections. The preview uses the same question catalog and visual components as the story; it does not save preferences. The private/friends route graphics are schematic, not approved vehicle artwork or a real route.
+
+M4 local inspection: run `npm run dev`, open `/theme-preview`, select a fictional venue and use the theme suggestions or edit the text. This preview demonstrates the shared live controls and stage overlay, not a completed story entrance sequence. No data is saved.
+
+M5: run `npm run dev` and open `/concert-preview` to inspect music, performance, fictional artist names and three-ticket allocation. This is an in-memory preview; the stage and activity controls remain provisional.
+
+M6: run `npm run dev`, open `/treasurer-preview`; select an invalid then valid budget pair, edit a band, and open farewell to inspect the empty state and a fictional example memory. Use the existing pause and speed controls to inspect the gallery. Data remains in memory.
+
+M7: run `npm run dev`, open `/planning-preview`, select period and day preferences, confirm, edit and continue to the travel preview. The link to `/preview` exercises the existing opening chat separately; it is not an integrated planning-chat sequence. All state is temporary.
+
+M9A review: run `npm run dev`, visit `/character-playground`, select the bear and inspect the experimental complete-pose section, then expand its contact sheet. Only the original light-fur/blank/no-accessory candidates are currently available. Visit `/travel-preview` and choose ไปกับเพื่อน to inspect the static van arrival. The photo result remains explicitly unavailable until it can reflect actual customization.

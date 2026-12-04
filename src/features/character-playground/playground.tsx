@@ -1,11 +1,13 @@
 "use client";
 import { useState } from "react";
+import Image from "next/image";
 import { AvatarRenderer } from "../avatar/avatar-renderer";
 import { accessoryOptions, expressionOptions, furOptions, initialAvatar, outfitOptions, type AvatarConfig } from "../avatar/config";
-import { resolvePose, type PoseName } from "./pose-assets";
+import { resolvePose, resolveReviewedPose, reviewedPoseAssets, reviewedNpcAssets, type ReviewedPoseName, type PoseName } from "./pose-assets";
 import { ModularBear, type ModularPose } from "./modular-bear";
 import { NpcSprite, type NpcId } from "../story/npc-sprites";
 import { clipCatalog, clipFor, type ActorKind, type ClipId } from "./rig";
+import { PreparedPreview } from "./prepared-preview";
 import "./playground.css";
 
 const friends: {id:NpcId; label:string}[] = [{id:"pim",label:"พิม"},{id:"khao",label:"ข้าว"},{id:"note",label:"โน้ต"},{id:"ton",label:"ต้น"},{id:"mek",label:"เมฆ"},{id:"prae",label:"แพร"}];
@@ -20,6 +22,10 @@ export function CharacterPlayground() {
   const [environment,setEnvironment]=useState("floor");
   const [revision,setRevision]=useState(0);
   const [debug,setDebug]=useState(false);
+  const [reviewPose,setReviewPose]=useState<ReviewedPoseName>("standing");
+  const [anchorDebug,setAnchorDebug]=useState(false);
+  const reviewed=resolveReviewedPose(config,reviewPose);
+  const reviewedFriend=reviewedNpcAssets.find(item=>item.id===friend);
   const available=clipFor(actor,clip).available && (actor !== "bear" || config.outfit === "casual" || config.outfit === "formal");
   const pose:ModularPose = clip === "sit" ? "sit" : clip === "wave" ? "wave" : "stand";
   const poseNames:Partial<Record<ClipId,PoseName>> = {idle:"standing",sit:"seated",wave:"wave",talk:"talking",eat:"eating",drink:"drinking",dance:"dancing",photo:"photo"};
@@ -45,7 +51,7 @@ export function CharacterPlayground() {
         <label>เครื่องประดับ<select value={config.accessory} onChange={e=>setConfig({...config,accessory:e.target.value as AvatarConfig["accessory"]})}>{accessoryOptions.map(o=><option key={o.id} value={o.id}>{o.label}</option>)}</select></label>
       </>}
       <label>ท่าทาง<select value={clip} onChange={e=>{setClip(e.target.value as ClipId);if(actor === "bear" && e.target.value === "sit") setEnvironment("desk");setRevision(n=>n+1);}}>{clipCatalog.map(([id,label])=><option value={id} key={id}>{actor === "bear" && id === "idle" ? "ยืน" : label}{clipFor(actor,id).available ? "" : " · ยังไม่พร้อม"}</option>)}</select></label>
-      {actor === "bear" && <p>ภาพท่าสมบูรณ์: {poseAsset?.status ?? "MISSING"} · {poseAsset?.reason ?? (poseAsset ? "ใช้ตัวละครต้นฉบับ" : "ยังไม่มีภาพท่านี้") }</p>}
+      {actor === "bear" && <p>ตัวแก้ภาพท่าเดิม: {poseAsset?.status ?? "MISSING"} · {poseAsset?.reason ?? (poseAsset ? "ใช้ตัวละครต้นฉบับ" : "ยังไม่มีภาพท่านี้") }</p>}
       <p role="status">{available ? "ตัวอย่างทดลอง: ยังรอการตรวจงานภาพ" : "ท่านี้ยังไม่พร้อม ตัวละครแสดงภาพนิ่ง"}</p>
       <label>ฉาก<select value={environment} onChange={e=>setEnvironment(e.target.value)}><option value="floor">พื้นโล่ง</option><option value="desk">โต๊ะและเก้าอี้</option></select></label>
       <label>ความเร็ว<select value={speed} onChange={e=>setSpeed(e.target.value)}><option value="1">1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></label>
@@ -53,5 +59,16 @@ export function CharacterPlayground() {
       <label className="rig-check"><input type="checkbox" checked={reduced} onChange={e=>setReduced(e.target.checked)}/> ลดการเคลื่อนไหว</label>
       <div className="rig-actions"><button type="button" onClick={()=>setPlaying(!playing)}>{playing ? "หยุดชั่วคราว" : "เล่นต่อ"}</button><button type="button" onClick={()=>{setRevision(n=>n+1);setPlaying(true);}}>เล่นใหม่</button></div>
     </section></div>
+    <PreparedPreview config={config} reduced={reduced} speed={speed}/>
+    <section className="reviewed-poses" aria-label="ภาพท่าสมบูรณ์จากชุดอ้างอิง">
+      <h2>ภาพท่าสมบูรณ์ · ตัวอย่างทดลอง</h2>
+      <p>ใช้ตัวเลือกหมีด้านบน ภาพนั่งมีเก้าอี้ติดอยู่ และภาพยกแขนถือดาว ภาพนี้ยังรอตรวจขอบและการปรับแต่ง</p>
+      <label>ท่าภาพสมบูรณ์ <select aria-label="ท่าภาพสมบูรณ์" value={reviewPose} onChange={event=>setReviewPose(event.target.value as ReviewedPoseName)}><option value="standing">ยืน</option><option value="seated-stool">นั่งบนเก้าอี้ที่ติดมากับภาพ</option><option value="star-wand">ยกแขนและถือดาว</option></select></label>
+      <label><input type="checkbox" checked={anchorDebug} onChange={event=>setAnchorDebug(event.target.checked)}/> แสดงเส้นฐานภาพ (จุดยึดอื่นยังไม่ตรวจสอบ)</label>
+      <div className="reviewed-preview" data-anchor-debug={anchorDebug}>
+        {actor === "npc" && reviewedFriend ? <Image src={reviewedFriend.src} alt={`เพื่อน ${friend} · ${reviewedFriend.action} ภาพทดลอง`} width={reviewedFriend.width} height={reviewedFriend.height} unoptimized/> : reviewed.asset ? <Image src={reviewed.asset.src} alt={`หมีชุด ${config.outfit} ท่า ${reviewPose} ภาพทดลอง`} width={reviewed.asset.width} height={reviewed.asset.height} unoptimized/> : <p aria-live="polite">{reviewed.reason} · ตัวเลือกที่คุณเลือกยังคงเดิม</p>}
+      </div>
+      <details><summary>เปรียบเทียบภาพหมี 15 ภาพและเพื่อน 6 คน</summary><p>ภาพทดลอง สีขนและสีหน้าตามต้นฉบับ ยังไม่มีมาสก์หรือเครื่องประดับ</p><div className="reviewed-grid">{reviewedPoseAssets.map(asset=><figure key={asset.src}><Image src={asset.src} alt={`${asset.outfit} ${asset.pose}`} width={asset.width} height={asset.height} unoptimized/><figcaption>{asset.outfit} · {asset.pose}</figcaption></figure>)}{reviewedNpcAssets.map(asset=><figure key={asset.src}><Image src={asset.src} alt={`${asset.id} ${asset.action}`} width={asset.width} height={asset.height} unoptimized/><figcaption>{asset.id} · {asset.action}</figcaption></figure>)}</div></details>
+    </section>
   </main>;
 }

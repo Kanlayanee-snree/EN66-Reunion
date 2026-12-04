@@ -43,8 +43,8 @@ const setup:Record<string,string> = {
   "Food Zone":"ข้าวเจอขนมชิ้นสุดท้ายและเลื่อนจานมาให้ดู",
   "Dance Floor":"แพรชวนคุณเต้นด้วยกัน หรือจะนั่งฟังเพลงข้างฟลอร์ก็ได้",
 };
-function ZoneConsequence({zone,action,complete}:{zone:string;action:string;complete:boolean}) {
-  if(zone === "Photobooth") return <div className={`zone-visual zone-camera ${complete ? "zone-camera-complete" : ""}`} role="img" aria-label={complete ? "ภาพที่เก็บไว้จากมุมถ่ายภาพ" : "กล้องเตรียมถ่ายภาพ"}><div className="zone-camera-count" aria-hidden="true">3 · 2 · 1</div>{complete && <figure><Image src="/images/phase3/zone-photo.png" alt="" width={320} height={180} loading="eager"/></figure>}</div>;
+export function ZoneConsequence({zone,action,complete}:{zone:string;action:string;complete:boolean}) {
+  if(zone === "Photobooth") return <div className={`zone-visual zone-camera ${complete ? "zone-camera-complete" : ""}`} role="img" aria-label={complete ? "ภาพถ่ายส่วนบุคคลยังไม่พร้อม" : "กล้องเตรียมถ่ายภาพ"}><div className="zone-camera-count" aria-hidden="true">3 · 2 · 1</div>{complete && <p className="zone-photo-unavailable">ยังไม่มีภาพถ่ายที่ตรงกับตัวละครที่เลือก</p>}</div>;
   if(zone === "Game Zone") return <div className="zone-visual zone-bridge" role="img" aria-label={action === "ช่วยต่อสะพาน" ? "สะพานกระดาษประกอบสำเร็จ" : "ทีมกำลังต่อสะพานกระดาษ"}><span/><span/><span/><span/></div>;
   if(zone === "Karaoke") return <div className="zone-visual zone-music" role="img" aria-label={action === "นั่งฟังเพลง" ? "แสงเพลงจากที่นั่ง" : "จังหวะการร้องเพลง"}><i/><i/><i/><i/><i/></div>;
   if(zone === "Food Zone") return <div className="zone-visual zone-food" role="img" aria-label={action === "แบ่งขนมกับเพื่อน" ? "ขนมสำหรับแบ่งกัน" : "ขนมที่เลือกดู"}><Image src="/images/phase3/food-dessert.png" alt="" width={180} height={120}/>{action === "แบ่งขนมกับเพื่อน" && <Image src="/images/phase3/food-dessert.png" alt="" width={180} height={120}/>}</div>;

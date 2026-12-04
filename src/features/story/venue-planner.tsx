@@ -1,4 +1,3 @@
-import Image from "next/image";
 
 type VenuePlannerProps = {
   kind: "venue" | "area" | "transport";
@@ -7,24 +6,18 @@ type VenuePlannerProps = {
   onSelect: (value: string) => void;
 };
 
-const venueCaptions: Record<string, string> = {
+export const venueCaptions: Record<string, string> = {
   ห้องจัดเลี้ยงโรงแรม: "ห้องจัดเลี้ยงสมมติ มีพื้นที่โต๊ะและเวที",
   ร้านอาหารเหมาทั้งร้าน: "ร้านอาหารสมมติ มีโต๊ะให้นั่งคุยกัน",
   สถานที่แสดงดนตรี: "สถานที่ดนตรีสมมติ มีเวทีและพื้นที่ฟังเพลง",
   พื้นที่จัดงานกลางแจ้ง: "พื้นที่กลางแจ้งสมมติ มีสวนและแสงไฟ",
 };
-const venueImages: Record<string, string> = {
+export const venueImages: Record<string, string> = {
   ห้องจัดเลี้ยงโรงแรม: "/images/phase3/venue-hotel-v1.png",
   ร้านอาหารเหมาทั้งร้าน: "/images/phase3/venue-restaurant-v1.png",
   สถานที่แสดงดนตรี: "/images/phase3/venue-music-v1.png",
   พื้นที่จัดงานกลางแจ้ง: "/images/phase3/venue-outdoor-v1.png",
 };
-const travelIdeas: Record<string, string> = {
-  รถสาธารณะ: "ลองนึกถึงจุดนัดพบใกล้ขนส่งสาธารณะ",
-  รถส่วนตัว: "ลองนึกถึงการวางแผนที่จอดรถ",
-  ไปกับเพื่อน: "ลองนึกถึงการนัดพบเพื่อนก่อนเดินทาง",
-};
-
 function OptionIcon({ option }: { option: string }) {
   if (option === "ห้องจัดเลี้ยงโรงแรม") {
     return (
@@ -95,24 +88,6 @@ function OptionIcon({ option }: { option: string }) {
   );
 }
 
-function VenuePreview({ choice }: { choice: string }) {
-  const caption = venueCaptions[choice];
-  if (!caption) return <p>คุณยังไม่ต้องตัดสินใจเรื่องสถานที่</p>;
-  return (
-    <figure className="venue-preview">
-      <Image
-        className="venue-preview-art"
-        src={venueImages[choice]}
-        alt={caption}
-        width={1672}
-        height={941}
-        sizes="(max-width: 700px) 90vw, 500px"
-      />
-      <figcaption>{caption}</figcaption>
-    </figure>
-  );
-}
-
 /** Choices represent preferences, not real bookings or geographic routes. */
 export function VenuePlanner({ kind, options, selected, onSelect }: VenuePlannerProps) {
   const isMap = kind === "area";
@@ -125,27 +100,6 @@ export function VenuePlanner({ kind, options, selected, onSelect }: VenuePlanner
             ? "สถานที่ทั้งหมดเป็นเพียงตัวอย่างสมมติ คุณเลือกบรรยากาศที่ชอบได้"
             : "คุณเลือกวิธีเดินทางที่สะดวก โดยยังไม่มีเส้นทางหรือสถานที่จริง"}
       </p>
-      {kind === "venue" && selected[0] && <VenuePreview choice={selected[0]} />}
-      {kind === "transport" && selected[0] && (
-        <div className="travel-preview" aria-label="ภาพการเดินทางสมมติ">
-          <strong>ภาพการเดินทางสมมติ</strong>
-          {travelIdeas[selected[0]] ? (
-            <>
-              <svg viewBox="0 0 360 52" aria-hidden="true">
-                <path d="M26 28 H334" fill="none" stroke="#f4ca83" strokeWidth="3" strokeDasharray="7 8" />
-                <circle cx="26" cy="28" r="9" fill="#fff0d9" stroke="#292543" strokeWidth="2" />
-                <circle cx="180" cy="28" r="11" fill="#8272b3" stroke="#f4ca83" strokeWidth="2" />
-                <circle cx="334" cy="28" r="9" fill="#f4ca83" stroke="#292543" strokeWidth="2" />
-                <polygon points="180,19 182,25 188,26 183,30 185,36 180,32 175,36 177,30 172,26 178,25" fill="#fff0d9" />
-              </svg>
-              <p>{travelIdeas[selected[0]]}</p>
-            </>
-          ) : (
-            <p>คุณยังไม่ต้องเลือกวิธีเดินทาง</p>
-          )}
-          <small>ภาพสมมติ ไม่ใช่เส้นทางหรือบริการจริง</small>
-        </div>
-      )}
       <div
         className={`dream-options ${isMap ? "fictional-map" : "venue-choices"}`}
         aria-label={
@@ -193,11 +147,6 @@ export function VenuePlanner({ kind, options, selected, onSelect }: VenuePlanner
           </button>
         ))}
       </div>
-      {selected[0] && (
-        <p className="venue-feedback" role="status">
-          คุณเลือก: {selected[0]}
-        </p>
-      )}
     </div>
   );
 }

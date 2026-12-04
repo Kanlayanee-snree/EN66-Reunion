@@ -768,13 +768,22 @@
   align-content: space-around;
 }
 .fictional-map-art { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
-.dream-card .map-point {
+:is(.dream-card, .scene-world-objects) .map-point {
   background: rgba(34, 29, 59, 0.92);
   min-height: 52px;
   display: flex;
   align-items: center;
   gap: 0.45rem;
+  padding: .65rem;
+  border: 1px solid #a99bd5;
+  border-radius: .8rem;
+  color: #fff0d9;
+  font: inherit;
+  cursor: pointer;
 }
+.scene-world-objects .map-point[aria-pressed="true"] { background: #f4ca83; color: #292543; }
+.scene-world-objects .map-point:focus-visible { outline: 3px solid white; outline-offset: 2px; }
+.scene-world-objects .venue-planner-area > p { color: #fff0d9; text-shadow: 0 1px 4px #292543; }
 .map-pin-svg { width: 20px; height: 20px; flex: none; }
 .venue-feedback { color: #f4ca83; font-weight: 700; }
 .travel-preview {
@@ -1638,3 +1647,133 @@
 }
 
 .food-sprite-on-plate[data-in-flight="true"] { opacity:0; }
+/* M3 keeps venue illustrations on the environment plane, not in a question card. */
+.dream-screen.m3-venue { background:#292543; isolation:isolate; }
+.venue-environment { position:absolute; inset:0; z-index:-1; background:#49436d center / cover no-repeat; }
+.venue-environment-selected { animation:m3-arrive .45s ease-out both; }
+.m3-venue .dream-header,.m3-venue .dream-layout { position:relative; z-index:1; }
+.travel-environment { width:100%; min-height:clamp(16rem,38vw,32rem); display:grid; place-items:center; position:relative; overflow:hidden; border-radius:1rem; background:#49436d; }
+.travel-environment-public { background:linear-gradient(#29254322,#29254355),url('/images/phase3/travel.png') center / cover no-repeat; }
+.travel-environment p { max-width:24rem; margin:1rem; padding:1rem; color:#fff0d9; background:#292543dd; border-radius:.7rem; }
+.travel-window-light { position:absolute; inset:0; background:linear-gradient(100deg,transparent 35%,#fff0d922 50%,transparent 65%); animation:m3-passing 3s ease-in-out infinite; }
+@keyframes m3-arrive { from { opacity:.35; } to { opacity:1; } }
+@keyframes m3-passing { from { transform:translateX(-80%); } to { transform:translateX(80%); } }
+.m3-venue .venue-choices,.m3-travel .venue-choices { gap:.85rem; }
+@media(max-width:700px) { .m3-venue .venue-environment { background-position:center top; } .m3-travel .scene-stage { flex-wrap:wrap; } .m3-travel .scene-world-objects { width:100%; flex:0 0 100%; } .travel-environment { min-height:14rem; } }
+@media(prefers-reduced-motion:reduce) { .venue-environment-selected,.travel-window-light { animation:none; } }
+.travel-preview-nav { max-width:1200px; margin:.5rem auto; display:flex; gap:.75rem; position:relative; z-index:1; }
+.travel-preview-nav button { min-height:44px; padding:.4rem 1rem; color:#292543; background:#f4ca83; border:0; border-radius:.6rem; font:inherit; }
+.travel-preview-layout { max-width:1200px; margin:1rem auto; display:grid; grid-template-columns:minmax(0,1fr) minmax(300px,.8fr); gap:1rem; align-items:center; position:relative; z-index:1; }
+.travel-preview-page.m3-venue .travel-preview-layout { display:flex; justify-content:flex-end; }
+.travel-preview-page.m3-venue .dream-card { width:min(100%,32rem); }
+@media(max-width:700px) { .travel-preview-layout { grid-template-columns:1fr; } .travel-preview-page.m3-venue .travel-preview-layout { padding-top:18vh; } .m3-venue .dream-card .venue-choice { min-height:56px; flex-direction:row; } }
+.travel-route-scene { width:100%; height:100%; position:absolute; inset:0; }
+.travel-route-marker { animation:m3-route 3s ease-in-out infinite alternate; }
+@keyframes m3-route { from { transform:translate(-50px,20px); } to { transform:translate(50px,-10px); } }
+@media(prefers-reduced-motion:reduce) { .travel-route-marker { animation:none; } }
+@media(max-width:700px) { .m3-venue .venue-environment { position:absolute; background-size:auto 100svh; background-repeat:no-repeat; background-color:#292543; } }
+.venue-environment-arrival { animation:m3-camera-arrive 2s ease-out both; }
+@keyframes m3-camera-arrive { from { opacity:.5; transform:scale(1.035); } to { opacity:1; transform:scale(1); } }
+@media(prefers-reduced-motion:reduce) { .venue-environment-arrival { animation:none; } }
+
+/* M4 live room: decorations are scene layers, not question-card previews. */
+.m4-theme { isolation:isolate; background:#292543; }
+.m4-theme .venue-environment { position:absolute; inset:0; z-index:-1; }
+.m4-theme .theme-stage-overlay { top:0; width:100%; max-width:none; height:100%; }
+.m4-theme .theme-room-decor { position:absolute; inset:0; width:100%; height:100%; }
+.m4-theme .theme-stage-marquee { position:absolute; top:25%; left:50%; transform:translateX(-50%); max-width:75%; overflow-wrap:anywhere; }
+.m4-theme .theme-decor-svg { max-height:100px; }
+.m4-theme .ranking-suggestions ol { display:flex; flex-wrap:wrap; gap:.75rem; padding:0; list-style:none; }
+.m4-theme .ranking-suggestions ol li { margin:0; }
+.m4-theme .scene-stage { min-height:350px; }
+.theme-room-decor { display:none; pointer-events:none; }
+.m4-theme .theme-room-decor { display:block; animation:m4-decor-in .45s ease-out; }
+@keyframes m4-decor-in { from { opacity:0; } to { opacity:1; } }
+@media(max-width:700px) { .m4-theme .venue-environment { background-size:auto 100svh; background-position:center top; background-repeat:no-repeat; } .m4-theme .scene-stage { min-height:240px; } }
+@media(prefers-reduced-motion:reduce) { .m4-theme .theme-room-decor { animation:none; } }
+.theme-preview-layout { max-width:1200px; margin:1rem auto; display:grid; grid-template-columns:minmax(0,1fr) minmax(320px, .8fr); gap:1rem; }
+.theme-preview-layout .scene-stage { min-height:450px; }
+.theme-preview-layout .dream-card select { max-width:100%; }
+@media(max-width:700px) { .theme-preview-layout { grid-template-columns:1fr; } .theme-preview-layout .scene-stage { min-height:240px; } }
+.m4-theme .dream-character-meta { display:none; }
+.m4-theme .theme-stage-marquee { top:35%; padding:.35rem .8rem; border-radius:.18rem; background:#292543eb; box-shadow:0 3px 8px #17132988; }
+.m4-theme .theme-decor-svg { display:none; }
+.m4-theme .ranking-suggestions ol { margin-bottom:.75rem; }
+/* Energy answers remain in story state; the flight is a disposable visual. */
+.scene-world-objects:has(.energy-game) { width:100%; max-width:none; }
+.scene-world-objects .energy-stations { grid-template-columns:repeat(auto-fit,minmax(115px,1fr)); gap:.75rem; }
+.scene-world-objects .energy-game button { min-height:48px; padding:.55rem; border:1px solid #a99bd5; border-radius:.7rem; background:#49436d; color:#fff0d9; font:inherit; cursor:pointer; }
+.scene-world-objects .energy-game button[aria-pressed="true"],.scene-world-objects .energy-game .allocated { background:#f4ca83; color:#292543; }
+.scene-world-objects .energy-game button:disabled { opacity:.5; cursor:not-allowed; }
+.scene-world-objects .energy-game button:focus-visible { outline:3px solid white; outline-offset:2px; }
+.energy-transfer { position:fixed; z-index:100; pointer-events:none; padding:.4rem .7rem; border:2px dashed #292543; border-radius:.5rem; background:#f4ca83; color:#292543; font-weight:bold; animation:ticket-flight .65s ease-in-out forwards; }
+@keyframes ticket-flight { from { transform:translate(-50%,-50%); } to { transform:translate(calc(-50% + var(--ticket-dx)),calc(-50% + var(--ticket-dy))); } }
+@media(prefers-reduced-motion:reduce) { .energy-transfer { animation:none; display:none; } }
+@media(max-width:700px) { .dream-layout-staged .scene-stage:has(.energy-game) { flex-wrap:wrap; } }
+.concert-environment { width:100%; min-height:250px; position:relative; overflow:hidden; background:linear-gradient(#29254355,#29254355); }
+.concert-beams { position:absolute; inset:0; width:100%; height:100%; animation:concert-light-reveal .7s ease-out; }
+.concert-screen { position:absolute; top:12%; left:50%; transform:translateX(-50%); padding:.45rem .8rem; max-width:70%; background:#292543e8; border:1px solid #f4ca83; color:#fff0d9; text-align:center; border-radius:.4rem; overflow-wrap:anywhere; }
+.concert-screen small { display:block; }
+.concert-screen ol { text-align:left; margin:.2rem 0; padding-left:1.5rem; }
+@keyframes concert-light-reveal { from { opacity:.15; } to { opacity:1; } }
+@media(prefers-reduced-motion:reduce) { .concert-beams { animation:none; } }
+.m5-preview-layout { max-width:1200px; margin:1rem auto; display:grid; grid-template-columns:minmax(0,1fr) minmax(320px,.7fr); gap:1rem; align-items:start; }
+.m5-preview-world .concert-environment { min-height:450px; }
+.m5-preview-world .energy-stations { grid-template-columns:repeat(auto-fit,minmax(115px,1fr)); gap:.75rem; }
+.m5-preview-world .energy-game button { min-height:48px; padding:.5rem; border:1px solid #a99bd5; border-radius:.7rem; color:#fff0d9; background:#49436d; font:inherit; }
+.m5-preview-world .energy-game button[aria-pressed="true"],.m5-preview-world .energy-game .allocated { color:#292543; background:#f4ca83; }
+@media(max-width:700px) { .m5-preview-layout { grid-template-columns:1fr; } .m5-preview-world .concert-environment { min-height:230px; } }
+/* The moving ticket is the only visible copy during allocation; the button remains keyboard reachable. */
+.energy-ticket.allocated[data-in-flight="true"] { opacity:0; }
+.budget-desk { width:100%; max-width:32rem; }
+.budget-confirmed-receipt { margin-top:.7rem; padding:.7rem; background:#fff0d9; color:#292543; border-top:2px dashed #8272b3; animation:budget-paper .65s ease-out both; }
+@keyframes budget-paper { from { clip-path:inset(0 0 100% 0); transform:translateY(-1rem); } to { clip-path:inset(0); transform:translateY(0); } }
+.scene-world-objects:has(.farewell-gallery) { width:100%; max-width:none; }
+.farewell-gallery { padding:.8rem; background:#292543d9; border-radius:1rem; color:#fff0d9; }
+.farewell-gallery h2 { font-size:1.1rem; margin:0 0 .7rem; }
+.farewell-gallery-items { display:flex; flex-wrap:wrap; gap:.75rem; }
+.farewell-memory { margin:0; padding:.4rem; width:clamp(100px,22%,150px); background:#fff0d9; color:#292543; border-radius:.25rem; opacity:0; animation:memory-reveal .55s ease-out forwards; }
+.farewell-memory img { width:100%; height:auto; display:block; }
+.farewell-memory figcaption { font-size:.8rem; overflow-wrap:anywhere; }
+.farewell-gallery[data-paused="true"] .farewell-memory { animation-play-state:paused; }
+@keyframes memory-reveal { from { opacity:0; transform:translateY(.7rem); } to { opacity:1; transform:translateY(0); } }
+@media(prefers-reduced-motion:reduce) { .budget-confirmed-receipt,.farewell-memory { animation:none; opacity:1; } }
+.m6-preview-layout { max-width:1200px; margin:1rem auto; display:grid; grid-template-columns:minmax(0,1fr) minmax(320px,.8fr); gap:1rem; align-items:start; }
+@media(max-width:700px) { .m6-preview-layout { grid-template-columns:1fr; } .m6-preview .travel-preview-nav { flex-wrap:wrap; } }
+.m6-preview .dream-card > button:not(.dream-next) { margin:0 .75rem .75rem 0; }
+/* Preserve a visible keyboard target without drawing another moving ticket. */
+.energy-ticket.allocated[data-in-flight="true"]:focus-visible { opacity:1; background:transparent; color:#fff0d9; border:2px dashed #fff0d9; outline:3px solid #fff; outline-offset:3px; }
+.energy-ticket.allocated[data-in-flight="true"]:focus-visible > * { visibility:hidden; }
+.energy-ticket.allocated[data-in-flight="true"]:focus-visible::after { content:"กำลังส่งตั๋ว · กดเพื่อนำออก"; position:absolute; inset:.35rem; display:grid; place-items:center; font-size:.75rem; }
+.energy-ticket.allocated[data-in-flight="true"] { position:relative; }
+.farewell-gallery[data-reveal-all="true"] .farewell-memory { animation:none; opacity:1; transform:none; }
+/* Planning controls keep the existing date-free answer values. */
+.scene-world-objects .interaction-days { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.75rem; }
+.scene-world-objects .interaction-days button:first-child { grid-column:1 / -1; }
+.scene-world-objects .interaction-days button:last-child { grid-column:1 / -1; }
+.scene-world-objects .interaction-days button { overflow-wrap:normal; word-break:keep-all; min-height:48px; }
+.planning-confirmed { color:#6c3e42; border:2px solid #9b5d60; display:inline-block; padding:.3rem .6rem; transform:rotate(-3deg); animation:planning-stamp .35s ease-out; }
+@keyframes planning-stamp { from { opacity:0; transform:scale(1.2) rotate(-3deg); } to { opacity:1; transform:scale(1) rotate(-3deg); } }
+@media(prefers-reduced-motion:reduce) { .planning-confirmed { animation:none; } }
+.planning-preview-layout { max-width:1200px; margin:1rem auto; display:grid; grid-template-columns:minmax(0,1fr) minmax(300px,.7fr); gap:1rem; align-items:center; }
+.planning-preview-world { width:100%; }
+.planning-preview-page .travel-preview-nav { flex-wrap:wrap; }
+.planning-preview-page .travel-preview-nav a { display:inline-flex; align-items:center; padding:.4rem 1rem; color:#292543; background:#f4ca83; border-radius:.6rem; text-decoration:none; }
+@media(max-width:700px) { .planning-preview-layout { grid-template-columns:1fr; } }
+.planning-notification { display:flex; gap:.75rem; align-items:center; max-width:24rem; padding:.8rem 1rem; border:1px solid #f4ca83; border-radius:1rem; color:#fff0d9; background:#292543eb; animation:planning-notice .55s ease-out; }
+.planning-notification > span { display:grid; place-items:center; width:2.5rem; height:2.5rem; flex:none; border-radius:.6rem; color:#292543; background:#f4ca83; }
+.planning-notification p { margin:.2rem 0 0; }
+@keyframes planning-notice { from { opacity:0; transform:translateY(-.6rem); } to { opacity:1; transform:translateY(0); } }
+@media(prefers-reduced-motion:reduce) { .planning-notification { animation:none; } }
+/* Reviewed carpool image depicts arrival; do not animate the window scenery. */
+.travel-environment-friends { background: url('/images/phase3/friends-carpool-arrival-m9a.jpg') center / cover no-repeat; }
+/* The reviewed van is a single arrival environment, rather than a framed duplicate. */
+.dream-screen:has(.travel-environment-friends) { background-image:linear-gradient(#29254322,#29254366),url('/images/phase3/friends-carpool-arrival-m9a.jpg'); background-position:center; background-size:cover; }
+.travel-environment-friends { background:transparent; }
+.travel-preview-page:has(.travel-environment-friends) .travel-preview-layout { display:flex; justify-content:flex-start; }
+.travel-preview-page .travel-environment-friends { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+.travel-preview-page:has(.travel-environment-friends) .dream-card { width:min(100%,32rem); }
+@media(max-width:700px) {
+ .dream-screen:has(.travel-environment-friends) { background-size:auto 100svh; background-position:80% top; background-repeat:no-repeat; background-color:#292543; }
+ .travel-preview-page:has(.travel-environment-friends) .travel-preview-layout { padding-top:34vh; }
+}

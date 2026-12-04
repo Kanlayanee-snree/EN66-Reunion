@@ -1,18 +1,30 @@
+import {useEffect,useRef,useState,type CSSProperties} from "react";
+import {ticketFlight} from "./ticket-flight";
 import { budgetValid, moveRanked } from "./dream";
-import { NpcAvatar } from "./npc-sprites";
 type Kind = "drinks"|"genres"|"performance"|"budget_comfort"|"budget_max"|"priorities";
 type Props = {kind:Kind; options:readonly string[]; selected:readonly string[]; onToggle:(value:string)=>void; max?:number; labels?:Record<string,string>; comfortable?:string; exclusive?:readonly string[]};
 
 /** Ticket slots and stations edit the same Energy Ticket answer. */
 export function EnergyTickets({options,selected,onToggle}:{options:readonly string[]; selected:readonly string[]; onToggle:(value:string)=>void}) {
   const allocations=selected.filter(value=>value !== "นั่งพัก");
+  const wallet=useRef<HTMLDivElement>(null), stations=useRef<HTMLDivElement>(null), serial=useRef(0);
+  const [flight,setFlight]=useState<{key:number;option:string;remove:boolean;left:number;top:number;dx:number;dy:number}|null>(null);
+  useEffect(()=>{if(!flight)return;const key=flight.key;const timer=setTimeout(()=>setFlight(current=>current?.key===key?null:current),1200);return()=>clearTimeout(timer);},[flight]);
+  function toggle(option:string) {
+    const isSelected=selected.includes(option);
+    const station=[...(stations.current?.querySelectorAll<HTMLButtonElement>("button[data-station]") ?? [])].find(button=>button.dataset.station===option);
+    const start=(isSelected?station:wallet.current)?.getBoundingClientRect(), end=(isSelected?wallet.current:station)?.getBoundingClientRect();
+    if(option!=="นั่งพัก" && start && end && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) setFlight({key:++serial.current,option,remove:isSelected,...ticketFlight(start,end)}); else setFlight(null);
+    onToggle(option);
+  }
   return <section className="energy-game" aria-label="ตั๋วพลังงานสามใบ">
     <p>คุณแตะกิจกรรมเพื่อใช้ตั๋ว และแตะตั๋วที่ใช้แล้วเพื่อนำออกหรือเปลี่ยนกิจกรรมได้</p>
-    <div className="energy-wallet" aria-label={`ตั๋วว่าง ${3-allocations.length} ใบ`}>
-      {[0,1,2].map(index=>allocations[index] ? <button type="button" className="energy-ticket allocated" key={index} aria-label={`นำตั๋วออกจาก ${allocations[index]}`} onClick={()=>onToggle(allocations[index])}><small>EN66 · {index+1}</small><span>{allocations[index]}</span><span aria-hidden="true">×</span></button> : <div className="energy-ticket empty" key={index}><small>EN66 · {index+1}</small><span>ตั๋วว่าง</span></div>)}
+    <div className="energy-wallet" ref={wallet} aria-label={`ตั๋วว่าง ${3-allocations.length} ใบ`}>
+      {[0,1,2].map(index=>allocations[index] ? <button type="button" className="energy-ticket allocated" data-in-flight={flight?.option === allocations[index] && !flight.remove} key={index} aria-label={`นำตั๋วออกจาก ${allocations[index]}`} onClick={()=>toggle(allocations[index])}><small>EN66 · {index+1}</small><span>{allocations[index]}</span><span aria-hidden="true">×</span></button> : <div className="energy-ticket empty" key={index}><small>EN66 · {index+1}</small><span>ตั๋วว่าง</span></div>)}
     </div>
     <p>{`ตั๋วว่าง ${3-allocations.length} ใบ`}{selected.includes("นั่งพัก") ? " · คุณเลือกพักได้โดยไม่ใช้ตั๋ว" : ""}</p>
-    <div className="dream-options energy-stations" aria-label="สถานีกิจกรรมสมมติ">{options.map(option=><button type="button" key={option} aria-pressed={selected.includes(option)} disabled={option !== "นั่งพัก" && !selected.includes(option) && allocations.length>=3} onClick={()=>onToggle(option)}><span aria-hidden="true">✦ </span>{option}</button>)}</div>
+    <div className="dream-options energy-stations" ref={stations} aria-label="สถานีกิจกรรมสมมติ">{options.map(option=><button type="button" key={option} data-station={option} aria-pressed={selected.includes(option)} disabled={option !== "นั่งพัก" && !selected.includes(option) && allocations.length>=3} onClick={()=>toggle(option)}><span aria-hidden="true">✦ </span>{option}</button>)}</div>
+    {flight && <div key={flight.key} className="energy-transfer" data-ticket-flight="true" aria-hidden="true" style={{left:flight.left,top:flight.top,"--ticket-dx":`${flight.dx}px`,"--ticket-dy":`${flight.dy}px`} as CSSProperties} onAnimationEnd={()=>setFlight(current=>current?.key===flight.key?null:current)}>EN66 ✦</div>}
   </section>;
 }
 
@@ -55,20 +67,17 @@ export function DressCodePreview({option}:{option:string}) {
 /** Music choices share the scene's stage rather than rendering a second copy of its artwork. */
 function ConcertBoard({options,selected,onToggle,max,exclusive=[]}:Pick<Props,"options"|"selected"|"onToggle"|"max"|"exclusive">) {
   return <section className="concert-board" aria-label="เลือกเสียงเพลงสำหรับเวทีสมมติ">
-    <div className="concert-stage" aria-label="เวทีสมมติ"><div className="concert-reveal" aria-hidden="true"><span>✦</span><span>♪</span><span>✦</span></div><div className={`concert-eq ${selected.length ? "active" : ""}`} aria-hidden="true"><span/><span/><span/><span/><span/></div><strong>✦ เวทีในจินตนาการ ✦</strong><p>{selected.length ? selected.join(" · ") : "ไฟค่อย ๆ สว่าง เวทีสมมติรอเสียงเพลงจากคุณ"}</p><small>ยังไม่มีการจองศิลปิน</small></div>
     <div className="dream-options concert-choices">{options.map(option=><button type="button" key={option} aria-pressed={selected.includes(option)} disabled={Boolean(max && !selected.includes(option) && !exclusive.includes(option) && selected.length>=max)} onClick={()=>onToggle(option)}>{option}</button>)}</div>
   </section>;
 }
 
 /** Visual interactions retain the original normalized question values. */
 export function PartyInteraction({kind,options,selected,onToggle,max,labels={},comfortable,exclusive=[]}:Props) {
-  const budget=kind === "budget_comfort" || kind === "budget_max";
   const stage=kind === "genres" || kind === "performance";
   if (stage) return <ConcertBoard options={options} selected={selected} onToggle={onToggle} max={max} exclusive={exclusive} />;
-  const amount=budget && selected[0] !== "unsure" ? Number.parseInt(selected[0] ?? "",10) : NaN;
   return <div className={`party-interaction party-${kind}`}>
     {kind === "drinks" && <p>เมนูเครื่องดื่มสมมติ</p>}
-    {budget && <div className="budget-display"><div className="budget-receipt"><div className="receipt-header"><NpcAvatar id="treasurer" size={28} /><strong>เครื่องคิดเลขของเหรัญญิก</strong></div>{Number.isFinite(amount) ? <><meter min={0} max={2001} value={amount} aria-label="ช่วงงบที่คุณเลือก" aria-valuetext={labels[selected[0]] ?? selected[0]} /><p>ช่วงที่คุณเลือก: {labels[selected[0]] ?? selected[0]}</p></> : <p>คุณยังไม่ระบุช่วงงบ</p>}{kind === "budget_max" && comfortable && <p>ช่วงที่คุณสบายใจ: {labels[comfortable] ?? comfortable}</p>}{kind === "budget_max" && !budgetValid(comfortable,selected[0]) && <p role="status">งบสูงสุดที่คุณเลือกต่ำกว่าช่วงที่คุณสบายใจ คุณเปลี่ยนช่วงใดช่วงหนึ่งได้</p>}<small>ตัวเลขเป็นช่วงสมมติ ไม่ใช่ราคาบัตรจริง</small></div><div className="budget-calculator" aria-hidden="true"><span className="calc-lcd">{Number.isFinite(amount) ? (labels[selected[0]] ?? selected[0]) : "EN66 ---"}</span><span>7　8　9</span><span>4　5　6</span><span>1　2　3</span><span>0　＋　＝</span></div></div>}
+    {kind === "budget_max" && !budgetValid(comfortable,selected[0]) && <p role="status">งบสูงสุดที่คุณเลือกต่ำกว่าช่วงที่คุณสบายใจ คุณเปลี่ยนช่วงใดช่วงหนึ่งได้</p>}
     {kind === "priorities" && <div className="priority-display"><strong>{`สิ่งที่คุณปกป้องไว้ ${selected.length} จาก ${max ?? 3}`}</strong><p>คุณเลือกสิ่งสำคัญจากด้านล่าง และแตะดาวเพื่อนำออกได้</p><div className="priority-slots" aria-label="สิ่งที่คุณเลือกปกป้อง">{selected.map(option=><button type="button" key={option} aria-label={`นำ ${option} ออกจากสิ่งที่ปกป้อง`} onClick={()=>onToggle(option)}><span aria-hidden="true">★ </span>{option}<span aria-hidden="true"> ×</span></button>)}{selected.length < (max ?? 3) && <span className="priority-empty">{`ช่องว่าง ${(max ?? 3)-selected.length} ช่อง`}</span>}</div><small>ความปลอดภัยและการเข้าถึงเป็นพื้นฐานสำหรับทุกคน</small></div>}
     <div className={`dream-options party-choices party-choices-${kind}`}>
       {options.map(option=><button type="button" key={option} aria-pressed={selected.includes(option)} disabled={Boolean(max && !selected.includes(option) && !exclusive.includes(option) && selected.length>=max)} onClick={()=>onToggle(option)}>{kind === "drinks" && <svg className="drink-icon-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7 H17 L15.5 20 H8.5 Z" fill="#fff0d9" stroke="#f4ca83" strokeWidth="1.6"/><path d="M12 7 L14.5 2.5 H17" fill="none" stroke="#f4ca83" strokeWidth="1.6" strokeLinecap="round"/><path d="M8.5 13 H15.5" stroke="#a99bd5" strokeWidth="2"/></svg>}{kind === "priorities" && <span aria-hidden="true">✦ </span>}{labels[option] ?? option}</button>)}

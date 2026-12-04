@@ -1,5 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
+import { BudgetDesk } from "./budget-desk";
+import { ConcertEnvironment } from "./concert-environment";
 import { PartyInteraction, DressCodePreview, ArtistLineup, EnergyTickets } from "./party-interactions";
 
 describe("party interactions", () => {
@@ -16,14 +18,15 @@ describe("party interactions", () => {
     expect(html).toContain('aria-pressed="true"');
   });
   it("shows an uncertainty state rather than inventing a budget amount", () => {
-    const html=renderToStaticMarkup(<PartyInteraction kind="budget_comfort" options={["300","unsure"]} selected={["unsure"]} onToggle={vi.fn()} />);
+    const html=renderToStaticMarkup(<BudgetDesk draft="unsure" labels={{}} />);
     expect(html).toContain("คุณยังไม่ระบุช่วงงบ");
     expect(html).not.toContain('role="meter"');
   });
   it("reveals an editable stage lineup without inventing bookings", () => {
     const html=renderToStaticMarkup(<PartyInteraction kind="genres" options={["ป๊อป","ร็อก"]} selected={["ร็อก"]} onToggle={vi.fn()} />);
-    expect(html).toContain("เวทีในจินตนาการ");
-    expect(html).toContain("ยังไม่มีการจองศิลปิน");
+    const stage=renderToStaticMarkup(<ConcertEnvironment genres={["ร็อก"]}/>);
+    expect(stage).toContain("เวทีในจินตนาการ");
+    expect(stage).toContain("ยังไม่มีการจองศิลปิน");
     expect(html).toContain('aria-pressed="true"');
   });
   it("renders an optional ranked artist lineup with accessible editing controls", () => {
@@ -58,13 +61,14 @@ describe("party interactions", () => {
   });
   it("presents a fictional stage reveal with the current music choice", () => {
     const html=renderToStaticMarkup(<PartyInteraction kind="genres" options={["ป๊อป"]} selected={["ป๊อป"]} onToggle={vi.fn()} />);
-    expect(html).toContain('class="concert-reveal"');
+    const stage=renderToStaticMarkup(<ConcertEnvironment genres={["ป๊อป"]}/>);
+    expect(stage).toContain('data-genre="ป๊อป"');
     expect(html).toContain("ป๊อป");
-    expect(html).toContain("เวทีสมมติ");
-    expect(html).toContain("ยังไม่มีการจองศิลปิน");
+    expect(stage).toContain("เวทีในจินตนาการ");
+    expect(stage).toContain("ยังไม่มีการจองศิลปิน");
   });
   it("shows a fictional treasurer receipt without inventing costs", () => {
-    const html=renderToStaticMarkup(<PartyInteraction kind="budget_comfort" options={["unsure"]} selected={["unsure"]} onToggle={vi.fn()} />);
+    const html=renderToStaticMarkup(<BudgetDesk draft="unsure" labels={{}} />);
     expect(html).toContain('class="budget-receipt"');
     expect(html).toContain("ยังไม่ระบุช่วงงบ");
     expect(html).toContain("ไม่ใช่ราคาบัตรจริง");
@@ -77,6 +81,6 @@ describe("concert interaction", () => {
     const html=renderToStaticMarkup(<PartyInteraction kind="genres" options={["ป๊อป","ร็อก"]} selected={["ป๊อป"]} max={3} onToggle={vi.fn()} />);
     expect(html).toContain('aria-label="เลือกเสียงเพลงสำหรับเวทีสมมติ"');
     expect(html).toContain('aria-pressed="true"');
-    expect(html).toContain("ยังไม่มีการจองศิลปิน");
+    expect(renderToStaticMarkup(<ConcertEnvironment genres={["ป๊อป"]}/>)).toContain("ยังไม่มีการจองศิลปิน");
   });
 });

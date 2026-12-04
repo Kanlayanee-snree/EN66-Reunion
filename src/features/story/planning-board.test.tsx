@@ -14,4 +14,10 @@ describe("planning board", () => {
     expect(html).toContain("หลังสอบ");
     expect(html).toContain("ยังไม่ได้กำหนดวันจริง");
   });
+  it("marks a confirmed calendar without inventing an event date",()=>{
+    const html=renderToStaticMarkup(<PlanningBoard kind="days" options={["ศุกร์"]} selected={["ศุกร์"]} onToggle={vi.fn()} confirmed/>);
+    expect(html).toContain('data-calendar-confirmed="true"');
+    expect(html).toContain('บันทึกวันสะดวกแล้ว');
+    expect(html).toContain('ไม่มีวันที่จัดงานจริง');
+  });
 });

@@ -166,3 +166,37 @@ Treasurer art update: the new separate scene variant places a fictional Treasure
 
 - PARTIAL: plate and a new beverage illustration render outside the question card; source-to-destination food movement, reversible answer state, keyed beverage filling and reduced-motion handling are implemented. `/food-preview` allows direct inspection without registration.
 - OPEN: visual treatment is still simplified; the mobile beverage layout scrolls and does not yet meet the requested polished counter composition. Food serving options still use cards and the transfer is an overlay while the selected item is already visible on the plate. Confirm animation, final story behavior and screenshot evidence in the latest handoff. Selected-outfit eating/drinking artwork remains pending.
+
+## M3 travel and venue continuation
+
+- PARTIAL: venue choice controls are separate from the full-scene local venue illustration; selected answer drives the image and a short existing-pacing arrival effect. `/travel-preview` exercises the same catalog and controls.
+- PARTIAL: public transport reuses the approved interior; private/friends use a schematic fictional route with a distinct car or paired markers. Original seated pose and dedicated private/friends vehicle art are not available. The existing interactive area map is in the stage rather than the question card; user visual acceptance is NOT RUN.
+
+## M4 entrance and live theme designer
+
+- PARTIAL: existing theme suggestions and custom input now drive separate scene decorations over the selected venue; the local theme preview reuses the scene, venue mapping, and input controls.
+- OUTSTANDING: actual story entrance remains static; no exterior-to-interior transition or distinct story confirmation reveal has been implemented. The decoration treatment remains provisional pending visual review. M3 travel gaps remain open.
+
+## M5 concert and Energy Tickets
+
+- PARTIAL: scene-level concert lighting, fictional ranked artist screen, and ticket wallet with reversible position-based visual flights use existing answer state. Local preview: `/concert-preview`.
+- OUTSTANDING: physical concert entrance and stage-reveal sequence, genre-specific environmental compositions, full station artwork and compact mobile layout. Subjective visual acceptance remains pending.
+- User feedback for later integration: character and exploration designs are rejected; food/drink motion is accepted at preview level; travel interaction is provisionally accepted. These do not imply whole-scene acceptance.
+
+## M6 treasurer, farewell and ticket continuation
+
+- PARTIAL: one visible ticket in flight; budget display and a confirmed note outside the question panel; an in-memory gallery distinguishes recorded visits, activities, encounters and achievements.
+- OUTSTANDING: authored calculator/receipt integration with the background, fully sequenced farewell presentation, character-specific memory artwork and final mobile visual polish. Scene artwork remains subject to user review.
+
+## M7 planning and stabilization
+
+- PARTIAL: existing date-free period/day answers drive the scene calendar and a confirmation stamp; an in-memory direct preview provides selection, editing and transition to travel. An intro notification is visual only.
+- PARTIAL: focused-ticket keyboard target remains visible without a second filled ticket; pause or skip reveals farewell memories and retains visibility on resume. Full assistive-technology review is still needed.
+- OUTSTANDING: an integrated EN66 planning-chat sequence and authored desk/phone composition; separate seated character and foreground layers are unavailable. The existing accepted opening chat remains at `/preview`.
+- M8–M9: use `docs/pose-asset-inventory.md` for the consolidated M1–M7 artwork backlog and the user's rejected/accepted preview feedback.
+
+## M9A asset preparation
+
+- PARTIAL: 15 complete bear and six complete human candidate PNGs, transparent and locally matted, are available in the playground contact sheet. All are EXPERIMENTAL pending detailed artwork review.
+- PARTIAL: friends-carpool uses the reviewed static arrival image; desktop visibility improved, while mobile crops/obscures the friends. No stool-baked bear is placed on a car seat.
+- OUTSTANDING: validated fur/expression masks, accessory anchors and overlays, chair-free poses, believable NPC scene integration, and personalized Photobooth composition. The current Photobooth explicitly states the matching image is unavailable.

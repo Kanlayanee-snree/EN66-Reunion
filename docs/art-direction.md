@@ -132,3 +132,31 @@ The 2026-12-03 modular bear is an exploratory vector reconstruction, not approve
 ### Pose-based direction
 
 The user rejected the prior rigid modular bear and full-body puppet approach. They are preserved as rejected experiments, not production character assets. The first generated seated bear candidate was rejected on inspection because its proportions diverged and its edges retained a halo. The detailed scene-by-scene status and future asset brief are in `pose-asset-inventory.md`. New pose artwork remains subject to user review.
+
+### M3 travel and venue
+
+The selected private venue now supplies the environmental image instead of an inset duplicate. The public-transit view reuses the existing interior; private travel and travelling with friends have schematic map markers rather than finished vehicle/interior illustration. Approved seated bear poses and transport-specific foreground artwork remain missing. No character asset was generated or replaced. Mobile composition and actual art acceptance require review.
+
+### M4 theme-design continuation
+
+The existing venue illustration is reused behind a scene-layer decoration overlay. Star, campus-memory, festival and minimalist variants use separate local vector objects; custom text retains neutral decoration and updates the sign. These vectors are provisional and require visual review for fit with the illustration. Existing entrance artwork is flat: there are no separate exterior, door-leaf, or interior foreground assets for a physically animated entrance. No character artwork was changed.
+
+### M5 concert and ticket continuation
+
+Existing concert and activity artwork is retained. Provisional vector spotlights, microphone/DJ silhouettes and a stage screen respond to choices. Ticket flights use a local ticket motif and measured screen positions; activity destinations remain simplified buttons, not illustrated stations. No character artwork or physical curtain movement was created. Approved action poses and independent stage/curtain layers remain missing.
+
+### M6 treasurer and farewell continuation
+
+The existing treasurer and farewell backgrounds remain unchanged. Budget display, a simple animated planning note, and a gallery of fictional zone imagery and text are scene-world objects. These are provisional overlays, not integrated authored desk or photographic keepsake assets; no photographs of characters or activities were invented. Character-specific memory art, separate receipt-printer layers and matching action poses remain unavailable.
+
+### M7 planning continuation
+
+The existing bedroom artwork underlies a local notification and a date-free calendar. The calendar remains a large UI board rather than a fully integrated desk object; the approved seated character and separate phone, laptop and desk-foreground layers remain unavailable. No character artwork was generated. The ticket in-flight keyboard focus is represented by a labeled outline while the single filled ticket moves.
+
+### M9A extracted candidates
+
+The five reviewed bear sheets and two cast sheets were cropped as complete figures and matted locally using macOS Vision; no generative edit or extra JPEG recompression was used. Alpha mattes were reviewed on dark `#292543` and light `#FFF6E8` contact sheets. The first tightly cropped sample retained an unwanted shadow; full-sheet thirds were matted instead, and Ton's crop was widened after his blueprint was clipped. The figures were placed, without upscaling, onto transparent 520×800 bear and 520×900 human canvases centered on a consistent 95%/96.7% bottom baseline. Seated contact is not verified. Edges and details need individual human artwork approval before production use. The approved friends-carpool image is used as a static arrival composition. Desktop preview places controls left so the friends remain visible; mobile still obscures part of them. The private-car image remains unapproved and excluded.
+
+M9A.2: Gemini's prepared complete-pose illustrations and two casual frame proofs are available for isolated review. Their presence does not constitute approval of identity, edges, consistency, masks, accessories or animation. A supplied fur mask includes a clothing detail; it is not approved for recoloring.
+
+M9A.3 enables a standing-only recolor proof and casual-standing accessories in the isolated playground. Mask and placement evidence is provisional; subjective acceptance and action-pose continuity remain open.

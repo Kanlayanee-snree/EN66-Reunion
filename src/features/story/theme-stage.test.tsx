@@ -25,4 +25,19 @@ describe("live theme visualization", () => {
     expect(custom).toContain("ป้ายธีมหน้างาน");
     expect(custom).toContain("แสดงชื่อธีมของคุณบนป้ายหน้างาน");
   });
+
+  it("places multiple theme-specific environmental objects and keeps custom themes neutral", () => {
+    for (const [theme, objects] of [
+      ["คืนดาว", ["hanging-stars", "moon"]],
+      ["ย้อนวันเรียน", ["memory-photos", "engineering"]],
+      ["เทศกาลสีสัน", ["ribbons", "balloons"]],
+      ["เรียบง่าย", ["flowers", "warm-lights"]],
+    ] as const) {
+      const html = renderToStaticMarkup(<ThemeStageOverlay theme={theme} />);
+      for (const object of objects) expect(html).toContain(`data-decoration="${object}"`);
+    }
+    const custom = renderToStaticMarkup(<ThemeStageOverlay theme="ธีมของคุณ" />);
+    expect(custom).toContain("ธีมของคุณ");
+    expect(custom).not.toContain('data-decoration="memory-photos"');
+  });
 });

@@ -47,3 +47,21 @@
 .rig-modular[data-reduced="true"] * { animation-duration:.001ms !important; animation-iteration-count:1 !important; animation-play-state:running !important; }
 .rig-stage[data-compare="true"] .rig-chair { left:54%; width:29%; bottom:10%; height:24%; }
 .rig-stage[data-compare="true"] .rig-desk { width:34%; height:18%; }
+.reviewed-poses { max-width:1100px; margin:2rem auto; padding:1rem; border:1px solid #a99bd5; border-radius:1rem; }
+.reviewed-poses label { display:block; margin:.75rem 0; }
+.reviewed-poses select { font:inherit; padding:.5rem; max-width:100%; }
+.reviewed-preview { position:relative; min-height:220px; background:#49436d; border-radius:.75rem; display:flex; justify-content:center; align-items:center; overflow:hidden; }
+.reviewed-preview img { display:block; width:auto; height:300px; max-width:100%; object-fit:contain; }
+.reviewed-preview[data-anchor-debug="true"]::after { content:"ฐานภาพ"; position:absolute; left:0; right:0; bottom:5%; border-bottom:2px dashed #f4ca83; color:#fff0d9; }
+.reviewed-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:.75rem; }
+.reviewed-grid figure { margin:0; padding:.4rem; background:#49436d; border-radius:.5rem; }
+.reviewed-grid img { width:100%; height:190px; object-fit:contain; }
+.reviewed-grid figcaption { font-size:.8rem; overflow-wrap:anywhere; }
+.prepared-review { margin: 2rem auto; max-width: 70rem; padding: 1rem; }
+.prepared-review details { overflow-x: auto; }
+.prepared-review table { border-collapse: collapse; font-size: .8rem; }
+.prepared-review th, .prepared-review td { padding: .35rem; border: 1px solid #a99bd5; }
+.prepared-stage { display: grid; place-items: center; min-height: 20rem; margin: 1rem 0; background: #292543; color: #fff0d9; }
+.prepared-stage[data-background="light"] { background: #fff6e8; color: #292543; }
+.prepared-stage img { display: block; width: auto; max-width: 90%; height: auto; max-height: 28rem; object-fit: contain; }
+.prepared-stage .prepared-avatar { display:block; width:auto; max-width:90%; height:28rem; max-height:70vh; overflow:visible; }

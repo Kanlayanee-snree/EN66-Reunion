@@ -1,11 +1,16 @@
 import { describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
-import { ExplorationMap } from "./exploration-map";
+import { ExplorationMap, ZoneConsequence } from "./exploration-map";
 import { zoneActions } from "./dream";
 
 const props = {options:["Photobooth","Karaoke","Game Zone","Chill Zone","Food Zone","Dance Floor"], selected:["Karaoke"], visited:["Photobooth"], actions:{Photobooth:"ชมภาพก่อน"}, active:null, onVisit:vi.fn(), onReturn:vi.fn(), onAction:vi.fn(), onToggle:vi.fn()};
 
 describe("fictional exploration map", () => {
+  it("does not present an empty venue image as a personalized photograph",()=>{
+    const html=renderToStaticMarkup(<ZoneConsequence zone="Photobooth" action="ถ่ายภาพกับเพื่อน" complete/>);
+    expect(html).toContain("ยังไม่มีภาพถ่ายที่ตรงกับตัวละครที่เลือก");
+    expect(html).not.toContain('zone-photo.png');
+  });
   it("separates map hotspots and visit history from preference selection", () => {
     const html=renderToStaticMarkup(<ExplorationMap {...props} />);
     expect(html).toContain("exploration-floorplan");

@@ -75,6 +75,15 @@ function ThemeDecorSvg({ kind }: { kind: ThemeVisualKind }) {
   );
 }
 
+function RoomDecor({kind}:{kind:ThemeVisualKind}) {
+  return <svg className="theme-room-decor" viewBox="0 0 900 500" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+    {kind === "starry" && <><g data-decoration="hanging-stars" fill="#f4ca83" stroke="#fff0d9" strokeWidth="2">{[100,230,650,790].map((x,i)=><g key={x} transform={`translate(${x} ${65+i%2*48})`}><path d="M0 -36 V-12" fill="none"/><path d="M0 -10 L5 1 L17 2 L8 10 L11 23 L0 16 L-11 23 L-8 10 L-17 2 L-5 1 Z"/></g>)}</g><g data-decoration="moon"><circle cx="450" cy="90" r="38" fill="#f4ca83"/><circle cx="465" cy="76" r="34" fill="#51466d"/></g></>}
+    {kind === "campus" && <><g data-decoration="memory-photos" fill="#fff0d9" stroke="#f4ca83" strokeWidth="4"><rect x="45" y="170" width="95" height="85" transform="rotate(-7 90 210)"/><rect x="760" y="170" width="95" height="85" transform="rotate(7 810 210)"/><path d="M58 230 l25 -25 18 14 18 -22 12 33 M775 229 l20 -25 18 18 20 -28 13 35" fill="none" stroke="#8272b3"/></g><g data-decoration="engineering" transform="translate(425 48)" fill="none" stroke="#f4ca83" strokeWidth="7"><circle cx="25" cy="25" r="22" strokeDasharray="9 5"/><path d="M25 3 v44 M3 25 h44"/></g></>}
+    {kind === "festival" && <><g data-decoration="ribbons" fill="none" strokeWidth="8"><path d="M0 45 Q220 165 450 50 T900 45" stroke="#f4ca83"/><path d="M0 70 Q220 190 450 75 T900 70" stroke="#e6a1bb"/></g><g data-decoration="balloons" stroke="#fff0d9" strokeWidth="2">{[55,100,800,845].map((x,i)=><g key={x}><ellipse cx={x} cy={155+i%2*35} rx="22" ry="29" fill={["#bca9db","#f4ca83","#e6a1bb","#8ea99a"][i]}/><path d={`M${x} ${184+i%2*35} q-15 40 0 70`} fill="none"/></g>)}</g></>}
+    {kind === "minimal" && <><g data-decoration="flowers" fill="#fff0d9" stroke="#f4ca83" strokeWidth="2">{[80,820].map(x=><g key={x} transform={`translate(${x} 300)`}><path d="M0 35 V-8" stroke="#8ea99a"/><circle cx="0" cy="0" r="12"/><circle cx="-12" cy="0" r="9"/><circle cx="12" cy="0" r="9"/><circle cx="0" cy="-12" r="9"/><circle cx="0" cy="12" r="9"/></g>)}</g><g data-decoration="warm-lights" fill="#f4ca83">{[230,340,560,670].map(x=><circle key={x} cx={x} cy="45" r="5"/>)}</g></>}
+  </svg>;
+}
+
 /** Composable entrance-stage decoration overlay responding to the chosen theme. */
 export function ThemeStageOverlay({ theme }: { theme?: string }) {
   const kind = resolveThemeVisual(theme);
@@ -88,6 +97,7 @@ export function ThemeStageOverlay({ theme }: { theme?: string }) {
     >
       <div className={`theme-stage-wash theme-wash-${kind}`} />
       <ThemeDecorSvg kind={kind} />
+      <RoomDecor key={kind} kind={kind} />
       {label && label !== "ไม่เจาะจง" && (
         <div className="theme-stage-marquee">
           <span>✦ {label} ✦</span>

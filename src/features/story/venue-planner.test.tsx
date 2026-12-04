@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { VenuePlanner } from "./venue-planner";
+import { VenueEnvironment, TravelEnvironment } from "./travel-scene";
 
 describe("venue planner", () => {
   it("marks the selected fictional area and makes the map's limitations clear", () => {
@@ -14,8 +15,8 @@ describe("venue planner", () => {
     const html=renderToStaticMarkup(<VenuePlanner kind="venue" options={["ห้องจัดเลี้ยงโรงแรม","ยังไม่แน่ใจ"]} selected={["ห้องจัดเลี้ยงโรงแรม"]} onSelect={vi.fn()} />);
     expect(html).toContain("สถานที่ทั้งหมดเป็นเพียงตัวอย่างสมมติ");
     expect(html).toContain('aria-pressed="false"');
-    expect(html).toContain("venue-preview-art");
-    expect(html).toContain("ห้องจัดเลี้ยงสมมติ");
+    expect(html).not.toContain("venue-preview-art");
+    expect(renderToStaticMarkup(<VenueEnvironment choice="ห้องจัดเลี้ยงโรงแรม"/>)).toContain("ห้องจัดเลี้ยงสมมติ");
   });
   it.each([
     ["ห้องจัดเลี้ยงโรงแรม", "venue-hotel-v1.png"],
@@ -23,13 +24,12 @@ describe("venue planner", () => {
     ["สถานที่แสดงดนตรี", "venue-music-v1.png"],
     ["พื้นที่จัดงานกลางแจ้ง", "venue-outdoor-v1.png"],
   ])("uses the local illustration for %s", (choice, asset) => {
-    const html=renderToStaticMarkup(<VenuePlanner kind="venue" options={[choice]} selected={[choice]} onSelect={vi.fn()} />);
+    const html=renderToStaticMarkup(<VenueEnvironment choice={choice}/>);
     expect(html).toContain(asset);
   });
   it("gives selected travel preferences a fictional, non-route preview", () => {
     const html=renderToStaticMarkup(<VenuePlanner kind="transport" options={["รถสาธารณะ","รถส่วนตัว"]} selected={["รถสาธารณะ"]} onSelect={vi.fn()} />);
-    expect(html).toContain("ภาพการเดินทางสมมติ");
-    expect(html).toContain("จุดนัดพบใกล้ขนส่งสาธารณะ");
-    expect(html).toContain("ไม่ใช่เส้นทางหรือบริการจริง");
+    expect(html).toContain("ยังไม่มีเส้นทางหรือสถานที่จริง");
+    expect(renderToStaticMarkup(<TravelEnvironment choice="รถสาธารณะ"/>)).toContain('data-travel-kind="public"');
   });
 });
