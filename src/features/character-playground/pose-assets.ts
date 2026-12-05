@@ -24,15 +24,92 @@ export function resolveReviewedPose(config:AvatarConfig,pose:ReviewedPoseName):{
 
 /** Gemini M9B prepared complete illustrations; still pending user visual approval. */
 import preparedData from "./prepared-pose-data.json";
-export const preparedPoseAssets = preparedData.map(item => ({
+import preparedAnimData from "./prepared-anim-data.json";
+
+export type AccessoryBox = { x: number; y: number; width: number; height: number };
+export type PreparedAccessoryName = "glasses" | "crown" | "flower" | "bow";
+export type PreparedPoseAsset = {
+ outfit: AvatarConfig["outfit"];
+ pose: string;
+ src: string;
+ furMask: string;
+ source: string;
+ width: number;
+ height: number;
+ anchors: Record<string, readonly number[] | undefined>;
+ accessoryBoxes: Record<PreparedAccessoryName, AccessoryBox>;
+ supportedAccessories: readonly PreparedAccessoryName[];
+ status: "EXPERIMENTAL";
+};
+
+export const preparedPoseAssets: readonly PreparedPoseAsset[] = preparedData.map(item => ({
  ...item,
  outfit: item.outfit as AvatarConfig["outfit"],
- src: `/images/poses/m9b/bear/${item.outfit}/${item.pose}.png`,
- source: "Gemini m9b-prep-v1 asset-manifest.json",
+ src: "src" in item && item.src ? item.src : `/images/poses/m9b/bear/${item.outfit}/${item.pose}.png`,
+ furMask: "furMask" in item && item.furMask ? item.furMask : `/images/poses/m9b/masks/${item.outfit}-${item.pose}-fur-mask.png`,
+ source: "source" in item && item.source ? item.source : "Gemini m9b-prep-v1 asset-manifest.json",
+ accessoryBoxes: item.accessoryBoxes as Record<PreparedAccessoryName, AccessoryBox>,
+ supportedAccessories: item.supportedAccessories as PreparedAccessoryName[],
  status: "EXPERIMENTAL" as const,
 }));
+
+export const preparedNpcAssets = {
+ pim: {
+  id: "pim",
+  name: "พิม",
+  cast: "/images/npc/m9b/pim/cast.png",
+  setup: "/images/npc/m9b/pim/setup_upside_down.png",
+  capture: "/images/npc/m9b/pim/capture_peace.png",
+  result: "/images/npc/m9b/pim/result_photo.png",
+ },
+ khao: { id: "khao", name: "ข้าว", cast: "/images/npc/m9b/khao/cast.png" },
+ note: { id: "note", name: "โน้ต", cast: "/images/npc/m9b/note/cast.png" },
+ ton: { id: "ton", name: "ต้น", cast: "/images/npc/m9b/ton/cast.png" },
+ mek: { id: "mek", name: "เมฆ", cast: "/images/npc/m9b/mek/cast.png" },
+ prae: { id: "prae", name: "แพร", cast: "/images/npc/m9b/prae/cast.png" },
+} as const;
+
+export type PreparedAnimationName = "wave" | "walk" | "sing" | "dance";
+export type PreparedAnimationFrame = {
+ src: string;
+ furMask: string;
+ width: number;
+ height: number;
+ accessoryBoxes: Record<PreparedAccessoryName, AccessoryBox>;
+ supportedAccessories: readonly PreparedAccessoryName[];
+};
+
+export const preparedAnimations: Record<PreparedAnimationName, {
+ order: readonly number[];
+ frameMs: number;
+ reducedIndex: number;
+ frames: readonly PreparedAnimationFrame[];
+}> = {
+ sing: { order: [0, 1, 2, 3], frameMs: 220, reducedIndex: 2, frames: preparedAnimData.sing as PreparedAnimationFrame[] },
+ dance: { order: [0, 1, 2, 3], frameMs: 190, reducedIndex: 0, frames: preparedAnimData.dance as PreparedAnimationFrame[] },
+ wave: { order: [0, 1, 2, 3, 2, 3, 1], frameMs: 180, reducedIndex: 2, frames: preparedAnimData.wave as PreparedAnimationFrame[] },
+ walk: { order: [0, 1, 2, 3], frameMs: 185, reducedIndex: 0, frames: preparedAnimData.walk as PreparedAnimationFrame[] },
+};
+
 export function resolvePreparedPose(config:AvatarConfig, pose:string) {
- const asset=preparedPoseAssets.find(item=>item.outfit===config.outfit && item.pose===pose) ?? null;
- if(!asset || config.expression!=="blank" || (config.fur!=="light" && pose!=="stand") || (config.accessory!=="none" && (config.outfit!=="casual" || pose!=="stand"))) return {status:"MISSING" as const,asset:null,reason:"ภาพหรือตัวเลือกนี้ยังไม่มีชิ้นงานที่ตรวจสอบแล้ว · ตัวเลือกของคุณยังคงเดิม"};
+ const authoredPose = config.outfit === "casual" && pose === "stand" && config.expression === "smile"
+  ? "stand_smile"
+  : config.outfit === "casual" && pose === "stand" && config.expression === "fun"
+   ? "stand_excited"
+   : config.outfit === "glam" && pose === "mic_cheer" && config.expression === "fun"
+    ? "mic_cheer_fun"
+    : pose;
+ const asset=preparedPoseAssets.find(item=>item.outfit===config.outfit && item.pose===authoredPose) ?? null;
+ if(!asset) return {status:"MISSING" as const,asset:null,reason:"ภาพท่านี้ยังไม่มีสำหรับชุดที่เลือก · ตัวเลือกของคุณยังคงเดิม"};
+ if(asset.source === "m9b-prep-v3-unverified-mask" && config.fur !== "light") return {status:"MISSING" as const,asset:null,reason:"ภาพท่านี้ยังไม่รองรับสีขนที่เลือก"};
+ if(config.expression!=="blank" && authoredPose === pose) return {status:"MISSING" as const,asset:null,reason:"ภาพสีหน้าเพิ่มเติมสำหรับท่านี้ยังไม่มี · ตัวเลือกของคุณยังคงเดิม"};
+ if(config.accessory!=="none" && !asset.supportedAccessories.includes(config.accessory)) return {status:"MISSING" as const,asset:null,reason:"เครื่องประดับนี้ซ้อนทับชุดหรือพร็อพในท่านี้ · ตัวเลือกของคุณยังคงเดิม"};
  return {status:"EXPERIMENTAL" as const,asset};
+}
+
+export function resolvePreparedAnimation(config:AvatarConfig, animation:PreparedAnimationName) {
+ const clip=preparedAnimations[animation];
+ if(config.outfit!=="casual" || config.expression!=="blank") return {status:"MISSING" as const,clip:null,reason:"คลิปเคลื่อนไหวนี้ยังไม่รองรับชุดหรือสีหน้าที่เลือก · ตัวเลือกของคุณยังคงเดิม"};
+ if(config.accessory!=="none" && !clip.frames.every(frame=>frame.supportedAccessories.includes(config.accessory as PreparedAccessoryName))) return {status:"MISSING" as const,clip:null,reason:"คลิปเคลื่อนไหวนี้ยังไม่รองรับเครื่องประดับที่เลือก · ตัวเลือกของคุณยังคงเดิม"};
+ return {status:"EXPERIMENTAL" as const,clip};
 }

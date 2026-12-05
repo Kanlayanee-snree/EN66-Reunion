@@ -1,0 +1,614 @@
+{
+  "wave": [
+    {
+      "src": "/images/poses/m9b/anim/bear-casual-wave-stabilized-f0.png",
+      "furMask": "/images/poses/m9b/masks/anim-casual-wave-f0-fur-mask.png",
+      "width": 290,
+      "height": 364,
+      "accessoryBoxes": {
+        "glasses": {
+          "x": 105.0,
+          "y": 46.8,
+          "width": 116.4,
+          "height": 48.5
+        },
+        "crown": {
+          "x": 129.7,
+          "y": 11.3,
+          "width": 66.8,
+          "height": 33.4
+        },
+        "flower": {
+          "x": 198.3,
+          "y": 24.6,
+          "width": 33.4,
+          "height": 33.4
+        },
+        "bow": {
+          "x": 136.6,
+          "y": 142.4,
+          "width": 60.9,
+          "height": 30.4
+        }
+      },
+      "supportedAccessories": [
+        "glasses",
+        "crown",
+        "flower",
+        "bow"
+      ]
+    },
+    {
+      "src": "/images/poses/m9b/anim/bear-casual-wave-stabilized-f1.png",
+      "furMask": "/images/poses/m9b/masks/anim-casual-wave-f1-fur-mask.png",
+      "width": 290,
+      "height": 364,
+      "accessoryBoxes": {
+        "glasses": {
+          "x": 105.3,
+          "y": 47.3,
+          "width": 115.1,
+          "height": 48.0
+        },
+        "crown": {
+          "x": 129.8,
+          "y": 11.5,
+          "width": 66.1,
+          "height": 33.1
+        },
+        "flower": {
+          "x": 197.5,
+          "y": 24.7,
+          "width": 33.1,
+          "height": 33.1
+        },
+        "bow": {
+          "x": 136.7,
+          "y": 142.4,
+          "width": 60.2,
+          "height": 30.1
+        }
+      },
+      "supportedAccessories": [
+        "glasses",
+        "crown",
+        "flower",
+        "bow"
+      ]
+    },
+    {
+      "src": "/images/poses/m9b/anim/bear-casual-wave-stabilized-f2.png",
+      "furMask": "/images/poses/m9b/masks/anim-casual-wave-f2-fur-mask.png",
+      "width": 290,
+      "height": 364,
+      "accessoryBoxes": {
+        "glasses": {
+          "x": 104.8,
+          "y": 46.9,
+          "width": 116.6,
+          "height": 48.6
+        },
+        "crown": {
+          "x": 129.6,
+          "y": 11.2,
+          "width": 66.9,
+          "height": 33.5
+        },
+        "flower": {
+          "x": 198.2,
+          "y": 24.6,
+          "width": 33.5,
+          "height": 33.5
+        },
+        "bow": {
+          "x": 136.3,
+          "y": 143.3,
+          "width": 61.0,
+          "height": 30.5
+        }
+      },
+      "supportedAccessories": [
+        "glasses",
+        "crown",
+        "flower",
+        "bow"
+      ]
+    },
+    {
+      "src": "/images/poses/m9b/anim/bear-casual-wave-stabilized-f3.png",
+      "furMask": "/images/poses/m9b/masks/anim-casual-wave-f3-fur-mask.png",
+      "width": 290,
+      "height": 364,
+      "accessoryBoxes": {
+        "glasses": {
+          "x": 105.0,
+          "y": 47.0,
+          "width": 116.1,
+          "height": 48.4
+        },
+        "crown": {
+          "x": 129.7,
+          "y": 11.3,
+          "width": 66.7,
+          "height": 33.3
+        },
+        "flower": {
+          "x": 198.3,
+          "y": 24.7,
+          "width": 33.3,
+          "height": 33.3
+        },
+        "bow": {
+          "x": 136.4,
+          "y": 142.4,
+          "width": 60.7,
+          "height": 30.4
+        }
+      },
+      "supportedAccessories": [
+        "glasses",
+        "crown",
+        "flower",
+        "bow"
+      ]
+    }
+  ],
+  "walk": [
+    {
+      "src": "/images/poses/m9b/anim/bear-casual-walk-stabilized-f0.png",
+      "furMask": "/images/poses/m9b/masks/anim-casual-walk-f0-fur-mask.png",
+      "width": 335,
+      "height": 383,
+      "accessoryBoxes": {
+        "glasses": {
+          "x": 110.4,
+          "y": 59.1,
+          "width": 103.1,
+          "height": 43.0
+        },
+        "crown": {
+          "x": 132.3,
+          "y": 15.6,
+          "width": 59.2,
+          "height": 29.6
+        },
+        "flower": {
+          "x": 185.6,
+          "y": 27.5,
+          "width": 29.6,
+          "height": 29.6
+        },
+        "bow": {
+          "x": 140.3,
+          "y": 149.8,
+          "width": 53.9,
+          "height": 27.0
+        }
+      },
+      "supportedAccessories": [
+        "glasses",
+        "crown",
+        "flower",
+        "bow"
+      ]
+    },
+    {
+      "src": "/images/poses/m9b/anim/bear-casual-walk-stabilized-f1.png",
+      "furMask": "/images/poses/m9b/masks/anim-casual-walk-f1-fur-mask.png",
+      "width": 335,
+      "height": 383,
+      "accessoryBoxes": {
+        "glasses": {
+          "x": 110.1,
+          "y": 51.6,
+          "width": 103.7,
+          "height": 43.2
+        },
+        "crown": {
+          "x": 132.1,
+          "y": 8.5,
+          "width": 59.6,
+          "height": 29.8
+        },
+        "flower": {
+          "x": 184.5,
+          "y": 20.4,
+          "width": 29.8,
+          "height": 29.8
+        },
+        "bow": {
+          "x": 140.0,
+          "y": 141.8,
+          "width": 54.2,
+          "height": 27.1
+        }
+      },
+      "supportedAccessories": [
+        "glasses",
+        "crown",
+        "flower",
+        "bow"
+      ]
+    },
+    {
+      "src": "/images/poses/m9b/anim/bear-casual-walk-stabilized-f2.png",
+      "furMask": "/images/poses/m9b/masks/anim-casual-walk-f2-fur-mask.png",
+      "width": 335,
+      "height": 383,
+      "accessoryBoxes": {
+        "glasses": {
+          "x": 117.6,
+          "y": 73.2,
+          "width": 94.9,
+          "height": 39.5
+        },
+        "crown": {
+          "x": 137.8,
+          "y": 26.1,
+          "width": 54.5,
+          "height": 27.2
+        },
+        "flower": {
+          "x": 193.1,
+          "y": 37.0,
+          "width": 27.2,
+          "height": 27.2
+        },
+        "bow": {
+          "x": 142.3,
+          "y": 155.5,
+          "width": 49.6,
+          "height": 24.8
+        }
+      },
+      "supportedAccessories": [
+        "glasses",
+        "crown",
+        "flower",
+        "bow"
+      ]
+    },
+    {
+      "src": "/images/poses/m9b/anim/bear-casual-walk-stabilized-f3.png",
+      "furMask": "/images/poses/m9b/masks/anim-casual-walk-f3-fur-mask.png",
+      "width": 335,
+      "height": 383,
+      "accessoryBoxes": {
+        "glasses": {
+          "x": 111.1,
+          "y": 51.9,
+          "width": 102.4,
+          "height": 42.7
+        },
+        "crown": {
+          "x": 132.8,
+          "y": 8.8,
+          "width": 58.8,
+          "height": 29.4
+        },
+        "flower": {
+          "x": 184.8,
+          "y": 20.5,
+          "width": 29.4,
+          "height": 29.4
+        },
+        "bow": {
+          "x": 140.8,
+          "y": 143.6,
+          "width": 53.6,
+          "height": 26.8
+        }
+      },
+      "supportedAccessories": [
+        "glasses",
+        "crown",
+        "flower",
+        "bow"
+      ]
+    }
+  ],
+  "sing": [
+    {
+      "src": "/images/poses/m9b-v3/anim/bear-casual-sing-stabilized-f0.png",
+      "furMask": "/images/poses/m9b-v3/masks/anim/anim-casual-sing-f0-fur-mask.png",
+      "width": 384,
+      "height": 648,
+      "accessoryBoxes": {
+        "glasses": {
+          "x": 87.2,
+          "y": 60.7,
+          "width": 213.5,
+          "height": 89.0
+        },
+        "crown": {
+          "x": 132.7,
+          "y": 19.0,
+          "width": 122.6,
+          "height": 61.3
+        },
+        "flower": {
+          "x": 252.0,
+          "y": 43.5,
+          "width": 61.3,
+          "height": 61.3
+        },
+        "bow": {
+          "x": 145.5,
+          "y": 245.9,
+          "width": 111.7,
+          "height": 55.8
+        }
+      },
+      "supportedAccessories": [
+        "glasses",
+        "crown",
+        "flower"
+      ]
+    },
+    {
+      "src": "/images/poses/m9b-v3/anim/bear-casual-sing-stabilized-f1.png",
+      "furMask": "/images/poses/m9b-v3/masks/anim/anim-casual-sing-f1-fur-mask.png",
+      "width": 384,
+      "height": 648,
+      "accessoryBoxes": {
+        "glasses": {
+          "x": 61.7,
+          "y": 63.5,
+          "width": 222.3,
+          "height": 92.6
+        },
+        "crown": {
+          "x": 109.0,
+          "y": 16.4,
+          "width": 127.7,
+          "height": 63.8
+        },
+        "flower": {
+          "x": 229.4,
+          "y": 42.0,
+          "width": 63.8,
+          "height": 63.8
+        },
+        "bow": {
+          "x": 122.3,
+          "y": 273.3,
+          "width": 116.3,
+          "height": 58.1
+        }
+      },
+      "supportedAccessories": [
+        "glasses",
+        "crown",
+        "flower"
+      ]
+    },
+    {
+      "src": "/images/poses/m9b-v3/anim/bear-casual-sing-stabilized-f2.png",
+      "furMask": "/images/poses/m9b-v3/masks/anim/anim-casual-sing-f2-fur-mask.png",
+      "width": 384,
+      "height": 648,
+      "accessoryBoxes": {
+        "glasses": {
+          "x": 63.0,
+          "y": 52.2,
+          "width": 234.0,
+          "height": 97.5
+        },
+        "crown": {
+          "x": 112.8,
+          "y": 5.3,
+          "width": 134.4,
+          "height": 67.2
+        },
+        "flower": {
+          "x": 230.3,
+          "y": 32.2,
+          "width": 67.2,
+          "height": 67.2
+        },
+        "bow": {
+          "x": 126.8,
+          "y": 264.6,
+          "width": 122.4,
+          "height": 61.2
+        }
+      },
+      "supportedAccessories": [
+        "glasses",
+        "crown",
+        "flower"
+      ]
+    },
+    {
+      "src": "/images/poses/m9b-v3/anim/bear-casual-sing-stabilized-f3.png",
+      "furMask": "/images/poses/m9b-v3/masks/anim/anim-casual-sing-f3-fur-mask.png",
+      "width": 384,
+      "height": 648,
+      "accessoryBoxes": {
+        "glasses": {
+          "x": 79.4,
+          "y": 61.3,
+          "width": 231.1,
+          "height": 96.3
+        },
+        "crown": {
+          "x": 128.6,
+          "y": 14.9,
+          "width": 132.7,
+          "height": 66.4
+        },
+        "flower": {
+          "x": 252.9,
+          "y": 41.4,
+          "width": 66.4,
+          "height": 66.4
+        },
+        "bow": {
+          "x": 142.4,
+          "y": 268.8,
+          "width": 120.9,
+          "height": 60.4
+        }
+      },
+      "supportedAccessories": [
+        "glasses",
+        "crown",
+        "flower"
+      ]
+    }
+  ],
+  "dance": [
+    {
+      "src": "/images/poses/m9b-v3/anim/bear-casual-dance-stabilized-f0.png",
+      "furMask": "/images/poses/m9b-v3/masks/anim/anim-casual-dance-f0-fur-mask.png",
+      "width": 394,
+      "height": 657,
+      "accessoryBoxes": {
+        "glasses": {
+          "x": 102.8,
+          "y": 65.7,
+          "width": 210.6,
+          "height": 87.7
+        },
+        "crown": {
+          "x": 147.6,
+          "y": 18.5,
+          "width": 121.0,
+          "height": 60.5
+        },
+        "flower": {
+          "x": 275.5,
+          "y": 42.7,
+          "width": 60.5,
+          "height": 60.5
+        },
+        "bow": {
+          "x": 160.2,
+          "y": 252.0,
+          "width": 110.2,
+          "height": 55.1
+        }
+      },
+      "supportedAccessories": [
+        "glasses",
+        "crown",
+        "flower",
+        "bow"
+      ]
+    },
+    {
+      "src": "/images/poses/m9b-v3/anim/bear-casual-dance-stabilized-f1.png",
+      "furMask": "/images/poses/m9b-v3/masks/anim/anim-casual-dance-f1-fur-mask.png",
+      "width": 394,
+      "height": 657,
+      "accessoryBoxes": {
+        "glasses": {
+          "x": 122.9,
+          "y": 79.8,
+          "width": 207.7,
+          "height": 86.5
+        },
+        "crown": {
+          "x": 167.1,
+          "y": 32.0,
+          "width": 119.3,
+          "height": 59.6
+        },
+        "flower": {
+          "x": 296.0,
+          "y": 55.9,
+          "width": 59.6,
+          "height": 59.6
+        },
+        "bow": {
+          "x": 179.5,
+          "y": 264.2,
+          "width": 108.6,
+          "height": 54.3
+        }
+      },
+      "supportedAccessories": [
+        "glasses",
+        "crown",
+        "flower",
+        "bow"
+      ]
+    },
+    {
+      "src": "/images/poses/m9b-v3/anim/bear-casual-dance-stabilized-f2.png",
+      "furMask": "/images/poses/m9b-v3/masks/anim/anim-casual-dance-f2-fur-mask.png",
+      "width": 394,
+      "height": 657,
+      "accessoryBoxes": {
+        "glasses": {
+          "x": 102.1,
+          "y": 70.7,
+          "width": 210.6,
+          "height": 87.7
+        },
+        "crown": {
+          "x": 146.9,
+          "y": 24.5,
+          "width": 121.0,
+          "height": 60.5
+        },
+        "flower": {
+          "x": 274.5,
+          "y": 48.7,
+          "width": 60.5,
+          "height": 60.5
+        },
+        "bow": {
+          "x": 159.5,
+          "y": 257.0,
+          "width": 110.2,
+          "height": 55.1
+        }
+      },
+      "supportedAccessories": [
+        "glasses",
+        "crown",
+        "flower",
+        "bow"
+      ]
+    },
+    {
+      "src": "/images/poses/m9b-v3/anim/bear-casual-dance-stabilized-f3.png",
+      "furMask": "/images/poses/m9b-v3/masks/anim/anim-casual-dance-f3-fur-mask.png",
+      "width": 394,
+      "height": 657,
+      "accessoryBoxes": {
+        "glasses": {
+          "x": 124.7,
+          "y": 86.8,
+          "width": 207.7,
+          "height": 86.5
+        },
+        "crown": {
+          "x": 168.9,
+          "y": 39.0,
+          "width": 119.3,
+          "height": 59.6
+        },
+        "flower": {
+          "x": 297.0,
+          "y": 62.9,
+          "width": 59.6,
+          "height": 59.6
+        },
+        "bow": {
+          "x": 181.4,
+          "y": 271.2,
+          "width": 108.6,
+          "height": 54.3
+        }
+      },
+      "supportedAccessories": [
+        "glasses",
+        "crown",
+        "flower",
+        "bow"
+      ]
+    }
+  ]
+}

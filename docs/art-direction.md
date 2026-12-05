@@ -160,3 +160,17 @@ The five reviewed bear sheets and two cast sheets were cropped as complete figur
 M9A.2: Gemini's prepared complete-pose illustrations and two casual frame proofs are available for isolated review. Their presence does not constitute approval of identity, edges, consistency, masks, accessories or animation. A supplied fur mask includes a clothing detail; it is not approved for recoloring.
 
 M9A.3 enables a standing-only recolor proof and casual-standing accessories in the isolated playground. Mask and placement evidence is provisional; subjective acceptance and action-pose continuity remain open.
+
+M9D.1 Photobooth uses the zone illustration as the single encounter environment, with the existing complete-pose actors and a separate compact dialogue/control surface. A single print uses the booth artwork only after the player selects photography; preview-only does not claim a photo was taken. Character scale, contacts, furniture occlusion, recolor speckles, and print realism remain open for visual review; the current staging is not an approved final composition.
+
+M9B V2 booth uses a clean background with separately positioned camera/chest and a tabletop print with a normalized image slot. It is a composite of prepared artwork; face identity, sprite grounding, prop scale and recolor edges require user review.
+
+M9D.2 uses the existing karaoke stage and dance-floor art with separate character and light layers. The former placeholder equalizer and geometric dance beams are hidden. Static authored singing/dance poses are not a substitute for an animated performance. Fine grounding, NPC movement, dialogue placement and user visual acceptance remain open.
+
+M9D.3 remains a visual work in progress: retain the Game Zone bridge-table backdrop and warm lounge, but request separated furniture and choice-specific whole-pose art before treating table interaction or seated contact as complete. Decorative lighting is not character animation.
+
+M9D.4 preserves the illustrated buffet and Khao's existing cake-bearing cast art. The oversized duplicate dessert overlays were removed. Static standing art and a baked-in buffet are interim composition, not validated eating, drinking, or tabletop interaction; see the six-zone asset backlog.
+
+M9 V3 integrates selected NPC action illustrations in the existing zones; the casual singing/dancing frame sets are experimental pending motion and user review. Unsupported combinations retain existing resolution behavior. Cleanly layered seating and table occlusion remain artwork dependencies.
+
+M9E planning adds the registered room/desk artwork to the existing calendar; the desktop and mobile actual-game captures show the bear placed at the desk, but the panel repeats the surrounding room artwork and mobile requires considerable scrolling. These remain composition limitations for visual review. No generated artwork or new character motion was introduced.

@@ -200,3 +200,15 @@ Treasurer art update: the new separate scene variant places a fictional Treasure
 - PARTIAL: 15 complete bear and six complete human candidate PNGs, transparent and locally matted, are available in the playground contact sheet. All are EXPERIMENTAL pending detailed artwork review.
 - PARTIAL: friends-carpool uses the reviewed static arrival image; desktop visibility improved, while mobile crops/obscures the friends. No stool-baked bear is placed on a car seat.
 - OUTSTANDING: validated fur/expression masks, accessory anchors and overlays, chair-free poses, believable NPC scene integration, and personalized Photobooth composition. The current Photobooth explicitly states the matching image is unavailable.
+
+M9D.2 PARTIAL: existing Karaoke and Dance Floor choices select separate authored poses and lighting in the shared environment, with explicit unavailable art when a requested action pose does not resolve. Existing choice IDs and callbacks remain in use. Verified action-frame animation, coordinated NPC reaction, distinct resolution compositions, full desktop/mobile art review, and user visual approval remain open; see handoff.
+
+- M9D.3 Game/Chill: PARTIAL. Existing story choices have distinct presentation modes and resolution text; real compatible activity poses, foreground table/chair, and demonstrated grounded interaction are outstanding. User visual approval and complete motion evidence remain pending.
+
+- M9D.4 Food Zone: PARTIAL. Existing choice flow and separate planning state preserved; choice-specific resolution text added, duplicate floating dessert overlays removed. Matched activity/reaction poses, separated table and grounded prop interactions, sequential action animation, and visual review remain outstanding.
+
+- M9 V3 integration: PARTIAL. Seven NPC poses and narrowly compatible casual singing/dancing clips integrated; full pose/customization matrix, dynamic pause, all-zone composition, actual recorded-motion review, and human approval remain outstanding. See the V3.1 request in the asset inventory.
+
+- M9 V3.1: PARTIAL. Game/Chill/shuttle registered foregrounds, selected V3 party stills and zone-player pause integration implemented; validate actual shuttle composition and playback. Planning foreground, additional fur/accessory validation and comprehensive animation coverage remain open. Consolidated V3.2 source-art request is in the asset inventory.
+
+- M9E main-story integration: PARTIAL. Registered planning desk and a standing appearance-preserving fallback implemented; mobile and desktop actual calendar screenshots inspected. Mobile scrolling and repeated room artwork remain. Public-shuttle actual-game verification, further main-scene compositions, animation integration and human review remain outstanding. Personality Card and social-export redesign stay in M10.

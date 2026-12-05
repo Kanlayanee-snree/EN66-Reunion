@@ -1,8 +1,23 @@
 import Image from "next/image";
 import { useId } from "react";
 import type { AvatarConfig } from "./config";
+import { resolvePreparedPose } from "../character-playground/pose-assets";
+import { PreparedCharacter } from "../character-playground/prepared-character";
 
 export type BearPose = "stand" | "wave" | "talk" | "eat" | "drink" | "dance" | "sit" | "cheer" | "walk" | "think";
+
+function mapBearPoseToPrepared(pose: BearPose): string {
+  switch (pose) {
+    case "wave": return "wave_empty";
+    case "walk": return "walk";
+    case "sit": return "sit_chairfree";
+    case "eat": return "eat";
+    case "drink": return "drink";
+    case "dance": return "dance";
+    case "cheer": return "mic_cheer";
+    default: return "stand";
+  }
+}
 
 /** Measured against bear-base.png: canvas, shoulder line and the inner forearm contours. */
 const bearTemplate = {
@@ -13,15 +28,44 @@ const bearTemplate = {
 
 const ink = "#231e30";
 
-/** Composable aligned layers share the master bear's 1024 × 1536 coordinate system. */
-export function AvatarRenderer({ config, pose = "stand" }: { config: AvatarConfig; pose?: BearPose }) {
+/**
+ * Shared bear renderer across Dressing Room, Guest Pass, Story scenes, Cards, Posters, and Exports.
+ * Prefers naturally fitted complete-pose M9B artwork wherever verified, falling back honestly to
+ * legacy layered rendering only for unsupported combinations (never silently altering selections).
+ */
+export function AvatarRenderer({ config, pose = "stand", legacy = false }: { config: AvatarConfig; pose?: BearPose; legacy?: boolean }) {
   const armsId = useId();
   const satinId = useId();
   const crownGlowId = useId();
 
+  if (!legacy) {
+    const mapped = mapBearPoseToPrepared(pose);
+    const primary = resolvePreparedPose(config, mapped);
+    const resolved = primary.asset ? primary : mapped !== "stand" ? resolvePreparedPose(config, "stand") : primary;
+    if (resolved.asset) {
+      return (
+        <div
+          className={`avatar-render fur-${config.fur}`}
+          data-avatar-renderer="prepared-complete-pose"
+          data-avatar-template="m9b-complete-pose"
+          data-pose={pose}
+          aria-label="ตัวอย่างหมีแต่งตัว"
+        >
+          <PreparedCharacter
+            asset={resolved.asset}
+            config={config}
+            poseName={resolved.asset.pose}
+            className="avatar-prepared-svg"
+          />
+        </div>
+      );
+    }
+  }
+
   return (
     <div
       className={`avatar-render fur-${config.fur}`}
+      data-avatar-renderer="legacy-layered"
       data-avatar-template="bear-1024x1536"
       data-pose={pose}
       aria-label="ตัวอย่างหมีแต่งตัว"

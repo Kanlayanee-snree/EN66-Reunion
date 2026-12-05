@@ -30,7 +30,9 @@ test("local playground plays and pauses an articulated NPC arm and preserves bea
   await page.getByRole("combobox",{name:/^ชุด/}).selectOption("glam");
   await page.getByLabel("เครื่องประดับ").selectOption("crown");
   await expect(page.locator(".avatar-render")).toHaveClass(/fur-cream/);
-  await expect(page.locator('[data-layer="garment-front"] linearGradient')).toHaveCount(1);
+  await expect(page.locator(".avatar-render")).toHaveAttribute("data-avatar-renderer", "prepared-complete-pose");
+  await expect(page.locator('.avatar-render [data-layer="fur"]')).toHaveCount(1);
+  await expect(page.locator('.avatar-render [data-layer="garment-front"]')).toHaveCount(0);
   await expect(page.locator(".rig-controls").getByRole("status")).toContainText("ยังไม่พร้อม");
   await page.screenshot({path:`screenshots/rig-${info.project.name}-bear-options.png`});
   await page.emulateMedia({reducedMotion:"reduce"});

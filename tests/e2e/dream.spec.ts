@@ -11,7 +11,7 @@ for (const entry of ["skip", "normal", "autoplay"] as const) test(`${entry} open
   const writes:string[]=[];
   const externalRequests:string[]=[];
   page.on("request", request=>{ if(!["GET","HEAD"].includes(request.method())) writes.push(request.method()); if(new URL(request.url()).origin !== "http://127.0.0.1:3191") externalRequests.push(new URL(request.url()).origin); });
-  const started=Date.now(); let clicks=0; let encountersOffered=0;
+  const started=Date.now(); let clicks=0; let encountersOffered=0; let photoOutfit:string|null=null;
   async function click(locator:ReturnType<typeof page.locator>) { await locator.click(); clicks++; }
   await page.goto("/");
   if (entry === "skip") await click(page.getByRole("link", { name:/ข้ามบทนำ/ }));
@@ -235,6 +235,8 @@ for (const entry of ["skip", "normal", "autoplay"] as const) test(`${entry} open
         await page.getByRole("button",{name:"รถส่วนตัว",exact:true}).click();
         await expect(page.locator(".scene-stage .travel-environment")).toHaveAttribute("data-travel-kind","private");
         await page.getByRole("button",{name:"รถสาธารณะ",exact:true}).click();
+        await expect(page.locator('[data-registered-stage="shuttle"]')).toBeVisible();
+        await page.screenshot({path:`screenshots/${screenshotPrefix}-${entry}-shuttle-${info.project.name}.png`,fullPage:true});
       }
       if (id === "drinks") {
         await expect(page.getByText("เมนูเครื่องดื่มสมมติ",{exact:true})).toBeVisible();
@@ -307,23 +309,48 @@ for (const entry of ["skip", "normal", "autoplay"] as const) test(`${entry} open
         await expect(page.locator('.zone-stage-npc')).toHaveCount(0);
         await expect(page.locator('.scene-stage .exploration-floorplan')).toHaveCount(0);
         await expect(page.locator('.dream-card .zone-experience')).toHaveCount(0);
-        await page.getByRole("img",{name:"ภาพสถานที่สมมติ Photobooth"}).evaluate(async image=>{await (image as HTMLImageElement).decode();});
-        await expect.poll(()=>page.locator(".dream-screen").evaluate(element=>getComputedStyle(element).backgroundImage)).toContain("zone-photo.png");
+        await expect.poll(()=>page.locator(".zone-stage-frame").evaluate(element=>getComputedStyle(element).backgroundImage)).toContain("photobooth-backdrop-clean.png");
+        await expect(page.locator(".zone-stage-frame > img")).toHaveCount(2);
+        await expect(page.locator(".zone-stage-frame > img[alt=\"ภาพสถานที่สมมติ Photobooth\"]")).toHaveCount(0);
+        await page.screenshot({path:`screenshots/${screenshotPrefix}-${entry}-booth-${info.project.name}-arrival.png`,fullPage:true});
         await expect(page.getByText(/พิมถือป้ายพร็อพกลับด้าน/)).toBeVisible();
         if (!(entry === "normal" && info.project.name === "mobile-chrome")) {
           await page.getByRole("button",{name:"เข้าไปดู"}).click();
+          await page.screenshot({path:`screenshots/${screenshotPrefix}-${entry}-booth-${info.project.name}-setup.png`,fullPage:true});
           await page.getByRole("button",{name:"เลือกว่าจะทำอะไร"}).click();
+          await page.screenshot({path:`screenshots/${screenshotPrefix}-${entry}-booth-${info.project.name}-choice.png`,fullPage:true});
           await page.getByRole("button",{name:"ถ่ายภาพกับเพื่อน",exact:true}).click();
           await expect(page.getByText(/เดี๋ยวเรานับหนึ่งถึงสาม/)).toBeVisible();
+          await page.screenshot({path:`screenshots/${screenshotPrefix}-${entry}-booth-${info.project.name}-capture.png`,fullPage:true});
           await page.getByRole("button",{name:"เลือกใหม่"}).click();
           await page.getByRole("button",{name:"ชมภาพก่อน",exact:true}).click();
           await expect(page.getByText(/ลองดูภาพตัวอย่างก่อนได้/)).toBeVisible();
           await page.getByRole("button",{name:"เก็บช่วงเวลานี้"}).click();
           await expect(page.locator('.zone-experience')).toHaveAttribute('data-zone-beat','resolution');
+          await expect(page.getByText("ยังไม่ได้ถ่ายภาพ")).toBeVisible();
+          await page.screenshot({path:`screenshots/${screenshotPrefix}-${entry}-booth-${info.project.name}-resolution.png`,fullPage:true});
         }
         await page.screenshot({path:`screenshots/${screenshotPrefix}-${entry}-exploration-${info.project.name}.png`,fullPage:true});
         await page.getByRole("button", {name:"กลับไปดูแผนที่"}).click();
         await expect.poll(()=>page.locator(".exploration-hub").evaluate(element=>{const top=element.getBoundingClientRect().top;return top >= 0 && top < window.innerHeight*.6;})).toBe(true);
+        if (entry === "skip") {
+          await page.getByRole("button",{name:"สำรวจ Photobooth (เยี่ยมชมแล้ว)"}).click();
+          await page.getByRole("button",{name:"เข้าไปดู"}).click();
+          await page.getByRole("button",{name:"เลือกว่าจะทำอะไร"}).click();
+          await page.getByRole("button",{name:"ถ่ายภาพกับเพื่อน",exact:true}).click();
+          await page.getByRole("button",{name:"เก็บช่วงเวลานี้"}).click();
+          await expect(page.locator('[data-photo-strip="personalized"]')).toBeVisible();
+          photoOutfit=await page.locator('.zone-photo-bear').getAttribute('data-prepared-outfit');
+          await expect.poll(()=>page.locator('.zone-photo-strip-frame').evaluate(element=>getComputedStyle(element).backgroundImage)).toContain('photobooth-backdrop-clean.png');
+          await page.screenshot({path:`screenshots/${screenshotPrefix}-${entry}-booth-${info.project.name}-photo-result.png`,fullPage:true});
+          await page.getByRole("button",{name:"กลับไปดูแผนที่"}).click();
+          await page.getByRole("button",{name:"สำรวจ Photobooth (เยี่ยมชมแล้ว)"}).click();
+          await page.getByRole("button",{name:"เข้าไปดู"}).click();
+          await page.getByRole("button",{name:"เลือกว่าจะทำอะไร"}).click();
+          await page.getByRole("button",{name:"ชมภาพก่อน",exact:true}).click();
+          await page.getByRole("button",{name:"เก็บช่วงเวลานี้"}).click();
+          await page.getByRole("button",{name:"กลับไปดูแผนที่"}).click();
+        }
         await expect(page.locator(".dream-options button").first()).toHaveAttribute("aria-pressed", "true");
         await expect(page.getByRole("button",{name:"Karaoke",exact:true})).toHaveAttribute("aria-pressed","false");
         await page.getByRole("button",{name:"สำรวจ Karaoke"}).click();
@@ -332,15 +359,55 @@ for (const entry of ["skip", "normal", "autoplay"] as const) test(`${entry} open
           await page.getByRole("button",{name:"เข้าไปดู"}).click(); await page.getByRole("button",{name:"เลือกว่าจะทำอะไร"}).click();
           await page.getByRole("button",{name:"นั่งฟังเพลง",exact:true}).click(); await page.getByRole("button",{name:"เก็บช่วงเวลานี้"}).click();
         }
-        await expect.poll(()=>page.locator(".dream-screen").evaluate(element=>getComputedStyle(element).backgroundImage)).toContain("zone-karaoke.png");
+        if (entry === "skip") {
+          await page.getByRole("button",{name:"เข้าไปดู"}).click(); await page.getByRole("button",{name:"เลือกว่าจะทำอะไร"}).click();
+          await page.getByRole("button",{name:"ร้องเพลงกับเพื่อน",exact:true}).click();
+          const singer=page.locator('[data-prepared-pose="sing"] image').first();
+          const first=await singer.getAttribute("href");
+          await expect.poll(()=>singer.getAttribute("href")).not.toBe(first);
+          await page.getByRole("button",{name:"หยุดภาพเคลื่อนไหว"}).click();
+          const pausedFrame=await singer.getAttribute("href"); await page.waitForTimeout(700);
+          expect(await singer.getAttribute("href")).toBe(pausedFrame);
+          await page.getByRole("button",{name:"เล่นภาพเคลื่อนไหวต่อ"}).click();
+          await expect.poll(()=>singer.getAttribute("href")).not.toBe(pausedFrame);
+          await page.screenshot({path:`screenshots/${screenshotPrefix}-${entry}-sing-${info.project.name}.png`,fullPage:true});
+        }
+        await expect.poll(()=>page.locator(".zone-stage-frame").evaluate(element=>getComputedStyle(element).backgroundImage)).toContain("zone-karaoke.png");
         await page.getByRole("button",{name:"กลับไปดูแผนที่"}).click();
         await expect(page.getByRole("button",{name:"Karaoke",exact:true})).toHaveAttribute("aria-pressed","false");
         if (entry === "skip") for (const [zone,file] of [["Game Zone","game"],["Chill Zone","chill"],["Food Zone","food"],["Dance Floor","dance"]]) {
           await page.getByRole("button",{name:`สำรวจ ${zone}`}).click();
           await expect(page.getByRole("img",{name:`ภาพสถานที่สมมติ ${zone}`})).toBeVisible();
-          await page.getByRole("img",{name:`ภาพสถานที่สมมติ ${zone}`}).evaluate(async image=>{await (image as HTMLImageElement).decode();});
-          await expect.poll(()=>page.locator(".dream-screen").evaluate(element=>getComputedStyle(element).backgroundImage)).toContain(`zone-${file}.png`);
+          await expect.poll(()=>page.locator(".zone-stage-frame").evaluate(element=>getComputedStyle(element).backgroundImage)).toContain(`zone-${file}.png`);
+          if(zone === "Chill Zone") {
+            const stage=page.locator('[data-registered-stage="chill"]');
+            const friend=stage.locator('image[aria-label="เมฆในมุมนั่งพัก"]');
+            const bounds=await stage.boundingBox(), friendBounds=await friend.boundingBox();
+            expect(bounds && friendBounds).toBeTruthy();
+            expect(friendBounds!.x).toBeGreaterThanOrEqual(bounds!.x);
+            expect(friendBounds!.x+friendBounds!.width).toBeLessThanOrEqual(bounds!.x+bounds!.width);
+          }
           await page.screenshot({path:`screenshots/${screenshotPrefix}-${entry}-zone-${file}-${info.project.name}.png`,fullPage:true});
+          if(zone === "Dance Floor") {
+            await page.getByRole("button",{name:"เข้าไปดู"}).click(); await page.getByRole("button",{name:"เลือกว่าจะทำอะไร"}).click();
+            await page.getByRole("button",{name:"เต้นกับเพื่อน",exact:true}).click();
+            const dancer=page.locator('[data-prepared-pose="dance"] image').first();
+            const first=await dancer.getAttribute("href"); await expect.poll(()=>dancer.getAttribute("href")).not.toBe(first);
+            await page.screenshot({path:`screenshots/${screenshotPrefix}-${entry}-dance-action-${info.project.name}.png`,fullPage:true});
+          }
+
+          if (zone === "Game Zone" || zone === "Chill Zone" || zone === "Food Zone") {
+            const choices = zone === "Game Zone" ? ["ช่วยต่อสะพาน", "เชียร์ทีม"] : zone === "Chill Zone" ? ["นั่งพักเงียบ ๆ", "คุยเบา ๆ กับเพื่อน"] : ["แบ่งขนมกับเพื่อน", "ดูเมนูก่อน"];
+            await page.getByRole("button",{name:"เข้าไปดู"}).click();
+            await page.getByRole("button",{name:"เลือกว่าจะทำอะไร"}).click();
+            await page.getByRole("button",{name:choices[0],exact:true}).click();
+            await page.screenshot({path:`screenshots/${screenshotPrefix}-${entry}-zone-${file}-action-${info.project.name}.png`,fullPage:true});
+            await page.getByRole("button",{name:"เลือกใหม่"}).click();
+            await page.getByRole("button",{name:choices[1],exact:true}).click();
+            await page.getByRole("button",{name:"เก็บช่วงเวลานี้"}).click();
+            await expect(page.locator(".zone-experience")).toHaveAttribute("data-zone-beat","resolution");
+            await page.screenshot({path:`screenshots/${screenshotPrefix}-${entry}-zone-${file}-resolution-${info.project.name}.png`,fullPage:true});
+          }
           await page.getByRole("button",{name:"กลับไปดูแผนที่"}).click();
           await expect(page.getByRole("button",{name:zone,exact:true})).toHaveAttribute("aria-pressed","false");
         }
@@ -446,7 +513,7 @@ for (const entry of ["skip", "normal", "autoplay"] as const) test(`${entry} open
       await download.saveAs(path);
       const image=await readFile(path);
       expect(image.subarray(0,8).toString("hex")).toBe("89504e470d0a1a0a");
-      expect(image.readUInt32BE(16)).toBe(1200);expect(image.readUInt32BE(20)).toBe(800);
+      expect(image.readUInt32BE(16)).toBe(1080);expect(image.readUInt32BE(20)).toBe(1350);
       for(const value of ["0012","คืนดาวของคุณ","วิศวกรรมคอมพิวเตอร์"]) expect(image.includes(Buffer.from(value))).toBe(false);
     }
     await page.getByRole("button",{name:"กลับไปโปสเตอร์"}).click();
@@ -462,6 +529,7 @@ for (const entry of ["skip", "normal", "autoplay"] as const) test(`${entry} open
       await page.getByRole("button",{name:"กลับไปหน้าจบเรื่อง"}).click();
     }
     await page.getByRole("button",{name:"Memory Book"}).click();
+    if(entry === "skip") { await expect(page.getByLabel("ภาพถ่ายในเซสชัน").locator(".zone-photo-bear")).toHaveAttribute("data-prepared-outfit",photoOutfit!); }
     await expect(page.getByLabel("คอลเลกชันบุคลิก")).toContainText("1 / 12");
     await expect(page.getByLabel("คอลเลกชันบุคลิก").getByRole("img")).toHaveCount(12);
     await page.screenshot({path:`screenshots/${screenshotPrefix}-personas-${info.project.name}.png`,fullPage:true});
@@ -500,6 +568,7 @@ for (const entry of ["skip", "normal", "autoplay"] as const) test(`${entry} open
     await page.getByRole("button",{name:"กลับไปโปสเตอร์"}).click();
     await page.getByRole("button",{name:"กลับไปหน้าจบเรื่อง"}).click();
     await expect(page.getByRole("navigation",{name:"เมนูหลังจบเรื่อง"})).toBeVisible();
+    if(entry === "skip") { await page.getByRole("button",{name:"Memory Book"}).click(); await expect(page.getByLabel("ภาพถ่ายในเซสชัน").locator(".zone-photo-bear")).toHaveAttribute("data-prepared-outfit",photoOutfit!); await page.getByRole("button",{name:"กลับไปหน้าจบเรื่อง"}).click(); }
     await expect(page.locator(".hub-menu-card")).toHaveCount(8);
     await page.screenshot({path:`screenshots/${screenshotPrefix}-${entry}-hub-${info.project.name}.png`,fullPage:true});
     await page.getByRole("button",{name:"แก้ไขความเห็นเกี่ยวกับงาน"}).click();
@@ -569,7 +638,7 @@ for (const entry of ["skip", "normal", "autoplay"] as const) test(`${entry} open
     await expect(page.getByText(info.project.name === "desktop-chrome" ? /คืนที่ 2 · บทสนทนาที่ไม่คาดคิด/ : /คืนที่ 2 · เพื่อนร่วมเรื่อง/)).toBeVisible();
     await expect(page.getByText(/ข้าว \(ทำกิจกรรมด้วยกัน\)/)).toBeVisible();
     await expect(page.getByText(/ภารกิจในเรื่อง: ข้าวนึกถึงช่วงเวลาที่ได้ร่วมกัน/)).toBeVisible();
-    await expect(page.locator("p").filter({hasText:/^เรื่องของเพื่อน:.*ข้าว/})).toBeVisible();
+    await expect(page.locator("p").filter({hasText:/^เรื่องของเพื่อน: ข้าว/})).toBeVisible();
     await expect(page.getByText(info.project.name === "desktop-chrome" ? /ความสัมพันธ์สมมติ: ข้าว · ค่อย ๆ ทำความรู้จักเป็นพิเศษ/ : /ความสัมพันธ์สมมติ: ข้าว · เพื่อนร่วมเรื่อง/)).toBeVisible();
     await page.getByRole("button",{name:"กลับไปหน้าจบเรื่อง"}).click();
     await page.getByRole("button",{name:"สำรวจงานอย่างอิสระ"}).click();

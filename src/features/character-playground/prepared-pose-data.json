@@ -37,7 +37,39 @@
         0.5,
         0.98
       ]
-    }
+    },
+    "accessoryBoxes": {
+      "glasses": {
+        "x": 97.6,
+        "y": 64.6,
+        "width": 175.7,
+        "height": 73.2
+      },
+      "crown": {
+        "x": 135.0,
+        "y": 7.7,
+        "width": 100.9,
+        "height": 50.5
+      },
+      "flower": {
+        "x": 246.7,
+        "y": 27.9,
+        "width": 50.5,
+        "height": 50.5
+      },
+      "bow": {
+        "x": 139.3,
+        "y": 220.8,
+        "width": 91.9,
+        "height": 45.9
+      }
+    },
+    "supportedAccessories": [
+      "glasses",
+      "crown",
+      "flower",
+      "bow"
+    ]
   },
   {
     "outfit": "casual",
@@ -77,7 +109,38 @@
         0.5,
         0.98
       ]
-    }
+    },
+    "accessoryBoxes": {
+      "glasses": {
+        "x": 73.5,
+        "y": 45.8,
+        "width": 195.4,
+        "height": 81.4
+      },
+      "crown": {
+        "x": 115.0,
+        "y": 0.0,
+        "width": 112.2,
+        "height": 56.1
+      },
+      "flower": {
+        "x": 228.2,
+        "y": 14.7,
+        "width": 56.1,
+        "height": 56.1
+      },
+      "bow": {
+        "x": 125.8,
+        "y": 217.6,
+        "width": 102.2,
+        "height": 51.1
+      }
+    },
+    "supportedAccessories": [
+      "glasses",
+      "crown",
+      "flower"
+    ]
   },
   {
     "outfit": "casual",
@@ -117,7 +180,38 @@
         0.5,
         0.98
       ]
-    }
+    },
+    "accessoryBoxes": {
+      "glasses": {
+        "x": 38.7,
+        "y": 45.6,
+        "width": 195.9,
+        "height": 81.6
+      },
+      "crown": {
+        "x": 80.4,
+        "y": 0.0,
+        "width": 112.5,
+        "height": 56.2
+      },
+      "flower": {
+        "x": 226.1,
+        "y": 14.6,
+        "width": 56.2,
+        "height": 56.2
+      },
+      "bow": {
+        "x": 80.6,
+        "y": 208.4,
+        "width": 102.5,
+        "height": 51.2
+      }
+    },
+    "supportedAccessories": [
+      "glasses",
+      "crown",
+      "flower"
+    ]
   },
   {
     "outfit": "casual",
@@ -157,7 +251,38 @@
         0.5,
         0.98
       ]
-    }
+    },
+    "accessoryBoxes": {
+      "glasses": {
+        "x": 56.3,
+        "y": 45.5,
+        "width": 196.1,
+        "height": 81.7
+      },
+      "crown": {
+        "x": 98.1,
+        "y": 0.0,
+        "width": 112.6,
+        "height": 56.3
+      },
+      "flower": {
+        "x": 211.1,
+        "y": 14.6,
+        "width": 56.3,
+        "height": 56.3
+      },
+      "bow": {
+        "x": 108.9,
+        "y": 205.6,
+        "width": 102.6,
+        "height": 51.3
+      }
+    },
+    "supportedAccessories": [
+      "glasses",
+      "crown",
+      "flower"
+    ]
   },
   {
     "outfit": "casual",
@@ -197,7 +322,38 @@
         0.5,
         0.98
       ]
-    }
+    },
+    "accessoryBoxes": {
+      "glasses": {
+        "x": 76.9,
+        "y": 75.5,
+        "width": 151.1,
+        "height": 63.0
+      },
+      "crown": {
+        "x": 109.0,
+        "y": 0.0,
+        "width": 86.8,
+        "height": 43.4
+      },
+      "flower": {
+        "x": 199.1,
+        "y": 15.5,
+        "width": 43.4,
+        "height": 43.4
+      },
+      "bow": {
+        "x": 116.9,
+        "y": 209.2,
+        "width": 79.0,
+        "height": 39.5
+      }
+    },
+    "supportedAccessories": [
+      "glasses",
+      "crown",
+      "flower"
+    ]
   },
   {
     "outfit": "casual",
@@ -241,7 +397,39 @@
         0.46,
         0.77
       ]
-    }
+    },
+    "accessoryBoxes": {
+      "glasses": {
+        "x": 132.3,
+        "y": 94.9,
+        "width": 324.9,
+        "height": 135.4
+      },
+      "crown": {
+        "x": 201.4,
+        "y": 0.0,
+        "width": 186.6,
+        "height": 93.3
+      },
+      "flower": {
+        "x": 380.2,
+        "y": 28.5,
+        "width": 93.3,
+        "height": 93.3
+      },
+      "bow": {
+        "x": 229.5,
+        "y": 385.6,
+        "width": 169.9,
+        "height": 85.0
+      }
+    },
+    "supportedAccessories": [
+      "glasses",
+      "crown",
+      "flower",
+      "bow"
+    ]
   },
   {
     "outfit": "casual",
@@ -281,7 +469,41 @@
         0.5,
         0.98
       ]
-    }
+    },
+    "accessoryBoxes": {
+      "glasses": {
+        "x": 76.2,
+        "y": 47.6,
+        "width": 203.0,
+        "height": 84.6
+      },
+      "crown": {
+        "x": 119.4,
+        "y": 0.0,
+        "width": 116.6,
+        "height": 58.3
+      },
+      "flower": {
+        "x": 236.9,
+        "y": 15.2,
+        "width": 58.3,
+        "height": 58.3
+      },
+      "bow": {
+        "x": 130.6,
+        "y": 215.9,
+        "width": 106.2,
+        "height": 53.1
+      }
+    },
+    "supportedAccessories": [
+      "glasses",
+      "crown",
+      "flower",
+      "bow"
+    ],
+    "furMask": "/images/poses/m9b-v2/masks/casual-stand.png",
+    "source": "Gemini V1 sprite with V2 experimental fur mask"
   },
   {
     "outfit": "casual",
@@ -325,7 +547,39 @@
         0.46,
         0.77
       ]
-    }
+    },
+    "accessoryBoxes": {
+      "glasses": {
+        "x": 112.8,
+        "y": 74.8,
+        "width": 125.6,
+        "height": 52.3
+      },
+      "crown": {
+        "x": 139.6,
+        "y": 0.0,
+        "width": 72.1,
+        "height": 36.1
+      },
+      "flower": {
+        "x": 201.6,
+        "y": 7.1,
+        "width": 36.1,
+        "height": 36.1
+      },
+      "bow": {
+        "x": 149.8,
+        "y": 201.9,
+        "width": 65.7,
+        "height": 32.8
+      }
+    },
+    "supportedAccessories": [
+      "glasses",
+      "crown",
+      "flower",
+      "bow"
+    ]
   },
   {
     "outfit": "casual",
@@ -365,7 +619,39 @@
         0.5,
         0.98
       ]
-    }
+    },
+    "accessoryBoxes": {
+      "glasses": {
+        "x": 124.3,
+        "y": 52.6,
+        "width": 147.7,
+        "height": 61.5
+      },
+      "crown": {
+        "x": 155.7,
+        "y": 0.0,
+        "width": 84.8,
+        "height": 42.4
+      },
+      "flower": {
+        "x": 230.7,
+        "y": 14.7,
+        "width": 42.4,
+        "height": 42.4
+      },
+      "bow": {
+        "x": 168.4,
+        "y": 186.4,
+        "width": 77.2,
+        "height": 38.6
+      }
+    },
+    "supportedAccessories": [
+      "glasses",
+      "crown",
+      "flower",
+      "bow"
+    ]
   },
   {
     "outfit": "casual",
@@ -405,7 +691,39 @@
         0.5,
         0.98
       ]
-    }
+    },
+    "accessoryBoxes": {
+      "glasses": {
+        "x": 83.4,
+        "y": 44.7,
+        "width": 169.2,
+        "height": 70.5
+      },
+      "crown": {
+        "x": 119.4,
+        "y": 0.0,
+        "width": 97.2,
+        "height": 48.6
+      },
+      "flower": {
+        "x": 218.9,
+        "y": 11.3,
+        "width": 48.6,
+        "height": 48.6
+      },
+      "bow": {
+        "x": 129.2,
+        "y": 188.7,
+        "width": 88.5,
+        "height": 44.3
+      }
+    },
+    "supportedAccessories": [
+      "glasses",
+      "crown",
+      "flower",
+      "bow"
+    ]
   },
   {
     "outfit": "casual",
@@ -445,7 +763,39 @@
         0.5,
         0.98
       ]
-    }
+    },
+    "accessoryBoxes": {
+      "glasses": {
+        "x": 94.4,
+        "y": 51.5,
+        "width": 189.7,
+        "height": 79.0
+      },
+      "crown": {
+        "x": 134.7,
+        "y": 0.0,
+        "width": 108.9,
+        "height": 54.5
+      },
+      "flower": {
+        "x": 246.2,
+        "y": 15.0,
+        "width": 54.5,
+        "height": 54.5
+      },
+      "bow": {
+        "x": 146.3,
+        "y": 215.9,
+        "width": 99.2,
+        "height": 49.6
+      }
+    },
+    "supportedAccessories": [
+      "glasses",
+      "crown",
+      "flower",
+      "bow"
+    ]
   },
   {
     "outfit": "formal",
@@ -485,7 +835,38 @@
         0.5,
         0.98
       ]
-    }
+    },
+    "accessoryBoxes": {
+      "glasses": {
+        "x": 96.7,
+        "y": 64.8,
+        "width": 175.6,
+        "height": 73.2
+      },
+      "crown": {
+        "x": 134.0,
+        "y": 7.7,
+        "width": 100.9,
+        "height": 50.4
+      },
+      "flower": {
+        "x": 245.7,
+        "y": 27.9,
+        "width": 50.4,
+        "height": 50.4
+      },
+      "bow": {
+        "x": 138.4,
+        "y": 220.8,
+        "width": 91.9,
+        "height": 45.9
+      }
+    },
+    "supportedAccessories": [
+      "glasses",
+      "crown",
+      "flower"
+    ]
   },
   {
     "outfit": "formal",
@@ -525,7 +906,38 @@
         0.5,
         0.98
       ]
-    }
+    },
+    "accessoryBoxes": {
+      "glasses": {
+        "x": 77.6,
+        "y": 45.8,
+        "width": 195.0,
+        "height": 81.3
+      },
+      "crown": {
+        "x": 119.1,
+        "y": 0.0,
+        "width": 112.0,
+        "height": 56.0
+      },
+      "flower": {
+        "x": 232.3,
+        "y": 14.7,
+        "width": 56.0,
+        "height": 56.0
+      },
+      "bow": {
+        "x": 129.8,
+        "y": 217.6,
+        "width": 102.0,
+        "height": 51.0
+      }
+    },
+    "supportedAccessories": [
+      "glasses",
+      "crown",
+      "flower"
+    ]
   },
   {
     "outfit": "formal",
@@ -565,7 +977,38 @@
         0.5,
         0.98
       ]
-    }
+    },
+    "accessoryBoxes": {
+      "glasses": {
+        "x": 38.7,
+        "y": 45.7,
+        "width": 195.8,
+        "height": 81.6
+      },
+      "crown": {
+        "x": 80.4,
+        "y": 0.0,
+        "width": 112.5,
+        "height": 56.2
+      },
+      "flower": {
+        "x": 226.1,
+        "y": 14.6,
+        "width": 56.2,
+        "height": 56.2
+      },
+      "bow": {
+        "x": 80.6,
+        "y": 208.4,
+        "width": 102.4,
+        "height": 51.2
+      }
+    },
+    "supportedAccessories": [
+      "glasses",
+      "crown",
+      "flower"
+    ]
   },
   {
     "outfit": "formal",
@@ -605,7 +1048,38 @@
         0.5,
         0.98
       ]
-    }
+    },
+    "accessoryBoxes": {
+      "glasses": {
+        "x": 55.6,
+        "y": 45.7,
+        "width": 195.7,
+        "height": 81.5
+      },
+      "crown": {
+        "x": 97.3,
+        "y": 0.0,
+        "width": 112.4,
+        "height": 56.2
+      },
+      "flower": {
+        "x": 210.2,
+        "y": 14.6,
+        "width": 56.2,
+        "height": 56.2
+      },
+      "bow": {
+        "x": 108.3,
+        "y": 205.6,
+        "width": 102.4,
+        "height": 51.2
+      }
+    },
+    "supportedAccessories": [
+      "glasses",
+      "crown",
+      "flower"
+    ]
   },
   {
     "outfit": "formal",
@@ -645,7 +1119,38 @@
         0.5,
         0.98
       ]
-    }
+    },
+    "accessoryBoxes": {
+      "glasses": {
+        "x": 76.9,
+        "y": 75.5,
+        "width": 151.1,
+        "height": 63.0
+      },
+      "crown": {
+        "x": 109.0,
+        "y": 0.0,
+        "width": 86.8,
+        "height": 43.4
+      },
+      "flower": {
+        "x": 199.1,
+        "y": 15.5,
+        "width": 43.4,
+        "height": 43.4
+      },
+      "bow": {
+        "x": 116.7,
+        "y": 209.2,
+        "width": 79.0,
+        "height": 39.5
+      }
+    },
+    "supportedAccessories": [
+      "glasses",
+      "crown",
+      "flower"
+    ]
   },
   {
     "outfit": "formal",
@@ -685,7 +1190,40 @@
         0.5,
         0.98
       ]
-    }
+    },
+    "accessoryBoxes": {
+      "glasses": {
+        "x": 81.5,
+        "y": 47.7,
+        "width": 202.7,
+        "height": 84.5
+      },
+      "crown": {
+        "x": 124.7,
+        "y": 0.0,
+        "width": 116.4,
+        "height": 58.2
+      },
+      "flower": {
+        "x": 241.9,
+        "y": 15.2,
+        "width": 58.2,
+        "height": 58.2
+      },
+      "bow": {
+        "x": 136.4,
+        "y": 215.9,
+        "width": 106.0,
+        "height": 53.0
+      }
+    },
+    "supportedAccessories": [
+      "glasses",
+      "crown",
+      "flower"
+    ],
+    "furMask": "/images/poses/m9b-v2/masks/formal-stand.png",
+    "source": "Gemini V1 sprite with V2 experimental fur mask"
   },
   {
     "outfit": "formal",
@@ -729,7 +1267,38 @@
         0.46,
         0.77
       ]
-    }
+    },
+    "accessoryBoxes": {
+      "glasses": {
+        "x": 114.9,
+        "y": 75.2,
+        "width": 123.3,
+        "height": 51.4
+      },
+      "crown": {
+        "x": 141.2,
+        "y": 0.0,
+        "width": 70.8,
+        "height": 35.4
+      },
+      "flower": {
+        "x": 203.0,
+        "y": 7.2,
+        "width": 35.4,
+        "height": 35.4
+      },
+      "bow": {
+        "x": 150.9,
+        "y": 201.1,
+        "width": 64.5,
+        "height": 32.3
+      }
+    },
+    "supportedAccessories": [
+      "glasses",
+      "crown",
+      "flower"
+    ]
   },
   {
     "outfit": "formal",
@@ -769,7 +1338,38 @@
         0.5,
         0.98
       ]
-    }
+    },
+    "accessoryBoxes": {
+      "glasses": {
+        "x": 123.4,
+        "y": 52.6,
+        "width": 147.6,
+        "height": 61.5
+      },
+      "crown": {
+        "x": 154.8,
+        "y": 0.0,
+        "width": 84.8,
+        "height": 42.4
+      },
+      "flower": {
+        "x": 229.7,
+        "y": 14.7,
+        "width": 42.4,
+        "height": 42.4
+      },
+      "bow": {
+        "x": 167.2,
+        "y": 186.4,
+        "width": 77.2,
+        "height": 38.6
+      }
+    },
+    "supportedAccessories": [
+      "glasses",
+      "crown",
+      "flower"
+    ]
   },
   {
     "outfit": "formal",
@@ -809,7 +1409,38 @@
         0.5,
         0.98
       ]
-    }
+    },
+    "accessoryBoxes": {
+      "glasses": {
+        "x": 80.4,
+        "y": 44.7,
+        "width": 169.3,
+        "height": 70.5
+      },
+      "crown": {
+        "x": 116.4,
+        "y": 0.0,
+        "width": 97.2,
+        "height": 48.6
+      },
+      "flower": {
+        "x": 215.9,
+        "y": 11.3,
+        "width": 48.6,
+        "height": 48.6
+      },
+      "bow": {
+        "x": 126.0,
+        "y": 188.7,
+        "width": 88.5,
+        "height": 44.3
+      }
+    },
+    "supportedAccessories": [
+      "glasses",
+      "crown",
+      "flower"
+    ]
   },
   {
     "outfit": "formal",
@@ -849,7 +1480,38 @@
         0.5,
         0.98
       ]
-    }
+    },
+    "accessoryBoxes": {
+      "glasses": {
+        "x": 95.5,
+        "y": 50.5,
+        "width": 189.5,
+        "height": 79.0
+      },
+      "crown": {
+        "x": 135.8,
+        "y": 0.0,
+        "width": 108.9,
+        "height": 54.4
+      },
+      "flower": {
+        "x": 247.3,
+        "y": 14.0,
+        "width": 54.4,
+        "height": 54.4
+      },
+      "bow": {
+        "x": 147.6,
+        "y": 215.9,
+        "width": 99.1,
+        "height": 49.6
+      }
+    },
+    "supportedAccessories": [
+      "glasses",
+      "crown",
+      "flower"
+    ]
   },
   {
     "outfit": "glam",
@@ -889,7 +1551,41 @@
         0.5,
         0.98
       ]
-    }
+    },
+    "accessoryBoxes": {
+      "glasses": {
+        "x": 96.4,
+        "y": 47.6,
+        "width": 202.9,
+        "height": 84.5
+      },
+      "crown": {
+        "x": 139.6,
+        "y": 0.0,
+        "width": 116.5,
+        "height": 58.3
+      },
+      "flower": {
+        "x": 256.9,
+        "y": 15.2,
+        "width": 58.3,
+        "height": 58.3
+      },
+      "bow": {
+        "x": 151.1,
+        "y": 215.9,
+        "width": 106.1,
+        "height": 53.1
+      }
+    },
+    "supportedAccessories": [
+      "glasses",
+      "crown",
+      "flower",
+      "bow"
+    ],
+    "furMask": "/images/poses/m9b-v2/masks/glam-stand.png",
+    "source": "Gemini V1 sprite with V2 experimental fur mask"
   },
   {
     "outfit": "glam",
@@ -929,7 +1625,39 @@
         0.5,
         0.98
       ]
-    }
+    },
+    "accessoryBoxes": {
+      "glasses": {
+        "x": 104.6,
+        "y": 50.5,
+        "width": 189.3,
+        "height": 78.9
+      },
+      "crown": {
+        "x": 144.9,
+        "y": 0.0,
+        "width": 108.8,
+        "height": 54.4
+      },
+      "flower": {
+        "x": 256.3,
+        "y": 14.0,
+        "width": 54.4,
+        "height": 54.4
+      },
+      "bow": {
+        "x": 156.8,
+        "y": 215.9,
+        "width": 99.0,
+        "height": 49.5
+      }
+    },
+    "supportedAccessories": [
+      "glasses",
+      "crown",
+      "flower",
+      "bow"
+    ]
   },
   {
     "outfit": "gown",
@@ -969,7 +1697,41 @@
         0.5,
         0.98
       ]
-    }
+    },
+    "accessoryBoxes": {
+      "glasses": {
+        "x": 80.2,
+        "y": 47.6,
+        "width": 203.2,
+        "height": 84.7
+      },
+      "crown": {
+        "x": 123.5,
+        "y": 0.0,
+        "width": 116.7,
+        "height": 58.3
+      },
+      "flower": {
+        "x": 240.8,
+        "y": 15.2,
+        "width": 58.3,
+        "height": 58.3
+      },
+      "bow": {
+        "x": 134.9,
+        "y": 215.9,
+        "width": 106.3,
+        "height": 53.1
+      }
+    },
+    "supportedAccessories": [
+      "glasses",
+      "crown",
+      "flower",
+      "bow"
+    ],
+    "furMask": "/images/poses/m9b-v2/masks/gown-stand.png",
+    "source": "Gemini V1 sprite with V2 experimental fur mask"
   },
   {
     "outfit": "gown",
@@ -1009,7 +1771,39 @@
         0.5,
         0.98
       ]
-    }
+    },
+    "accessoryBoxes": {
+      "glasses": {
+        "x": 115.4,
+        "y": 50.6,
+        "width": 189.5,
+        "height": 79.0
+      },
+      "crown": {
+        "x": 155.8,
+        "y": 0.0,
+        "width": 108.9,
+        "height": 54.4
+      },
+      "flower": {
+        "x": 267.3,
+        "y": 15.0,
+        "width": 54.4,
+        "height": 54.4
+      },
+      "bow": {
+        "x": 167.7,
+        "y": 214.9,
+        "width": 99.1,
+        "height": 49.6
+      }
+    },
+    "supportedAccessories": [
+      "glasses",
+      "crown",
+      "flower",
+      "bow"
+    ]
   },
   {
     "outfit": "handsome",
@@ -1049,7 +1843,40 @@
         0.5,
         0.98
       ]
-    }
+    },
+    "accessoryBoxes": {
+      "glasses": {
+        "x": 82.6,
+        "y": 47.7,
+        "width": 202.6,
+        "height": 84.4
+      },
+      "crown": {
+        "x": 125.7,
+        "y": 0.0,
+        "width": 116.4,
+        "height": 58.2
+      },
+      "flower": {
+        "x": 242.9,
+        "y": 15.2,
+        "width": 58.2,
+        "height": 58.2
+      },
+      "bow": {
+        "x": 137.6,
+        "y": 215.9,
+        "width": 106.0,
+        "height": 53.0
+      }
+    },
+    "supportedAccessories": [
+      "glasses",
+      "crown",
+      "flower"
+    ],
+    "furMask": "/images/poses/m9b-v2/masks/handsome-stand.png",
+    "source": "Gemini V1 sprite with V2 experimental fur mask"
   },
   {
     "outfit": "handsome",
@@ -1089,6 +1916,900 @@
         0.5,
         0.98
       ]
-    }
+    },
+    "accessoryBoxes": {
+      "glasses": {
+        "x": 107.4,
+        "y": 50.5,
+        "width": 189.6,
+        "height": 79.0
+      },
+      "crown": {
+        "x": 147.7,
+        "y": 0.0,
+        "width": 108.9,
+        "height": 54.5
+      },
+      "flower": {
+        "x": 259.2,
+        "y": 15.0,
+        "width": 54.5,
+        "height": 54.5
+      },
+      "bow": {
+        "x": 160.0,
+        "y": 215.9,
+        "width": 99.2,
+        "height": 49.6
+      }
+    },
+    "supportedAccessories": [
+      "glasses",
+      "crown",
+      "flower"
+    ]
+  },
+  {
+    "outfit": "casual",
+    "pose": "stand_curious",
+    "width": 380,
+    "height": 728,
+    "anchors": {
+      "snout": [
+        0.5899,
+        0.2467
+      ],
+      "eyeL": [
+        0.4064,
+        0.1348
+      ],
+      "eyeR": [
+        0.7301,
+        0.1348
+      ],
+      "crown": [
+        0.5683,
+        0.0591
+      ],
+      "neck": [
+        0.5899,
+        0.3891
+      ],
+      "foot": [
+        0.5,
+        0.98
+      ]
+    },
+    "accessoryBoxes": {
+      "glasses": {
+        "x": 96.0,
+        "y": 48.1,
+        "width": 239.8,
+        "height": 99.9
+      },
+      "crown": {
+        "x": 147.1,
+        "y": 0.3,
+        "width": 137.8,
+        "height": 68.9
+      },
+      "flower": {
+        "x": 283.3,
+        "y": 27.8,
+        "width": 68.9,
+        "height": 68.9
+      },
+      "bow": {
+        "x": 161.4,
+        "y": 283.2,
+        "width": 125.5,
+        "height": 62.7
+      }
+    },
+    "supportedAccessories": [
+      "glasses",
+      "crown",
+      "flower",
+      "bow"
+    ],
+    "src": "/images/poses/m9b-v2/bear/casual/stand_curious.png",
+    "furMask": "/images/poses/m9b-v2/masks/casual-stand_curious.png",
+    "source": "Gemini m9b-prep-v2 asset-manifest.json"
+  },
+  {
+    "outfit": "casual",
+    "pose": "stand_excited",
+    "width": 378,
+    "height": 728,
+    "anchors": {
+      "snout": [
+        0.5807,
+        0.2413
+      ],
+      "eyeL": [
+        0.3919,
+        0.1349
+      ],
+      "eyeR": [
+        0.7252,
+        0.1349
+      ],
+      "crown": [
+        0.5585,
+        0.0591
+      ],
+      "neck": [
+        0.5807,
+        0.3913
+      ],
+      "foot": [
+        0.5,
+        0.98
+      ]
+    },
+    "accessoryBoxes": {
+      "glasses": {
+        "x": 88.3,
+        "y": 47.0,
+        "width": 245.7,
+        "height": 102.4
+      },
+      "crown": {
+        "x": 140.6,
+        "y": 0.0,
+        "width": 141.1,
+        "height": 70.6
+      },
+      "flower": {
+        "x": 280.3,
+        "y": 27.5,
+        "width": 70.6,
+        "height": 70.6
+      },
+      "bow": {
+        "x": 155.3,
+        "y": 284.9,
+        "width": 128.5,
+        "height": 64.3
+      }
+    },
+    "supportedAccessories": [
+      "glasses",
+      "crown",
+      "flower",
+      "bow"
+    ],
+    "src": "/images/poses/m9b-v2/bear/casual/stand_excited.png",
+    "furMask": "/images/poses/m9b-v2/masks/casual-stand_excited.png",
+    "source": "Gemini m9b-prep-v2 asset-manifest.json"
+  },
+  {
+    "outfit": "casual",
+    "pose": "stand_smile",
+    "width": 379,
+    "height": 728,
+    "anchors": {
+      "snout": [
+        0.5893,
+        0.2439
+      ],
+      "eyeL": [
+        0.3964,
+        0.1337
+      ],
+      "eyeR": [
+        0.7368,
+        0.1337
+      ],
+      "crown": [
+        0.5666,
+        0.0591
+      ],
+      "neck": [
+        0.5893,
+        0.3895
+      ],
+      "foot": [
+        0.5,
+        0.98
+      ]
+    },
+    "accessoryBoxes": {
+      "glasses": {
+        "x": 89.0,
+        "y": 44.9,
+        "width": 251.5,
+        "height": 104.8
+      },
+      "crown": {
+        "x": 142.5,
+        "y": 0.0,
+        "width": 144.5,
+        "height": 72.2
+      },
+      "flower": {
+        "x": 279.2,
+        "y": 27.1,
+        "width": 72.2,
+        "height": 72.2
+      },
+      "bow": {
+        "x": 157.5,
+        "y": 283.5,
+        "width": 131.6,
+        "height": 65.8
+      }
+    },
+    "supportedAccessories": [
+      "glasses",
+      "crown",
+      "flower",
+      "bow"
+    ],
+    "src": "/images/poses/m9b-v2/bear/casual/stand_smile.png",
+    "furMask": "/images/poses/m9b-v2/masks/casual-stand_smile.png",
+    "source": "Gemini m9b-prep-v2 asset-manifest.json"
+  },
+  {
+    "outfit": "formal",
+    "pose": "sit_chairfree",
+    "width": 389,
+    "height": 739,
+    "anchors": {
+      "snout": [
+        0.5484,
+        0.2273
+      ],
+      "eyeL": [
+        0.3671,
+        0.1321
+      ],
+      "eyeR": [
+        0.6871,
+        0.1321
+      ],
+      "crown": [
+        0.5271,
+        0.0582
+      ],
+      "neck": [
+        0.5484,
+        0.3519
+      ],
+      "foot": [
+        0.5,
+        0.98
+      ]
+    },
+    "accessoryBoxes": {
+      "glasses": {
+        "x": 83.7,
+        "y": 47.1,
+        "width": 242.8,
+        "height": 101.2
+      },
+      "crown": {
+        "x": 135.3,
+        "y": 0.0,
+        "width": 139.4,
+        "height": 69.7
+      },
+      "flower": {
+        "x": 271.8,
+        "y": 27.7,
+        "width": 69.7,
+        "height": 69.7
+      },
+      "bow": {
+        "x": 149.8,
+        "y": 260.1,
+        "width": 127.0,
+        "height": 63.5
+      }
+    },
+    "supportedAccessories": [
+      "glasses",
+      "crown",
+      "flower"
+    ],
+    "src": "/images/poses/m9b-v2/bear/formal/sit_chairfree.png",
+    "furMask": "/images/poses/m9b-v2/masks/formal-sit_chairfree.png",
+    "source": "Gemini m9b-prep-v2 asset-manifest.json"
+  },
+  {
+    "outfit": "gown",
+    "pose": "sit_chairfree",
+    "width": 434,
+    "height": 746,
+    "anchors": {
+      "snout": [
+        0.5249,
+        0.2315
+      ],
+      "eyeL": [
+        0.3565,
+        0.1345
+      ],
+      "eyeR": [
+        0.6537,
+        0.1345
+      ],
+      "crown": [
+        0.5051,
+        0.0576
+      ],
+      "neck": [
+        0.5249,
+        0.3586
+      ],
+      "foot": [
+        0.5,
+        0.98
+      ]
+    },
+    "accessoryBoxes": {
+      "glasses": {
+        "x": 93.4,
+        "y": 47.9,
+        "width": 251.5,
+        "height": 104.8
+      },
+      "crown": {
+        "x": 147.0,
+        "y": 0.0,
+        "width": 144.5,
+        "height": 72.2
+      },
+      "flower": {
+        "x": 287.2,
+        "y": 27.1,
+        "width": 72.2,
+        "height": 72.2
+      },
+      "bow": {
+        "x": 162.0,
+        "y": 267.5,
+        "width": 131.6,
+        "height": 65.8
+      }
+    },
+    "supportedAccessories": [
+      "glasses",
+      "crown",
+      "flower",
+      "bow"
+    ],
+    "src": "/images/poses/m9b-v2/bear/gown/sit_chairfree.png",
+    "furMask": "/images/poses/m9b-v2/masks/gown-sit_chairfree.png",
+    "source": "Gemini m9b-prep-v2 asset-manifest.json"
+  },
+  {
+    "outfit": "handsome",
+    "pose": "sit_chairfree",
+    "width": 456,
+    "height": 838,
+    "anchors": {
+      "snout": [
+        0.5475,
+        0.2321
+      ],
+      "eyeL": [
+        0.3648,
+        0.1335
+      ],
+      "eyeR": [
+        0.6872,
+        0.1335
+      ],
+      "crown": [
+        0.526,
+        0.0573
+      ],
+      "neck": [
+        0.5475,
+        0.3608
+      ],
+      "foot": [
+        0.5,
+        0.98
+      ]
+    },
+    "accessoryBoxes": {
+      "glasses": {
+        "x": 96.5,
+        "y": 52.2,
+        "width": 286.6,
+        "height": 119.4
+      },
+      "crown": {
+        "x": 157.5,
+        "y": 0.0,
+        "width": 164.6,
+        "height": 82.3
+      },
+      "flower": {
+        "x": 317.0,
+        "y": 29.9,
+        "width": 82.3,
+        "height": 82.3
+      },
+      "bow": {
+        "x": 174.7,
+        "y": 302.4,
+        "width": 149.9,
+        "height": 75.0
+      }
+    },
+    "supportedAccessories": [
+      "glasses",
+      "crown",
+      "flower"
+    ],
+    "src": "/images/poses/m9b-v2/bear/handsome/sit_chairfree.png",
+    "furMask": "/images/poses/m9b-v2/masks/handsome-sit_chairfree.png",
+    "source": "Gemini m9b-prep-v2 asset-manifest.json"
+  },
+  {
+    "outfit": "glam",
+    "pose": "sit_chairfree",
+    "width": 518,
+    "height": 837,
+    "anchors": {
+      "snout": [
+        0.548,
+        0.2294
+      ],
+      "eyeL": [
+        0.3888,
+        0.133
+      ],
+      "eyeR": [
+        0.6697,
+        0.133
+      ],
+      "crown": [
+        0.5292,
+        0.0562
+      ],
+      "neck": [
+        0.548,
+        0.3567
+      ],
+      "foot": [
+        0.5,
+        0.98
+      ]
+    },
+    "accessoryBoxes": {
+      "glasses": {
+        "x": 132.3,
+        "y": 52.2,
+        "width": 283.7,
+        "height": 118.2
+      },
+      "crown": {
+        "x": 192.7,
+        "y": 0.0,
+        "width": 163.0,
+        "height": 81.5
+      },
+      "flower": {
+        "x": 351.5,
+        "y": 29.1,
+        "width": 81.5,
+        "height": 81.5
+      },
+      "bow": {
+        "x": 209.6,
+        "y": 298.5,
+        "width": 148.4,
+        "height": 74.2
+      }
+    },
+    "supportedAccessories": [
+      "glasses",
+      "crown",
+      "flower",
+      "bow"
+    ],
+    "src": "/images/poses/m9b-v2/bear/glam/sit_chairfree.png",
+    "furMask": "/images/poses/m9b-v2/masks/glam-sit_chairfree.png",
+    "source": "Gemini m9b-prep-v2 asset-manifest.json"
+  },
+  {
+    "outfit": "handsome",
+    "pose": "dance",
+    "width": 371,
+    "height": 662,
+    "anchors": {
+      "snout": [
+        0.5552,
+        0.2557
+      ],
+      "eyeL": [
+        0.3903,
+        0.164
+      ],
+      "eyeR": [
+        0.6814,
+        0.164
+      ],
+      "crown": [
+        0.5358,
+        0.0785
+      ],
+      "neck": [
+        0.5552,
+        0.3807
+      ],
+      "foot": [
+        0.5,
+        0.98
+      ]
+    },
+    "accessoryBoxes": {
+      "glasses": {
+        "x": 93.5,
+        "y": 64.7,
+        "width": 210.6,
+        "height": 87.8
+      },
+      "crown": {
+        "x": 138.3,
+        "y": 14.5,
+        "width": 121.0,
+        "height": 60.5
+      },
+      "flower": {
+        "x": 265.5,
+        "y": 38.7,
+        "width": 60.5,
+        "height": 60.5
+      },
+      "bow": {
+        "x": 150.9,
+        "y": 252.0,
+        "width": 110.2,
+        "height": 55.1
+      }
+    },
+    "source": "m9b-prep-v3.2-verified",
+    "supportedAccessories": [
+      "glasses",
+      "crown",
+      "flower"
+    ],
+    "src": "/images/poses/m9b-v3/sprites/bear/handsome/dance.png",
+    "furMask": "/images/poses/m9b-v3/masks/bear/handsome-dance-fur-mask.png"
+  },
+  {
+    "outfit": "handsome",
+    "pose": "drink",
+    "width": 369,
+    "height": 656,
+    "anchors": {
+      "snout": [
+        0.446,
+        0.2352
+      ],
+      "eyeL": [
+        0.2756,
+        0.1398
+      ],
+      "eyeR": [
+        0.5764,
+        0.1398
+      ],
+      "crown": [
+        0.426,
+        0.061
+      ],
+      "neck": [
+        0.446,
+        0.3699
+      ],
+      "foot": [
+        0.5,
+        0.98
+      ]
+    },
+    "accessoryBoxes": {
+      "glasses": {
+        "x": 49.0,
+        "y": 46.6,
+        "width": 216.4,
+        "height": 90.2
+      },
+      "crown": {
+        "x": 95.0,
+        "y": 1.5,
+        "width": 124.3,
+        "height": 62.2
+      },
+      "flower": {
+        "x": 255.5,
+        "y": 26.3,
+        "width": 62.2,
+        "height": 62.2
+      },
+      "bow": {
+        "x": 108.0,
+        "y": 242.7,
+        "width": 113.2,
+        "height": 56.6
+      }
+    },
+    "source": "m9b-prep-v3.2-verified",
+    "supportedAccessories": [
+      "glasses",
+      "crown",
+      "flower"
+    ],
+    "src": "/images/poses/m9b-v3/sprites/bear/handsome/drink.png",
+    "furMask": "/images/poses/m9b-v3/masks/bear/handsome-drink-fur-mask.png"
+  },
+  {
+    "outfit": "handsome",
+    "pose": "eat",
+    "width": 365,
+    "height": 664,
+    "anchors": {
+      "snout": [
+        0.4406,
+        0.2287
+      ],
+      "eyeL": [
+        0.2636,
+        0.1322
+      ],
+      "eyeR": [
+        0.5759,
+        0.1322
+      ],
+      "crown": [
+        0.4198,
+        0.0617
+      ],
+      "neck": [
+        0.4406,
+        0.3544
+      ],
+      "foot": [
+        0.5,
+        0.98
+      ]
+    },
+    "accessoryBoxes": {
+      "glasses": {
+        "x": 42.1,
+        "y": 41.5,
+        "width": 222.3,
+        "height": 92.6
+      },
+      "crown": {
+        "x": 89.4,
+        "y": 1.4,
+        "width": 127.7,
+        "height": 63.8
+      },
+      "flower": {
+        "x": 254.4,
+        "y": 27.0,
+        "width": 63.8,
+        "height": 63.8
+      },
+      "bow": {
+        "x": 102.7,
+        "y": 235.3,
+        "width": 116.3,
+        "height": 58.1
+      }
+    },
+    "source": "m9b-prep-v3.2-verified",
+    "supportedAccessories": [
+      "glasses",
+      "crown",
+      "flower"
+    ],
+    "src": "/images/poses/m9b-v3/sprites/bear/handsome/eat.png",
+    "furMask": "/images/poses/m9b-v3/masks/bear/handsome-eat-fur-mask.png"
+  },
+  {
+    "outfit": "handsome",
+    "pose": "mic_cheer",
+    "width": 360,
+    "height": 657,
+    "anchors": {
+      "snout": [
+        0.5173,
+        0.228
+      ],
+      "eyeL": [
+        0.345,
+        0.1357
+      ],
+      "eyeR": [
+        0.6491,
+        0.1357
+      ],
+      "crown": [
+        0.4971,
+        0.0594
+      ],
+      "neck": [
+        0.5173,
+        0.3529
+      ],
+      "foot": [
+        0.5,
+        0.98
+      ]
+    },
+    "accessoryBoxes": {
+      "glasses": {
+        "x": 72.2,
+        "y": 44.7,
+        "width": 213.5,
+        "height": 89.0
+      },
+      "crown": {
+        "x": 117.6,
+        "y": 1.0,
+        "width": 122.6,
+        "height": 61.3
+      },
+      "flower": {
+        "x": 242.0,
+        "y": 25.5,
+        "width": 61.3,
+        "height": 61.3
+      },
+      "bow": {
+        "x": 130.4,
+        "y": 231.9,
+        "width": 111.7,
+        "height": 55.8
+      }
+    },
+    "source": "m9b-prep-v3.2-verified",
+    "supportedAccessories": [
+      "glasses",
+      "crown",
+      "flower"
+    ],
+    "src": "/images/poses/m9b-v3/sprites/bear/handsome/mic_cheer.png",
+    "furMask": "/images/poses/m9b-v3/masks/bear/handsome-mic_cheer-fur-mask.png"
+  },
+  {
+    "outfit": "glam",
+    "pose": "drink",
+    "width": 354,
+    "height": 641,
+    "anchors": {
+      "snout": [
+        0.5641,
+        0.2276
+      ],
+      "eyeL": [
+        0.4033,
+        0.1386
+      ],
+      "eyeR": [
+        0.6871,
+        0.1386
+      ],
+      "crown": [
+        0.5452,
+        0.0593
+      ],
+      "neck": [
+        0.5641,
+        0.3478
+      ],
+      "foot": [
+        0.5,
+        0.98
+      ]
+    },
+    "accessoryBoxes": {
+      "glasses": {
+        "x": 95.0,
+        "y": 48.0,
+        "width": 196.0,
+        "height": 81.7
+      },
+      "crown": {
+        "x": 136.7,
+        "y": 3.1,
+        "width": 112.6,
+        "height": 56.3
+      },
+      "flower": {
+        "x": 248.1,
+        "y": 25.6,
+        "width": 56.3,
+        "height": 56.3
+      },
+      "bow": {
+        "x": 148.4,
+        "y": 222.9,
+        "width": 102.5,
+        "height": 51.3
+      }
+    },
+    "source": "m9b-prep-v3.2-verified",
+    "supportedAccessories": [
+      "glasses",
+      "crown",
+      "flower"
+    ],
+    "src": "/images/poses/m9b-v3/sprites/bear/glam/drink.png",
+    "furMask": "/images/poses/m9b-v3/masks/bear/glam-drink-fur-mask.png"
+  },
+  {
+    "outfit": "glam",
+    "pose": "mic_cheer_fun",
+    "width": 357,
+    "height": 642,
+    "anchors": {
+      "snout": [
+        0.5611,
+        0.2276
+      ],
+      "eyeL": [
+        0.3896,
+        0.1333
+      ],
+      "eyeR": [
+        0.6922,
+        0.1333
+      ],
+      "crown": [
+        0.5409,
+        0.0607
+      ],
+      "neck": [
+        0.5611,
+        0.3599
+      ],
+      "foot": [
+        0.5,
+        0.98
+      ]
+    },
+    "accessoryBoxes": {
+      "glasses": {
+        "x": 87.8,
+        "y": 41.7,
+        "width": 210.6,
+        "height": 87.8
+      },
+      "crown": {
+        "x": 132.6,
+        "y": 1.5,
+        "width": 121.0,
+        "height": 60.5
+      },
+      "flower": {
+        "x": 240.5,
+        "y": 25.7,
+        "width": 60.5,
+        "height": 60.5
+      },
+      "bow": {
+        "x": 145.2,
+        "y": 231.0,
+        "width": 110.2,
+        "height": 55.1
+      }
+    },
+    "supportedAccessories": [
+      "glasses",
+      "crown",
+      "flower"
+    ],
+    "src": "/images/poses/m9b-v3/bear/glam/mic_cheer.png",
+    "furMask": "/images/poses/m9b-v3/masks/glam-mic_cheer-fur-mask.png",
+    "source": "m9b-prep-v3.2-verified"
   }
 ]

@@ -1,4 +1,6 @@
 import { deriveEnding, deriveFriendships, deriveFriendArc, zoneFriends, encounters, activeStoryRelationship, deriveMission, deriveResult, type DreamState, type FictionalEnding, type FriendStatus, type ZoneFriend, type MissionMemory, type StoryRelationship, type FriendArc } from "./dream";
+import type { AvatarConfig } from "../avatar/config";
+import { resolvePreparedPose } from "../character-playground/pose-assets";
 import type { PersonaId } from "./persona-catalog";
 
 /** Only fictional, catalog-derived moments are retained for the current browser session. */
@@ -6,8 +8,16 @@ export type RunMemory = { runId:number; personaId:PersonaId|null; ending:Fiction
 export type ActivityKind = "connection"|"encounter";
 export type Activity = {kind:ActivityKind; id:string; prompt:string; choices:readonly string[]};
 export type ActivityMemory = {attemptId:string; kind:ActivityKind; id:string; choice:string};
-export type AdventureSession = { runs:RunMemory[]; activities:ActivityMemory[]; activityAchievements:string[]; personas:PersonaId[] };
-export function initialSession():AdventureSession { return {runs:[],activities:[],activityAchievements:[],personas:[]}; }
+export type AdventureSession = { runs:RunMemory[]; activities:ActivityMemory[]; activityAchievements:string[]; personas:PersonaId[]; photos:PhotoMemory[] };
+export type PhotoMemory = { key:string; avatar:AvatarConfig };
+export function initialSession():AdventureSession { return {runs:[],activities:[],activityAchievements:[],personas:[],photos:[]}; }
+/** Store only an eligible fictional capture; identical appearances deduplicate. */
+export function collectPhoto(session:AdventureSession, avatar:AvatarConfig):AdventureSession {
+ if(!resolvePreparedPose(avatar,"wave_empty").asset && !resolvePreparedPose(avatar,"stand").asset) return session;
+ const key=[avatar.outfit,avatar.fur,avatar.expression,avatar.accessory].join("|");
+ if(session.photos.some(photo=>photo.key===key)) return session;
+ return {...session,photos:[...session.photos,{key,avatar:{...avatar}}]};
+}
 const fictionalMajors:Record<ZoneFriend["id"],string>={pim:"เครื่องกล",khao:"เคมี",note:"ไฟฟ้า",ton:"โยธา",mek:"สิ่งแวดล้อม",prae:"อุตสาหการ"};
 /** Deterministic rotation through approved fictional people or existing encounters. */
 export function activityForSeed(kind:ActivityKind,seed:number):Activity {

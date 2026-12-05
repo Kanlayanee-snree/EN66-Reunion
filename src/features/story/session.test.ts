@@ -76,3 +76,26 @@ describe("in-memory adventure collection",()=>{
     expect(collectRun(one,initialDream(),2).runs).toHaveLength(2);
   });
 });
+
+it('retains immutable, deduplicated fictional photo captures through later session changes', async()=>{
+ const {collectPhoto}=await import('./session');
+ const {initialAvatar}=await import('../avatar/config');
+ const avatar:import('../avatar/config').AvatarConfig={...initialAvatar,fur:'cream'};
+ const first=collectPhoto(initialSession(),avatar);
+ avatar.fur='dark';
+ expect(first.photos).toHaveLength(1);
+ expect(first.photos[0].avatar.fur).toBe('cream');
+ expect(collectPhoto(first,{...initialAvatar,fur:'cream'}).photos).toHaveLength(1);
+ expect(collectRun(first,initialDream(),2).photos).toEqual(first.photos);
+ expect(JSON.stringify(first)).not.toContain('planning');
+});
+
+it('keeps Food Zone actions separate from saved food and drink planning answers',()=>{
+ const planning={food:['อาหารไทย'],drinks:['น้ำเปล่า']};
+ for(const choice of ['แบ่งขนมกับเพื่อน','ดูเมนูก่อน']) {
+  const state=chooseZoneAction(visitZone({...initialDream(),planning},'Food Zone'),'Food Zone',choice);
+  expect(state.planning).toEqual(planning);
+  expect(state.story.zoneActions['Food Zone']).toBe(choice);
+  expect(startReplay(state).planning).toEqual(planning);
+ }
+});

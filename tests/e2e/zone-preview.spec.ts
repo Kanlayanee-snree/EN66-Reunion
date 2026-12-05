@@ -8,7 +8,10 @@ test("six zones reach separate resolutions without saving preferences",async({pa
     await page.getByRole('button',{name:'เข้าไปดู'}).click();await expect(encounter).toHaveAttribute('data-zone-beat','setup');
     await page.getByRole('button',{name:'เลือกว่าจะทำอะไร'}).click();await expect(encounter).toHaveAttribute('data-zone-beat','choice');
     await page.getByRole('button',{name:action,exact:true}).click();await expect(encounter).toHaveAttribute('data-zone-beat','consequence');
-    await expect(encounter.locator('.zone-visual')).toBeVisible();
+    if(zone === 'Food Zone') {
+      await expect(encounter.locator('.zone-stage-frame')).toHaveAttribute('data-scene-environment','Food Zone');
+      await expect(encounter.locator('.zone-cast-npc')).toHaveAttribute('src', /khao\/share_dessert\.png/);
+    } else await expect(encounter.locator('.zone-visual')).toBeVisible();
     if(zone==='Dance Floor') { await expect(page.getByRole('button',{name:'เก็บช่วงเวลานี้'})).toBeDisabled(); await page.getByRole('button',{name:'อยู่ตรงนี้สักครู่'}).click(); }
     await page.getByRole('button',{name:'เก็บช่วงเวลานี้'}).click();await expect(encounter).toHaveAttribute('data-zone-beat','resolution');
     if(zone==='Photobooth') { await expect(page.locator('.zone-photo-unavailable')).toBeVisible(); await expect(page.locator('.zone-camera figure img')).toHaveCount(0); }

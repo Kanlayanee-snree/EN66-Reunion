@@ -114,13 +114,13 @@ test("local registration, dressing room and guest pass", async ({ page }, info) 
   await page.getByLabel(/เลขท้ายรหัสนักศึกษา/).fill("0012");
   await next.click();
   await page.getByRole("button", { name: "ข้ามบทสนทนา" }).click();
-  await page.locator(".avatar-base").evaluate(async (image: HTMLImageElement) => image.decode());
+  await expect(page.locator(".avatar-render")).toHaveAttribute("data-avatar-renderer", "prepared-complete-pose");
   const avatarSamples:{label:string; markup:string}[]=[];
   async function captureAvatar(label:string) { if (info.project.name === "desktop-chrome") avatarSamples.push({label,markup:await page.locator(".avatar-render").evaluate(element=>element.outerHTML)}); }
   for (const [index,fur] of ["น้ำตาลอ่อน","ครีม","น้ำตาลเข้ม","เทา"].entries()) {
     await page.getByRole("button", {name:fur,exact:true}).click();
-    const filters=await page.locator(".avatar-render").evaluate(element=>({base:getComputedStyle(element.querySelector(".avatar-base")!).filter,arms:getComputedStyle(element.querySelector(".avatar-arm-occlusion")!).filter}));
-    expect(filters.arms).toBe(filters.base);
+    await expect(page.locator(".avatar-render")).toHaveAttribute("data-avatar-renderer", "prepared-complete-pose");
+    if (index > 0) await expect(page.locator('.avatar-render [data-layer="fur"]')).toBeVisible();
     await captureAvatar(`สีขน: ${fur}`);
     await page.screenshot({path:`screenshots/${screenshotPrefix}continuation-fur-${index}-${info.project.name}.png`,fullPage:true});
   }

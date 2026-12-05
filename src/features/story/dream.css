@@ -1774,6 +1774,185 @@
 .travel-preview-page .travel-environment-friends { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
 .travel-preview-page:has(.travel-environment-friends) .dream-card { width:min(100%,32rem); }
 @media(max-width:700px) {
- .dream-screen:has(.travel-environment-friends) { background-size:auto 100svh; background-position:80% top; background-repeat:no-repeat; background-color:#292543; }
- .travel-preview-page:has(.travel-environment-friends) .travel-preview-layout { padding-top:34vh; }
+ .dream-screen:has(.travel-environment-friends) { background-size:auto 56svh; background-position:82% top; background-repeat:no-repeat; background-color:#292543; }
+ .travel-preview-page:has(.travel-environment-friends) .travel-preview-layout,
+ .dream-screen.m3-travel:has(.travel-environment-friends) .dream-layout { padding-top:46vh; }
+ .dream-screen.m3-travel:has(.travel-environment-friends) .travel-environment-friends { min-height:1rem; }
 }
+
+/* M9A.4 shared complete-pose character and reviewed human NPC integration */
+.scene-prepared-bear { display:block; width:auto; height:100%; max-width:100%; filter:drop-shadow(0 6px 10px rgba(17,13,35,.48)); }
+.planning-board { position:relative; }
+.planning-character { display:flex; justify-content:flex-end; align-items:flex-end; height:clamp(7.5rem,18vw,11rem); margin:-.25rem .25rem -.5rem auto; pointer-events:none; }
+.travel-character { position:absolute; bottom:4%; z-index:2; pointer-events:none; display:flex; align-items:flex-end; }
+.travel-character-public { left:clamp(6%,12%,18%); height:clamp(9rem,26vw,15rem); }
+.travel-character-friends { left:clamp(4%,8%,12%); height:clamp(7rem,18vw,12rem); }
+.food-table { position:relative; display:flex; align-items:flex-end; justify-content:center; gap:.5rem; }
+.dining-character { flex:none; height:clamp(7.5rem,16vw,10.5rem); pointer-events:none; }
+.beverage-surface { position:relative; display:flex; align-items:flex-end; justify-content:center; gap:.5rem; padding:.5rem .5rem 0; }
+.beverage-character { flex:none; height:clamp(8rem,18vw,11.5rem); pointer-events:none; }
+.zone-cast-layer { position:absolute; inset:0; z-index:2; display:flex; align-items:flex-end; justify-content:center; gap:clamp(.75rem,3vw,2.2rem); padding:0 8% 3%; pointer-events:none; }
+.zone-cast-bear { height:56%; width:auto; max-width:40%; filter:drop-shadow(0 6px 10px rgba(17,13,35,.55)); }
+.zone-cast-npc { height:76%; width:auto; max-width:44%; object-fit:contain; filter:drop-shadow(0 6px 10px rgba(17,13,35,.55)); }
+.zone-visual { z-index:3; }
+.zone-photo-unavailable { margin:auto 1rem .75rem; padding:.45rem .95rem; border-radius:999px; background:rgba(31,27,56,.92); border:1px solid #f4ca83; color:#fff0d9; font-size:.88rem; }
+.zone-photo-strip { display:flex; flex-direction:column; align-items:center; gap:.35rem; padding:.55rem .65rem .5rem; background:#fff6e8; color:#292543; border-radius:.55rem; box-shadow:0 10px 24px rgba(17,13,35,.65); border:2px solid #f4ca83; max-width:min(86%,240px); }
+.zone-photo-strip-frame { width:100%; aspect-ratio:4/3; display:flex; align-items:flex-end; justify-content:center; gap:.45rem; padding:.4rem .5rem .2rem; background:linear-gradient(180deg,#3a3260,#292543); border-radius:.3rem; overflow:hidden; }
+.zone-photo-bear { height:84%; width:auto; max-width:46%; }
+.zone-photo-npc { height:94%; width:auto; max-width:48%; object-fit:contain; }
+.zone-photo-caption { margin:0; font-size:.76rem; font-weight:700; color:#292543; text-align:center; }
+@media(max-width:700px) {
+ .planning-character { height:6.5rem; }
+ .travel-character-public { height:8.5rem; left:6%; }
+ .travel-character-friends { display:none; }
+ .dining-character, .beverage-character { height:6.5rem; }
+ .zone-cast-bear { height:52%; }
+ .zone-cast-npc { height:72%; }
+}
+
+/* Exploration owns its single environment; actors and controls are separate layers. */
+.dream-zone-active .dream-layout-staged { display:block; width:100%; max-width:none; }
+.dream-zone-active .dream-layout-staged .scene-stage { min-height:0; display:block; }
+.dream-zone-active .scene-atmosphere, .dream-zone-active .scene-foreground { display:none; }
+.dream-zone-active .scene-world-objects { width:100%; max-width:none; }
+.zone-experience { position:relative; width:100%; }
+.zone-stage-frame { min-height:clamp(26rem,72vh,54rem); border:0; border-radius:0; box-shadow:none; background-size:cover; background-position:center; }
+.zone-cast-layer { padding:0 15% 7%; justify-content:flex-end; gap:clamp(.5rem,2vw,2rem); }
+.zone-cast-bear { height:40%; max-width:24%; filter:drop-shadow(0 5px 4px #29254380); }
+.zone-cast-npc { height:50%; max-width:23%; filter:drop-shadow(0 5px 4px #29254380); }
+.scene-world-objects .zone-beat-content { position:absolute; left:clamp(1rem,3vw,3rem); bottom:1.5rem; width:min(24rem,35%); padding:1rem; background:#292543ed; }
+.zone-beat-content button { margin:.375rem .5rem .375rem 0; }
+.zone-photo-strip-frame { background: url('/images/phase3/zone-photo.png') 72% 48% / cover no-repeat; }
+.zone-camera-complete { background:transparent; animation:none; }
+.zone-camera-complete .zone-photo-strip { max-width:min(55%,360px); transform:rotate(-3deg); }
+@media(max-width:700px) {
+ .zone-stage-frame { min-height:55svh; background-position:70% center; }
+ .zone-cast-layer { padding:0 8% 8%; justify-content:center; }
+ .zone-cast-bear { height:43%; max-width:38%; }
+ .zone-cast-npc { height:52%; max-width:38%; }
+ .scene-world-objects .zone-beat-content { position:relative; left:auto; bottom:auto; width:100%; border-radius:0 0 1rem 1rem; }
+ .zone-beat-content button { margin:.4rem .5rem .4rem 0; }
+ .zone-camera-complete .zone-photo-strip { max-width:70%; }
+}
+.dream-zone-active { padding:0; background:#292543; }
+.dream-zone-active .dream-header { position:absolute; top:1rem; left:1rem; right:1rem; z-index:5; }
+.dream-zone-active .dream-layout { margin:0; }
+.zone-cast-layer { padding-right:25%; }
+@media(max-width:700px) {
+ .zone-cast-layer { padding-right:27%; padding-left:3%; }
+ .dream-screen:has(.travel-environment-friends) { background-size:100% auto; background-position:center top; }
+ .travel-preview-page:has(.travel-environment-friends) .travel-preview-layout,
+ .dream-screen.m3-travel:has(.travel-environment-friends) .dream-layout { padding-top:min(34vh,58vw); }
+}
+@media(min-width:701px) { .dream-zone-active .zone-stage-frame { min-height:100svh; } }
+.zone-camera-count { display:grid; place-items:center; }
+.zone-camera-count span { grid-area:1 / 1; opacity:0; animation:photo-count .34s linear both; }
+.zone-camera-count span:nth-child(2) { animation-delay:.34s; }
+.zone-camera-count span:nth-child(3) { animation-delay:.68s; }
+@keyframes photo-count { 0%, 95% { opacity:1; } 100% { opacity:0; } }
+@media(prefers-reduced-motion:reduce) { .zone-camera-count { display:none; } .zone-camera-count span { animation:none; } }
+@media(min-width:701px) { .zone-cast-layer { padding-right:33%; } }
+@media(max-width:700px) { .travel-preview-page:has(.travel-environment-friends) .travel-preview-layout { padding-top:min(12vh,28vw); } }
+/* M9B V2 independent booth foregrounds and blank photographic print. */
+.booth-camera-fg,.booth-chest-fg { position:absolute; z-index:3; width:auto; object-fit:contain; pointer-events:none; }
+.booth-camera-fg { left:1%; bottom:2%; height:43%; }
+.booth-chest-fg { right:1%; bottom:2%; height:24%; }
+.zone-experience:has(.booth-camera-fg) .zone-cast-layer { justify-content:center; padding:0 10% 10%; }
+.zone-camera-complete:has(.zone-photo-strip) { inset:0; background:#292543; }
+.zone-camera-complete .zone-photo-strip { position:relative; width:min(100%,1000px); max-width:none; aspect-ratio:1376 / 768; padding:0; border:0; border-radius:0; box-shadow:none; transform:none; background:url('/images/phase3/m9b-v2/photobooth-tabletop-print.png') center / 100% 100% no-repeat; }
+.zone-photo-strip-frame { position:absolute; left:36.92%; top:21.09%; width:26.02%; height:48.18%; aspect-ratio:auto; padding:0; background:url('/images/phase3/m9b-v2/photobooth-backdrop-clean.png') center / cover; border-radius:0; }
+.memory-photo { position:relative; height:20rem; }
+.memory-photo .zone-camera { position:absolute; inset:0; }
+@media(max-width:700px) { .booth-camera-fg {height:32%;} .booth-chest-fg {height:17%;} .zone-experience:has(.booth-camera-fg) .zone-cast-layer {padding:0 8% 12%;} .zone-camera-complete .zone-photo-strip {max-width:none;} }
+.zone-stage-frame > .booth-camera-fg,.zone-stage-frame > .booth-chest-fg { width:auto; max-height:none; max-width:35%; }
+.zone-stage-frame > .booth-camera-fg { height:43%; }
+.zone-stage-frame > .booth-chest-fg { height:24%; }
+@media(max-width:700px) { .zone-stage-frame > .booth-camera-fg {height:32%;} .zone-stage-frame > .booth-chest-fg {height:17%;} }
+.scene-world-objects .zone-beat-content { z-index:4; }
+/* Zone-specific presentation: authored poses remain still; only light changes. */
+.zone-experience[data-zone-kind="Karaoke"] .zone-stage-frame { background-position:70% center; }
+.zone-experience[data-zone-kind="Dance Floor"] .zone-stage-frame { background-position:center; }
+.zone-experience[data-zone-kind="Karaoke"] .zone-cast-layer { justify-content:flex-end; padding-right:20%; padding-bottom:15%; }
+.zone-experience[data-zone-kind="Dance Floor"] .zone-cast-layer { justify-content:center; padding:0 10% 12%; }
+.activity-light { position:absolute; inset:0; pointer-events:none; z-index:1; }
+.activity-light-sing { background:radial-gradient(ellipse at 75% 52%,#f4ca8344,transparent 38%); }
+.activity-light-dance { background:radial-gradient(ellipse at 50% 85%,#f4ca8355,transparent 45%); animation:activity-light 2s ease-in-out infinite alternate; }
+.activity-light-listen { background:linear-gradient(90deg,#29254322,transparent 60%); }
+.activity-art-missing { position:absolute; z-index:4; right:1rem; bottom:1rem; padding:.5rem .75rem; background:#292543ed; border-radius:.5rem; }
+.zone-experience[data-zone-kind="Karaoke"] .zone-actions, .zone-experience[data-zone-kind="Dance Floor"] .zone-actions { gap:.85rem; }
+.zone-experience[data-zone-kind="Karaoke"] .zone-beat-content > button:not(.zone-return-btn), .zone-experience[data-zone-kind="Dance Floor"] .zone-beat-content > button:not(.zone-return-btn) { min-width:min(100%,18rem); }
+@keyframes activity-light { from {opacity:.35} to {opacity:1} }
+@media(prefers-reduced-motion:reduce) { .activity-light { animation:none; } }
+@media(max-width:700px) { .zone-experience[data-zone-kind="Karaoke"] .zone-cast-layer, .zone-experience[data-zone-kind="Dance Floor"] .zone-cast-layer { justify-content:center; padding:0 8% 10%; } }
+/* Hide placeholder equalizer and beam shapes; use the environment lighting layer. */
+.zone-music i,.zone-dance i { display:none; }
+@media(min-width:701px) { .zone-experience[data-zone-kind="Karaoke"] .zone-cast-layer { transform:translateY(-16%); } }
+/* M9D.3: the existing table and lounge art remain the primary scenery. */
+.zone-experience[data-zone-kind="Game Zone"] .zone-stage-frame { background-position:center; }
+.zone-experience[data-zone-kind="Chill Zone"] .zone-stage-frame { background-position:58% center; }
+.zone-experience[data-zone-kind="Game Zone"] .zone-cast-layer { justify-content:center; padding:0 8% 11%; }
+.zone-experience[data-zone-kind="Chill Zone"] .zone-cast-layer { justify-content:center; padding:0 10% 12%; }
+.zone-bridge span { display:none; }
+.zone-window { background:none; }
+.activity-light-build { background:radial-gradient(ellipse at 50% 58%,#f4ca8330,transparent 35%); animation:activity-light 2s ease-in-out infinite alternate; }
+.activity-light-cheer { background:radial-gradient(ellipse at 62% 42%,#a99bd52b,transparent 40%); }
+.activity-light-rest { background:linear-gradient(110deg,#29254322,transparent 65%); }
+.activity-light-chat { background:radial-gradient(ellipse at 57% 48%,#f4ca8325,transparent 38%); }
+.zone-experience:is([data-zone-kind="Game Zone"],[data-zone-kind="Chill Zone"]) .zone-actions { gap:.85rem; }
+.zone-experience:is([data-zone-kind="Game Zone"],[data-zone-kind="Chill Zone"]) .zone-beat-content > button:not(.zone-return-btn) { min-width:min(100%,18rem); }
+@media(prefers-reduced-motion:reduce) { .activity-light { animation:none; } }
+/* Food Zone retains its buffet backdrop; no floating duplicate dishes. */
+.zone-experience[data-zone-kind="Food Zone"] .zone-cast-layer { justify-content:center; padding:0 9% 10%; }
+.zone-experience[data-zone-kind="Food Zone"] .zone-actions { gap:.85rem; }
+.zone-experience[data-zone-kind="Food Zone"] .zone-beat-content > button:not(.zone-return-btn) { min-width:min(100%,18rem); }
+/* Keep the karaoke cast clear of the baked-in foreground table on narrow screens. */
+@media(max-width:700px) { .zone-experience[data-zone-kind="Karaoke"] .zone-cast-layer { padding-left:2%; padding-right:38%; } }
+/* V3.1 uses the source image's coordinate system for its registered foreground. */
+.zone-registered-stage { position:absolute; inset:0; width:100%; height:100%; z-index:2; pointer-events:none; }
+.zone-registered-bear { width:100%; height:100%; display:flex; justify-content:center; align-items:end; }
+.zone-registered-bear svg { width:auto; height:100%; max-width:100%; }
+.zone-experience[data-zone-kind="Chill Zone"][data-zone-seated="true"] .zone-stage-frame { background-position:right center; }
+.travel-registered-stage { position:absolute; inset:0; width:100%; height:100%; z-index:2; pointer-events:none; }
+/* Registered room art retains its own source coordinates; the calendar remains interactive below. */
+.dream-screen.dream-scene-0:has(.planning-registered-scene) { background-image:linear-gradient(180deg,#1f1a36 0%,#2d254d 58%,#1e1934 100%); }
+.planning-registered-scene { display:block; width:100%; height:auto; max-height:22rem; border-radius:.85rem; margin:0 0 .75rem; border:1px solid rgba(244,202,131,.38); box-shadow:0 10px 26px rgba(15,11,30,.5); }
+.planning-fallback-avatar, .planning-fallback-avatar .avatar-render { width:100%; height:100%; }
+@media(max-width:700px) {
+ .planning-registered-scene { max-height:13.5rem; margin-bottom:.55rem; }
+ .planning-note { padding:.5rem .7rem; font-size:.86rem; }
+ .planning-paper { padding:.7rem; }
+ .scene-world-objects .interaction-days { gap:.45rem; }
+ .scene-world-objects .interaction-days button { min-height:44px; padding:.45rem .6rem; font-size:.9rem; }
+}
+
+/* M10 Collectible Personality Cards: persona illustration is the hero centerpiece. */
+.persona-collectible { position:relative; display:grid; grid-template-columns:minmax(220px,280px) minmax(0,1fr); gap:1.25rem; align-items:center; padding:1.25rem; border-radius:1.15rem; background:linear-gradient(145deg,#3a3164 0%,#282246 65%,#1e1936 100%); border:2px solid #f4ca83; box-shadow:0 14px 32px rgba(14,10,28,.55), inset 0 0 0 4px rgba(244,202,131,.14); }
+.persona-hero-stage { position:relative; display:flex; align-items:flex-end; justify-content:center; gap:.65rem; padding:.4rem; }
+.persona-hero-medallion { width:clamp(148px,19vw,190px); height:clamp(148px,19vw,190px); flex:none; border-radius:50%; padding:5px; background:linear-gradient(135deg,#f4ca83,#d8a85b,#fff0d9); box-shadow:0 0 28px rgba(244,202,131,.35); display:grid; place-items:center; }
+.persona-hero-medallion .persona-portrait { width:100%; height:100%; border-radius:50%; border:3px solid #292543; }
+.persona-hero-fallback { width:148px; height:148px; border-radius:50%; display:grid; place-items:center; font-size:3rem; color:#f4ca83; background:#292543; border:2px solid #f4ca83; }
+.persona-companion-badge { position:relative; flex:none; width:62px; height:93px; padding:.2rem; border-radius:.65rem; background:rgba(34,29,59,.92); border:1.5px solid #f4ca83; box-shadow:0 6px 14px rgba(15,11,30,.55); }
+.persona-companion-badge .avatar-render { width:100%; height:100%; }
+.persona-body { display:flex; flex-direction:column; gap:.45rem; }
+.persona-kicker { color:#f4ca83; letter-spacing:.04em; font-weight:700; font-size:.78rem; }
+.persona-collectible h2 { margin:0; font-size:clamp(1.45rem,2.8vw,2rem); color:#fff0d9; }
+.persona-desc { margin:0; font-size:1rem; line-height:1.55; color:#f6e8d4; }
+.persona-chips, .persona-evidence, .persona-moments { margin:0; font-size:.88rem; color:#d8cce8; }
+.persona-details { margin-top:.2rem; padding:.5rem .75rem; border-radius:.65rem; background:rgba(24,20,44,.55); border:1px solid rgba(169,155,213,.3); }
+@media(max-width:700px) {
+ .persona-collectible { grid-template-columns:1fr; text-align:center; padding:1rem; gap:.85rem; }
+ .persona-hero-medallion { width:156px; height:156px; }
+ .persona-companion-badge { width:56px; height:84px; }
+ .persona-details { text-align:left; }
+}
+
+/* M10 Share Export Format Switcher (4:5 Feed / 9:16 Story) */
+.share-format-toggle { display:flex; flex-wrap:wrap; gap:.6rem; margin:.6rem 0 .85rem; }
+.share-format-toggle button { min-height:44px; padding:.45rem .9rem; border-radius:.65rem; border:1.5px solid #a99bd5; background:#3a3164; color:#fff0d9; font:inherit; cursor:pointer; }
+.share-format-toggle button[aria-pressed="true"] { background:#f4ca83; color:#292543; border-color:#f4ca83; font-weight:700; }
+.result-share[data-export-format="4:5"] { max-width:340px; aspect-ratio:4 / 5; margin:0 auto 1rem; display:flex; flex-direction:column; justify-content:space-between; padding:1rem; border:2px solid #f4ca83; border-radius:1rem; background:linear-gradient(155deg,#4e4478,#292543 60%,#1e1934); }
+.result-share[data-export-format="9:16"] { max-width:270px; aspect-ratio:9 / 16; margin:0 auto 1rem; display:flex; flex-direction:column; justify-content:space-between; padding:1rem; border:2px solid #f4ca83; border-radius:1rem; background:linear-gradient(155deg,#4e4478,#292543 60%,#1e1934); }
+.result-share-visuals { display:flex; align-items:flex-end; justify-content:center; gap:.65rem; flex:1; padding:.5rem 0; }
+.result-share-persona { width:108px; height:108px; border-radius:50%; padding:3px; background:#f4ca83; flex:none; }
+.result-share-persona .persona-portrait { width:100%; height:100%; border-radius:50%; }
+.result-share-avatar { width:112px; }

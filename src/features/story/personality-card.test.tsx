@@ -11,6 +11,7 @@ describe("fictional personality card",()=>{
     const result=deriveResult(state);
     const html=renderToStaticMarkup(<PersonalityCard name="ตัวอย่าง" avatar={initialAvatar} card={result.personaCard} moments={result.nightRecap.moments} />);
     expect(html).toContain("ภาพ หนูกินงบ");expect(html).toContain("แมวคอแตก");
+    expect(html).toContain('data-persona-focus="hero"');
     expect(html).toContain("นั่งฟังเพลง");expect(html).not.toContain("ต่ายแอบใจเต้น");
   });
   it("shows a neutral fallback and avoids private planning fields",()=>{
