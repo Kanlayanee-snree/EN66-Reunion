@@ -7,10 +7,10 @@ export function readingDelay(text: string, speed: Speed): number {
 export function scenePassage(base:string,extras:readonly (string|null|undefined)[]):string {
   return [base,...extras].filter((part):part is string=>Boolean(part)).join(" ");
 }
-/** Longer passive scene passages retain the same grapheme-based pace with a higher cap. */
+/** Longer passive scene passages retain the same grapheme-based pace without truncating long passages. */
 export function sceneReadingDelay(text:string, speed:Speed):number {
   const count=Array.from(new Intl.Segmenter("th",{granularity:"grapheme"}).segment(text)).length;
-  return Math.round(Math.min(14000,Math.max(1800,1000+count*85))/speed);
+  return Math.round(Math.max(1800,1000+count*85)/speed);
 }
 
 /** One cancellable timer; remaining time is preserved across pause and speed changes. */

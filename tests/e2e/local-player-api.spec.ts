@@ -1,0 +1,71 @@
+import { expect,test } from "@playwright/test";
+import { questions } from "../../src/features/story/dream";
+import { initialAvatar } from "../../src/features/avatar/config";
+import { PrismaClient } from "@prisma/client";
+import { createHash } from "node:crypto";
+
+test.skip(process.env.EN66_API_TEST!=="1","Only runs against the isolated synthetic M16.2 API");
+const origin=process.env.EN66_API_TEST_ORIGIN ?? "http://127.0.0.1:3195";
+test("synthetic API registration, draft and authoritative finalization",async({page,context,browser})=>{
+ await page.goto(origin);
+ const session=await page.evaluate(async()=>await (await fetch("/api/player/session")).json());
+ expect(session.mode).toBe("synthetic-local-only");
+ const cookie=(await context.cookies()).find(item=>item.name==="__Host-en66_session");
+ expect(cookie).toMatchObject({httpOnly:true,secure:true,sameSite:"Strict"});
+ expect(await page.evaluate(()=>document.cookie)).not.toContain("__Host-en66_session");
+ const registration={name:"ทดสอบ",major:"Soft-En",luckyDraw:true,digits:"0042",noticeVersion:"local-synthetic-v1",acknowledged:true};
+ const send=async(path:string,method:string,body:unknown,key?:string)=>page.evaluate(async ({path,method,body,key})=>{
+  const response=await fetch(path,{method,headers:{"content-type":"application/json",...(key?{"idempotency-key":key}:{})},body:JSON.stringify(body)});
+  return {status:response.status,body:await response.json()};
+ },{path,method,body,key});
+ expect((await send("/api/player/registration","POST",registration)).status).toBe(200);
+ expect((await send("/api/player/registration","POST",registration)).status).toBe(200);
+ expect((await send("/api/player/registration","POST",{...registration,digits:"0043"})).status).toBe(409);
+ const create=await send("/api/player/runs","POST",{avatar:initialAvatar});expect(create.status).toBe(200);
+ expect((await send("/api/player/runs","POST",{avatar:initialAvatar})).body.id).toBe(create.body.id);
+ const answers=Object.fromEntries(questions.filter(q=>q.id!=="artist_premium" && q.id!=="suggestions").map(q=>[q.id,q.type==="text"?(q.optional?[]:["ตัวอย่าง"]):[q.options![0]]]));
+ expect((await send(`/api/player/runs/${create.body.id}/finalize`,"POST",{revision:0},"unfinished-test-key")).status).toBe(422);
+ const checkpoint={scene:9,encounterDone:true,relationshipDone:true,replayExplorationDone:false,replayEnergyDone:false};
+ const draft={revision:0,answers,story:{events:[]},avatar:initialAvatar,checkpoint};
+ expect((await send(`/api/player/runs/${create.body.id}`,"PATCH",draft)).body.revision).toBe(1);
+ expect((await send(`/api/player/runs/${create.body.id}`,"PATCH",draft)).status).toBe(409);
+ const secondTab=await context.newPage();await secondTab.goto(origin);
+ expect(await secondTab.evaluate(async({id,payload})=>(await fetch(`/api/player/runs/${id}`,{method:'PATCH',headers:{'content-type':'application/json'},body:JSON.stringify(payload)})).status,{id:create.body.id,payload:draft})).toBe(409);
+ await secondTab.close();
+ await page.reload();
+ const recovered=await page.evaluate(async id=>await (await fetch(`/api/player/runs/${id}`)).json(),create.body.id);
+ expect(recovered.revision).toBe(1);
+ const final=await send(`/api/player/runs/${create.body.id}/finalize`,"POST",{revision:1},"synthetic-test-key");expect(final.status).toBe(200);
+ expect((await send(`/api/player/runs/${create.body.id}/finalize`,"POST",{revision:1},"synthetic-test-key")).body).toEqual(final.body);
+ const result=await page.evaluate(async()=>await (await fetch("/api/player/result")).json());
+ expect(result.scoring.selectedPersonaId).toBe(final.body.selectedPersonaId);
+ expect(JSON.stringify(result)).not.toContain("0042");
+ const replay=await send("/api/player/runs","POST",{avatar:initialAvatar});expect(replay.status).toBe(200);
+ expect(replay.body.id).not.toBe(create.body.id);
+ const replayDraft={revision:0,answers,story:{events:[]},avatar:initialAvatar,fictionalEnergy:["เต้น"],checkpoint:{...checkpoint,replayExplorationDone:true,replayEnergyDone:true}};
+ expect((await send(`/api/player/runs/${replay.body.id}`,"PATCH",{...replayDraft,answers:{...answers,energy:["เต้น"]}})).status).toBe(409);
+ expect((await send(`/api/player/runs/${replay.body.id}`,"PATCH",replayDraft)).body.revision).toBe(1);
+ const replayFinal=await send(`/api/player/runs/${replay.body.id}/finalize`,"POST",{revision:1},"synthetic-replay-key");expect(replayFinal.status).toBe(200);
+ expect((await send(`/api/player/runs/${create.body.id}/finalize`,"POST",{revision:1},"synthetic-test-key")).body).toEqual(final.body);
+ const latest=await page.evaluate(async()=>await (await fetch("/api/player/result")).json());
+ expect(latest.scoring.selectedPersonaId).toBe(replayFinal.body.selectedPersonaId);
+ const popularity=await page.evaluate(async()=>await (await fetch('/api/player/popularity?kind=question&questionId=period')).json());
+ expect(JSON.stringify(popularity)).not.toContain('0042');expect(JSON.stringify(popularity)).not.toContain('ทดสอบ');
+ if(popularity.status==='insufficient_data'){expect(popularity.items).toEqual([]);expect(popularity.respondentTotal).toBeNull();}
+ else expect(popularity.items.every((item:{respondentCount:number})=>item.respondentCount>=5)).toBe(true);
+ expect(await page.evaluate(async()=>(await fetch('/api/player/popularity?kind=question&questionId=budget_max')).status)).toBe(400);
+ const cross=await context.request.post(`${origin}/api/player/registration`,{headers:{origin:"https://evil.example","content-type":"application/json"},data:registration});
+ expect(cross.status()).toBe(403);
+ const privateRun=await send('/api/player/runs','POST',{avatar:initialAvatar});expect(privateRun.status).toBe(200);
+ const otherContext=await browser.newContext();
+ try {const other=await otherContext.newPage();await other.goto(origin);await other.evaluate(async()=>fetch('/api/player/session'));
+  const response=await other.evaluate(async data=>(await fetch('/api/player/registration',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(data)})).status,registration);
+  expect(response).toBe(200);
+  expect(await other.evaluate(async id=>(await fetch(`/api/player/runs/${id}`)).status,privateRun.body.id)).toBe(404);
+ }finally{await otherContext.close();}
+ const dbUrl=process.env.EN66_M162_TEST_DATABASE_URL!;const parsed=new URL(dbUrl);
+ expect(parsed.hostname).toBe('127.0.0.1');expect(parsed.port).toBe('55489');expect(['/en66_m162_test','/en66_m192_test']).toContain(parsed.pathname);
+ const db=new PrismaClient({datasources:{db:{url:dbUrl}}});
+ try {await db.browserSession.update({where:{tokenHash:createHash('sha256').update(cookie!.value).digest('hex')},data:{revokedAt:new Date()}});}finally{await db.$disconnect();}
+ expect(await page.evaluate(async()=>(await fetch('/api/player/result')).status)).toBe(401);
+});

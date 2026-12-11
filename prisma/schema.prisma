@@ -1,0 +1,162 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+model Participant {
+  id String @id @default(uuid()) @db.Uuid
+  major String
+  drawWithdrawn Boolean @default(false)
+  privacyNoticeVersion String?
+  privacyAcknowledgedAt DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  draw DrawEntry?
+  sessions BrowserSession[]
+  runs Playthrough[]
+  accepted AcceptedResponse?
+}
+model DrawEntry {
+  participantId String @id @db.Uuid
+  name String
+  major String
+  digits String @db.Char(4)
+  participant Participant @relation(fields: [participantId], references: [id], onDelete: Cascade)
+}
+model BrowserSession {
+  id String @id @default(uuid()) @db.Uuid
+  participantId String @db.Uuid
+  tokenHash String @unique
+  registrationHash String?
+  expiresAt DateTime
+  revokedAt DateTime?
+  participant Participant @relation(fields: [participantId], references: [id], onDelete: Cascade)
+  @@index([participantId])
+  @@index([expiresAt])
+}
+model QuestionnaireVersion {
+  id String @id
+  contentHash String @unique
+  runs Playthrough[]
+}
+model Playthrough {
+  id String @id @default(uuid()) @db.Uuid
+  participantId String @db.Uuid
+  questionnaireVersionId String
+  seed Int
+  status String @default("draft")
+  kind String?
+  revision Int @default(0)
+  avatar Json
+  state Json
+  score Json?
+  scoreInput Json?
+  scoringVersion String?
+  submittedAt DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  participant Participant @relation(fields: [participantId], references: [id], onDelete: Cascade)
+  questionnaireVersion QuestionnaireVersion @relation(fields: [questionnaireVersionId], references: [id], onDelete: Restrict)
+  accepted AcceptedResponse?
+  operations FinalizationOperation[]
+  @@unique([id, participantId])
+  @@index([participantId, createdAt])
+  @@index([status, kind])
+}
+model AcceptedResponse {
+  participantId String @id @db.Uuid
+  playthroughId String @unique @db.Uuid
+  revision Int @default(1)
+  updatedAt DateTime @updatedAt
+  participant Participant @relation(fields: [participantId], references: [id], onDelete: Cascade)
+  playthrough Playthrough @relation(fields: [playthroughId, participantId], references: [id, participantId], onDelete: Cascade)
+  @@unique([playthroughId, participantId])
+  @@index([updatedAt])
+}
+model FinalizationOperation {
+  playthroughId String @db.Uuid
+  key String
+  requestHash String
+  result Json
+  createdAt DateTime @default(now())
+  playthrough Playthrough @relation(fields: [playthroughId], references: [id], onDelete: Cascade)
+  @@id([playthroughId, key])
+}
+model EventPolicy {
+  id String @id
+  surveyOpenedAt DateTime?
+  actualEndsAt DateTime?
+  cancellationAnnouncedAt DateTime?
+  postponedIndefinitely Boolean @default(false)
+  lifecycle String @default("active")
+  deletionDeadlineAt DateTime?
+  noticeVersion String?
+  updatedAt DateTime @updatedAt
+}
+model Organizer {
+ id String @id @default(uuid()) @db.Uuid
+ username String @unique
+ passwordHash String
+ role String
+ disabled Boolean @default(false)
+ sessions OrganizerSession[]
+ createdAt DateTime @default(now())
+}
+model OrganizerSession {
+ tokenHash String @id
+ organizerId String @db.Uuid
+ expiresAt DateTime
+ revokedAt DateTime?
+ organizer Organizer @relation(fields:[organizerId],references:[id],onDelete:Cascade)
+ @@index([organizerId])
+}
+model RequestLimit {
+ key String @id
+ count Int
+ until DateTime
+}
+model OrganizerAudit {
+ id String @id @default(uuid()) @db.Uuid
+ actorId String @db.Uuid
+ action String
+ createdAt DateTime @default(now())
+}
+model AnswerReview {
+ id String @id @default(uuid()) @db.Uuid
+ questionId String
+ original String
+ label String
+ approved Boolean @default(false)
+ actorId String @db.Uuid
+ updatedAt DateTime @updatedAt
+ @@unique([questionId,original])
+}
+model PublicPublication {
+ id String @id
+ payload Json
+ createdAt DateTime @default(now())
+}
+model RetentionExecution {
+ id String @id
+ actualEndsAt DateTime?
+ deadlineAt DateTime
+ basis String
+ executedAt DateTime @default(now())
+ anonymousTotals Json
+}
+model BrowserBootstrap {
+ tokenHash String @id
+ expiresAt DateTime
+ @@index([expiresAt])
+}
+model AnonymousSnapshot {
+ id String @id
+ payload Json
+}
+model DrawClosure {
+ id String @id
+ reason String
+ closedAt DateTime @default(now())
+}

@@ -1,0 +1,22 @@
+import { captureVisual } from "./artifacts";
+import {test,expect} from '@playwright/test';
+test('planning calendar selects, edits and confirms without a date',async({page},info)=>{
+ await page.goto('/planning-preview');
+ await expect(page.locator('.planning-notification')).toBeVisible();
+ await captureVisual(page, {path:`screenshots/m7-${info.project.name}-notification.png`,fullPage:true});
+ await page.getByRole('button',{name:'เปิดกระดานวางแผน →'}).click();
+ await page.getByRole('button',{name:'หลังสอบ',exact:true}).click();await page.getByRole('button',{name:'ยืนยัน →'}).click();
+ await expect(page.getByText('เลือกวันที่สะดวกมาร่วมงาน')).toBeVisible();
+ await page.getByRole('button',{name:'ศุกร์',exact:true}).click();await page.getByRole('button',{name:'เสาร์',exact:true}).click();
+ await expect(page.getByRole('button',{name:'ศุกร์',exact:true})).toHaveAttribute('aria-pressed','true');
+ await captureVisual(page, {path:`screenshots/m7-${info.project.name}-selected.png`,fullPage:true});
+ await page.getByRole('button',{name:'ยืนยัน →'}).click();
+ const stamp=page.locator('.planning-confirmed');await expect(stamp).toBeVisible();
+ await stamp.evaluate(el=>el.getAnimations().forEach(a=>{a.pause();a.currentTime=0}));await captureVisual(page, {path:`screenshots/m7-${info.project.name}-stamp-before.png`,fullPage:true});
+ await stamp.evaluate(el=>el.getAnimations().forEach(a=>{a.currentTime=175}));await captureVisual(page, {path:`screenshots/m7-${info.project.name}-stamp-during.png`,fullPage:true});
+ await stamp.evaluate(el=>el.getAnimations().forEach(a=>a.finish()));await captureVisual(page, {path:`screenshots/m7-${info.project.name}-stamp-after.png`,fullPage:true});
+ await page.getByRole('button',{name:'แก้วันสะดวก'}).click();await expect(page.getByRole('button',{name:'เสาร์',exact:true})).toHaveAttribute('aria-pressed','true');
+ await page.getByRole('button',{name:'เสาร์',exact:true}).click();await page.getByRole('button',{name:'ยืนยัน →'}).click();
+ await page.getByRole('button',{name:'ไปต่อ →'}).click();await expect(page.locator('.travel-environment')).toBeVisible();
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+});

@@ -1,51 +1,327 @@
 import type { DreamState } from "./dream";
+import {
+  evaluatePersonalityV2,
+  evaluatePersonalityV21,
+  SCORING_V2_VERSION,
+  SCORING_V21_VERSION,
+  type PersonaScoreV2,
+  type ScoringV2Result,
+  type ScoringV21Result,
+} from "./persona-scoring-v2";
 
-/** Stable identifiers are independent from player-facing names. Order breaks ties. */
-export const personas = [
-  {id:"foodie",name:"หนูกินงบ",description:"นักชิมผู้ตามหาเรื่องอร่อยในทุกมุมงาน"},
-  {id:"music",name:"แมวคอแตก",description:"คนรักเสียงเพลงที่เก็บท่อนโปรดไว้ในใจ"},
-  {id:"social",name:"หมึกทุกภาค",description:"นักทักทายที่ชอบเปิดบทสนทนากับเพื่อนใหม่"},
-  {id:"chill",name:"คาปิแบตหมด",description:"นักพักผู้รู้จักจังหวะสบาย ๆ ของตัวเอง"},
-  {id:"adventure",name:"แรคคูนสายลุ้น",description:"นักสำรวจที่อยากรู้ว่ามุมถัดไปมีอะไร"},
-  {id:"creativity",name:"กบสร้างคอนเทนต์",description:"นักสร้างสรรค์ที่มองเห็นเรื่องเล่าผ่านภาพ"},
-  {id:"friendship",name:"หมาเพื่อนเยอะ",description:"เพื่อนคู่คิดที่ชอบแบ่งเวลาให้กัน"},
-  {id:"romance",name:"ต่ายแอบใจเต้น",description:"นักฝันที่เลือกเปิดพื้นที่ให้เรื่องหวานในจินตนาการ"},
-  {id:"leadership",name:"จิ้งจอกนักวางแผน",description:"นักประสานงานที่ช่วยให้ทีมเดินต่อด้วยกัน"},
-  {id:"sentimental",name:"แฮมสเตอร์นักสะสม",description:"นักเก็บความทรงจำที่ให้ค่ากับเรื่องเล็ก ๆ"},
-  {id:"competitive",name:"เพนกวินติดเกม",description:"นักท้าทายที่สนุกกับการลงมือทำภารกิจ"},
-  {id:"wildcard",name:"เป็ดทุกวงการ",description:"นักลองที่สนุกได้หลากหลายมุมของงาน"},
-] as const;
-export type PersonaId=typeof personas[number]["id"];
-export type Persona=typeof personas[number]["name"];
-type ScoredId=Exclude<PersonaId,"wildcard"|"romance">;
-const choices:Record<ScoredId,readonly string[]>={
-  foodie:["อาหารก่อนเลย","ชวนเพื่อนลองชิม","เลือกของว่างอย่างอื่น","ช่วยดูเมนูด้วย","ขอบคุณและเลือกอาหาร","แบ่งขนมกับเพื่อน","ดูเมนูก่อน","แบ่งขนมระหว่างฟังเพลง"],
-  music:["นั่งฟังเพลง","ร้องเพลงกับเพื่อน","ร้องกับเพื่อน","ช่วยเลือกเพลง","ฟังอยู่ข้าง ๆ","ฟังเพลงต่อ","ไปฟังกับเพื่อน","ฟังจากที่นั่ง","ชวนข้าวคุยเรื่องเพลง","ชวนแพรฟังเพลง","นั่งฟังใกล้ฟลอร์"],
-  social:["ชวนเพื่อนนั่งด้วย","ชวนไปด้วยกัน","เพื่อนใหม่","ชวนมานั่งด้วยกัน","ร่วมโต๊ะด้วย","ร่วมกับเพื่อนใหม่","ชวนเพื่อนคุย"],
-  chill:["นั่งพักเงียบ ๆ","นั่งพักสักครู่","ขอพักเงียบ ๆ ก่อน","เลือกมุมเงียบ","พักก่อน","ขอพักเงียบ ๆ","พักดูอยู่ข้าง ๆ","นั่งดูเงียบ ๆ"],
-  adventure:["สำรวจต่อ","แวะโซนอื่น","ช่วยดูเส้นทางใหม่","ลองเดาด้วยกัน","เดินไปหาที่นั่ง"],
-  creativity:["ถ่ายภาพกับเพื่อน","ถ่ายภาพขนม","ชวนเพื่อนถ่ายภาพ","ดูแสงไฟสักครู่"],
-  friendship:["คุยกับเพื่อนเดิม","ชวนเพื่อนมาพัก","ช่วยเพื่อนเก่า","ร่วมกับเพื่อนเก่า","คุยเบา ๆ กับเพื่อน","ส่งกำลังใจให้ทีม"],
-  leadership:["ช่วยทีมต่างสาขา","ช่วยอ่านแบบให้เพื่อน","อ่านคู่มือให้เพื่อน","ช่วยต้นดูภาพสะพาน"],
-  sentimental:["เล่าเรื่องกับเพื่อน","ฟังเรื่องของเพื่อน","ชมภาพก่อน","ขอชมก่อน"],
-  competitive:["ช่วยต่อสะพาน","ช่วยเพื่อนหาคำใบ้","ช่วยประกอบด้วยกัน","ลองท่าเต้นกับแพร"],
+export {
+  evaluatePersonalityV2,
+  evaluatePersonalityV21,
+  SCORING_V2_VERSION,
+  SCORING_V21_VERSION,
+  type PersonaScoreV2,
+  type ScoringV2Result,
+  type ScoringV21Result,
 };
-export type PersonaScore={id:PersonaId;score:number;evidence:string[]};
-export function scorePersonas(state:DreamState,relationship:"friendship"|"romance"|"quiet"|null):PersonaScore[] {
-  const actions=[...state.story.moments,...Object.values(state.story.zoneActions)];
-  const result=personas.map(({id}):PersonaScore=>{
-    if(id === "romance") return {id,score:relationship === "romance" ? 3 : 0,evidence:relationship === "romance" ? ["ลองทำความรู้จักแบบพิเศษ"] : []};
-    if(id === "wildcard") return {id,score:0,evidence:[]};
-    const evidence=actions.filter(action=>choices[id].includes(action));
-    if(id === "friendship" && relationship === "friendship") return {id,score:evidence.length+3,evidence:["ชวนคุยกันแบบเพื่อน",...evidence]};
-    return {id,score:evidence.length,evidence};
+
+export type PersonaCompatibilityEntry = {
+  readonly id: PersonaId;
+  readonly reason: string;
+};
+
+export type PersonaProfile = {
+  readonly id: PersonaId;
+  readonly animal: string;
+  readonly name: string;
+  readonly tagline: string;
+  readonly description: string;
+  readonly traits: readonly [string, string, string];
+  readonly quote: string;
+  readonly compatibility: {
+    readonly likeMinded: PersonaCompatibilityEntry;
+    readonly complementary: PersonaCompatibilityEntry;
+  };
+};
+
+/** Stable identifiers are independent from player-facing names. Sprite grid order is preserved. */
+export const personas = [
+  {
+    id: "foodie",
+    animal: "Mouse",
+    name: "นักล่าบุฟเฟต์",
+    tagline: "งานจะจบได้ แต่ของกินต้องไม่เหลือ",
+    description:
+      "คุณคือคนที่เชื่อว่าความสุขของงานรวมรุ่นเริ่มต้นจากโต๊ะอาหารที่อุดมสมบูรณ์ ชอบสำรวจเมนูเด็ด ลองชิมของอร่อยใหม่ ๆ และไม่เคยลืมตักเผื่อเพื่อนรอบโต๊ะ ความใส่ใจของคุณอาจไม่ได้พูดออกมาตรง ๆ แต่มักมาในรูปแบบของจานขนมที่ยื่นให้ด้วยรอยยิ้มเสมอ",
+    traits: ["สบาย ๆ", "มีน้ำใจ", "รักความอร่อย"],
+    quote: "แกกินอันนี้ยัง อร่อยมาก!",
+    compatibility: {
+      likeMinded: {
+        id: "chill",
+        reason: "คู่นี้อยู่ด้วยกันแล้วสงบสุขสุด ๆ คนหนึ่งเดินไปตักของอร่อย อีกคนเฝ้าโต๊ะอย่างมั่นคง ไม่มีใครแย่งที่นั่งและไม่มีใครหิวแน่นอน",
+      },
+      complementary: {
+        id: "adventure",
+        reason: "ตัวเปิดจะชวนคุณออกไปลองโซนใหม่ ๆ นอกโต๊ะอาหาร ส่วนคุณก็คอยเติมพลังด้วยของกินให้แก๊งมีแรงลุยได้จนจบคืน",
+      },
+    },
+  },
+  {
+    id: "music",
+    animal: "Cat",
+    name: "นักร้องที่ไม่ได้รับเชิญ",
+    tagline: "เกรดไม่รู้ แต่เนื้อเพลงจำได้ทุกท่อน",
+    description:
+      "แค่ได้ยินอินโทรเพลงโปรดขึ้นมาก็เหมือนมีสปอตไลต์ส่องลงกลางใจ คุณเต็มไปด้วยแพสชันและพลังบวกที่เปลี่ยนวงสนทนาธรรมดาให้กลายเป็นคอนเสิร์ตย่อม ๆ ได้เสมอ ไม่ว่าจะร้องนำหน้าเวทีหรือฮัมเบา ๆ ข้างลำโพง คุณคือคนที่ทำให้ค่ำคืนนี้มีจังหวะน่าจดจำ",
+    traits: ["มีแพสชัน", "สนุกสนาน", "กล้าแสดงออก"],
+    quote: "เพลงนี้ของฉัน!",
+    compatibility: {
+      likeMinded: {
+        id: "wildcard",
+        reason: "พอคุณหยิบไมค์ อีกคนก็พร้อมโดดขึ้นเวทีเป็นแดนเซอร์และคอรัสให้ทันที สองคนนี้อยู่ด้วยกันเมื่อไร บรรยากาศงานไม่มีวันเงียบเหงา",
+      },
+      complementary: {
+        id: "social",
+        reason: "คุณสร้างพลังเสียงบนเวที ส่วนดาวกระจายจะช่วยลากเพื่อนจากทุกโต๊ะมาร่วมร้องคอรัสด้วยกันจนกลายเป็นเพลงชาติประจำรุ่น",
+      },
+    },
+  },
+  {
+    id: "social",
+    animal: "Octopus",
+    name: "ดาวกระจายทุกโต๊ะ",
+    tagline: "มี Connection มากกว่าหน่วยกิต",
+    description:
+      "คุณมีพรสวรรค์ในการเดินทักทายได้ตั้งแต่เพื่อนต่างภาคไปจนถึงคนที่เพิ่งเจอกันครั้งแรกในงานนี้ ความเป็นกันเองและช่างพูดของคุณช่วยละลายความเกร็งให้วงสนทนาไหลลื่นอย่างเป็นธรรมชาติ แค่ไม่กี่นาทีคุณก็เชื่อมคนแปลกหน้าให้กลายเป็นเพื่อนใหม่กันได้แล้ว",
+    traits: ["เข้ากับคนง่าย", "เปิดกว้าง", "ช่างพูด"],
+    quote: "อ้าว แกก็รู้จักคนนี้เหรอ!",
+    compatibility: {
+      likeMinded: {
+        id: "friendship",
+        reason: "คุณเก่งเรื่องเปิดบทสนทนากับคนใหม่ ๆ ส่วนเดอะแบกเก่งเรื่องดูแลคนรอบข้าง พอมารวมกันทุกโต๊ะในงานก็อบอุ่นและไม่มีใครตกหล่น",
+      },
+      complementary: {
+        id: "romance",
+        reason: "สายเชื่อมคอนเนกชันอย่างคุณช่วยเปิดทางและชวนคุยให้บรรยากาศผ่อนคลาย ส่วนนักแอบชอบก็ช่วยเบรกให้คุณสังเกตโมเมนต์น่ารักเล็ก ๆ รอบตัวมากขึ้น",
+      },
+    },
+  },
+  {
+    id: "chill",
+    animal: "Capybara",
+    name: "สายชิลแบต 1%",
+    tagline: "มาปาร์ตี้ แต่ขอมีที่นั่งก่อน",
+    description:
+      "ท่ามกลางความวุ่นวายของคืนรวมรุ่น คุณคือโอเอซิสความสบายใจที่ใคร ๆ ก็อยากมานั่งพักข้าง ๆ คุณไม่จำเป็นต้องวิ่งทุกโซนก็สนุกได้ในจังหวะของตัวเอง เป็นผู้ฟังที่ดี ใจเย็น และรู้วิธีเติมความสุขแบบไม่ต้องเร่งรีบ",
+    traits: ["ใจเย็น", "รักพื้นที่ส่วนตัว", "เข้าใจคนอื่น"],
+    quote: "พวกแกไปเลย เดี๋ยวเฝ้าโต๊ะให้",
+    compatibility: {
+      likeMinded: {
+        id: "foodie",
+        reason: "สองสายสบายที่เข้าใจกันโดยไม่ต้องพูดเยอะ นั่งชิล ๆ ชิมของอร่อยและคุยกันเรื่อยเปื่อยได้ทั้งคืนแบบแบตไม่ลดเลย",
+      },
+      complementary: {
+        id: "sentimental",
+        reason: "ความนิ่งและรับฟังของคุณเข้ากันได้ดีกับคลังความทรงจำ ชวนกันนั่งคุยเรื่องวันวานเงียบ ๆ มุมโต๊ะแล้วอบอุ่นหัวใจอย่างบอกไม่ถูก",
+      },
+    },
+  },
+  {
+    id: "adventure",
+    animal: "Raccoon",
+    name: "ตัวเปิดประจำแก๊ง",
+    tagline: "สมัครก่อน อ่านกติกาทีหลัง",
+    description:
+      "สำหรับคุณ คำว่าเดี๋ยวค่อยดูมักแพ้คำว่าลองเลยตอนนี้เสมอ คุณชอบความตื่นเต้นและประสบการณ์ใหม่ ๆ ที่คาดเดาไม่ได้ มักเป็นคนแรกที่เปลี่ยนไอเดียลอย ๆ ในวงคุยให้กลายเป็นการออกไปลุยจริงแบบไม่ลังเล",
+    traits: ["กล้าลอง", "กระตือรือร้น", "รักอิสระ"],
+    quote: "ลองก่อน ค่อยคิดทีหลัง!",
+    compatibility: {
+      likeMinded: {
+        id: "competitive",
+        reason: "คุณเป็นคนกดสมัครแบบไม่คิดนาน ส่วนตัวตึงสายเกมรับช่วงต่อพาทีมลุยคว้าชัย เคมีสายลุยที่พร้อมสร้างตำนานทุกด่านในงาน",
+      },
+      complementary: {
+        id: "leadership",
+        reason: "คุณจุดประกายไอเดียและกล้าเปิดทางใหม่ ส่วน CEO แห่งโต๊ะจีนช่วยวางแผนเก็บรายละเอียดให้ทุกการผจญภัยจบลงอย่างสวยงามไม่หลุดกรอบ",
+      },
+    },
+  },
+  {
+    id: "creativity",
+    animal: "Frog",
+    name: "ครีเอเตอร์ประจำรุ่น",
+    tagline: "ทุกคนจะได้กินเมื่อถ่ายรูปเสร็จ",
+    description:
+      "สายตาของคุณมองเห็นมุมสวย แสงดี และเรื่องเล่าซ่อนอยู่ในทุกมุมของงาน คุณสนุกกับการออกแบบบรรยากาศ จัดองค์ประกอบภาพ และปั้นโมเมนต์ธรรมดาให้กลายเป็นคอนเทนต์มีสไตล์ที่เพื่อน ๆ ต้องขอเซฟเก็บไว้",
+    traits: ["สร้างสรรค์", "ช่างสังเกต", "มีสไตล์"],
+    quote: "เดี๋ยว ๆ ขอถ่ายใหม่ แสงยังไม่ได้",
+    compatibility: {
+      likeMinded: {
+        id: "wildcard",
+        reason: "คุณมีไอเดียถ่ายภาพและจัดมุมสุดล้ำ ส่วนตัวละครลับพร้อมเป็นแบบและเล่นตามทุกคอนเซปต์แบบไม่มีเขิน ได้รูปไวรัลกลับบ้านแน่นอน",
+      },
+      complementary: {
+        id: "sentimental",
+        reason: "คุณเก็บภาพให้สวยมีสไตล์ ส่วนคลังประวัติศาสตร์เติมเรื่องราวและแคปชันความทรงจำ ทำให้ทุกเฟรมคืนนี้มีทั้งความงามและความหมาย",
+      },
+    },
+  },
+  {
+    id: "friendship",
+    animal: "Dog",
+    name: "เดอะแบกประจำแก๊ง",
+    tagline: "เพื่อนไม่ครบ ไม่กลับ",
+    description:
+      "หัวใจของคุณอยู่ที่การได้เห็นเพื่อนทุกคนมาอยู่พร้อมหน้าและรู้สึกเป็นส่วนหนึ่งของกลุ่ม คุณคอยถามไถ่ เอาใจใส่ความรู้สึก และเป็นคนแรกที่หันกลับมารอเมื่อใครเดินตามไม่ทัน ไม่ใช่เพราะอยากคุมแผน แต่เพราะไม่อยากให้ใครถูกทิ้งไว้ข้างหลัง",
+    traits: ["จริงใจ", "เอาใจใส่", "พึ่งพาได้"],
+    quote: "ครบคนยัง รอเพื่อนก่อน!",
+    compatibility: {
+      likeMinded: {
+        id: "social",
+        reason: "ทั้งคู่รักผู้คนและทำให้บรรยากาศอบอุ่นเป็นกันเอง คุณดูแลใจเพื่อนเก่าอย่างแน่นแฟ้น ส่วนดาวกระจายช่วยต้อนรับเพื่อนใหม่เข้าวงได้อย่างแนบเนียน",
+      },
+      complementary: {
+        id: "leadership",
+        reason: "คุณคอยดูแลความรู้สึกและพลังใจของทุกคน ส่วน CEO ช่วยจัดตารางและประสานงานให้ราบรื่น เป็นคู่หูที่ทำให้แก๊งรอดได้ทุกสถานการณ์",
+      },
+    },
+  },
+  {
+    id: "romance",
+    animal: "Rabbit",
+    name: "นักแอบชอบมืออาชีพ",
+    tagline: "มางานเพราะเพื่อน ส่วนเขาคือผลพลอยได้",
+    description:
+      "คุณเป็นคนละเอียดอ่อน ช่างสังเกต และให้ค่ากับความเชื่อมโยงที่ลึกซึ้งมากกว่าเสียงดังรอบข้าง ท่ามกลางแสงไฟงานรวมรุ่น คุณมักจับสังเกตจังหวะน่ารักเล็ก ๆ และเปิดพื้นที่ให้เรื่องชวนใจเต้นในแบบที่นุ่มนวลและจริงใจ",
+    traits: ["ละเอียดอ่อน", "โรแมนติก", "ช่างสังเกต"],
+    quote: "ไม่ได้มองเขา มองไฟข้างหลัง!",
+    compatibility: {
+      likeMinded: {
+        id: "sentimental",
+        reason: "สองสายละมุนที่เก็บรายละเอียดเก่งพอ ๆ กัน คุยกันเรื่องความรู้สึกและโมเมนต์ชวนยิ้มในอดีตได้ยาวแบบเข้าใจกันทุกประโยค",
+      },
+      complementary: {
+        id: "social",
+        reason: "เมื่อคุณยังเขิน ๆ ไม่กล้าเดินเข้าไปทัก ดาวกระจายจะเป็นปีกคอยชงและเปิดวงคุยให้อย่างเนียนที่สุดในงาน",
+      },
+    },
+  },
+  {
+    id: "leadership",
+    animal: "Fox",
+    name: "CEO แห่งโต๊ะจีน",
+    tagline: "ไม่มีใครแต่งตั้ง แต่มีแผนงานพร้อมแล้ว",
+    description:
+      "เมื่อสถานการณ์เริ่มวุ่นวายหรือแผนเริ่มหลุดกรอบ คุณคือคนที่มองเห็นภาพรวมและหยิบชิ้นส่วนมาเรียงใหม่ให้เดินต่อได้ทันที คุณสนุกกับการแก้ปัญหา ประสานงานให้ทีมลงตัว และทำให้ทุกคนมั่นใจว่าคืนนี้จะผ่านไปอย่างราบรื่น",
+    traits: ["นักวางแผน", "มีภาวะผู้นำ", "แก้ปัญหาเก่ง"],
+    quote: "โอเค สรุป Action Item นะทุกคน",
+    compatibility: {
+      likeMinded: {
+        id: "friendship",
+        reason: "คุณวางโครงสร้างและทิศทางให้ทีมเดินหน้า ส่วนเดอะแบกคอยเชื่อมใจคนในกลุ่มให้พร้อมเดินไปด้วยกัน เป็นทีมเวิร์กที่ลงตัวสุด ๆ",
+      },
+      complementary: {
+        id: "adventure",
+        reason: "ตัวเปิดช่วยพาคุณออกจากตารางที่เป๊ะเกินไปให้ได้สนุกกับเรื่องไม่คาดฝัน ส่วนคุณก็ช่วยกันไม่ให้แผนบ้าบิ่นหลุดโลกจนเกินแก้",
+      },
+    },
+  },
+  {
+    id: "sentimental",
+    animal: "Hamster",
+    name: "คลังประวัติศาสตร์ประจำรุ่น",
+    tagline: "ทุกคนลืมเรื่องนั้นแล้ว ยกเว้นคุณ",
+    description:
+      "คุณคือผู้เก็บรักษาเรื่องเล่าสมัยเรียนที่ไม่มีอยู่ในสไลด์ไหน แต่น่าจดจำที่สุดในใจเพื่อน ๆ คุณซาบซึ้งกับช่วงเวลาที่ได้กลับมาเจอกัน ให้ความสำคัญกับความหมายเบื้องหลังภาพเก่า และทำให้ทุกคนนึกออกว่าทำไมรุ่นนี้ถึงพิเศษ",
+    traits: ["ใส่ใจ", "ช่างจดจำ", "อบอุ่น"],
+    quote: "จำตอนปีหนึ่งได้ปะ...",
+    compatibility: {
+      likeMinded: {
+        id: "romance",
+        reason: "ทั้งคู่ให้ความสำคัญกับรายละเอียดเล็ก ๆ ที่คนอื่นมองข้าม อยู่ด้วยกันแล้วเหมือนได้เปิดอัลบั้มภาพความทรงจำที่อบอุ่นที่สุดของคืนนี้",
+      },
+      complementary: {
+        id: "creativity",
+        reason: "คุณมีคลังเรื่องราวในความทรงจำ ส่วนครีเอเตอร์ช่วยถ่ายทอดออกมาเป็นภาพและโมเมนต์ใหม่ที่พร้อมเก็บไว้เล่าต่ออีกสิบปี",
+      },
+    },
+  },
+  {
+    id: "competitive",
+    animal: "Penguin",
+    name: "ตัวตึงสายเกม",
+    tagline: "เล่นขำ ๆ ได้ แต่ต้องชนะ",
+    description:
+      "ไม่ว่าจะเป็นเกมต่อสะพานกระดาษหรือมินิเกมหน้าเวที คุณพร้อมโหมดจริงจังเสมอด้วยความมุ่งมั่นและรักความท้าทาย คุณสนุกกับการวางกลยุทธ์ แก้โจทย์ให้เฉียบกว่าเดิม และปลุกไฟให้เพื่อนร่วมทีมอยากสู้ไปด้วยกันจนจบตา",
+    traits: ["มุ่งมั่น", "ไม่ยอมแพ้", "รักการแข่งขัน"],
+    quote: "อีกตาเดียว เมื่อกี้ยังไม่เอาจริง",
+    compatibility: {
+      likeMinded: {
+        id: "adventure",
+        reason: "คู่หูสายท้าทายที่ไม่เคยถอยเมื่อเห็นด่านใหม่ คนหนึ่งชวนเปิดเกม อีกคนวางแผนเอาชนะ เล่นด้วยกันกี่รอบก็มันส์ไม่มีแผ่ว",
+      },
+      complementary: {
+        id: "music",
+        reason: "เวลาคุณโฟกัสเกมจนลืมพัก นักร้องประจำรุ่นจะดึงคุณมาปลดปล่อยความตึงด้วยเสียงเพลงและเสียงหัวเราะให้คืนนี้ครบรสยิ่งขึ้น",
+      },
+    },
+  },
+  {
+    id: "wildcard",
+    animal: "Duck",
+    name: "ตัวละครลับประจำงาน",
+    tagline: "อยู่ทุกโต๊ะ เล่นทุกเกม โผล่ทุกภาพ",
+    description:
+      "คุณคือคนที่ปรับตัวเก่งจนไม่มีกรอบไหนจำกัดความสนุกของคุณได้ ช่วงหนึ่งอาจนั่งคุยชิล ๆ อยู่ริมห้อง อีกห้านาทีอาจไปโผล่หน้าเวทีหรือช่วยเพื่อนต่อสะพานกระดาษ ความรอบด้านและยืดหยุ่นทำให้ทุกกลุ่มดีใจเสมอที่มีคุณร่วมวง",
+    traits: ["ยืดหยุ่น", "รอบด้าน", "คาดเดายาก"],
+    quote: "มีอะไรอีกมั้ย ไปหมด!",
+    compatibility: {
+      likeMinded: {
+        id: "creativity",
+        reason: "สองสายจินตนาการที่พร้อมทดลองอะไรใหม่ ๆ ตลอดเวลา อยู่ด้วยกันแล้วมักได้คอนเทนต์และกิจกรรมสุดเซอร์ไพรส์ที่ไม่มีใครคาดคิด",
+      },
+      complementary: {
+        id: "music",
+        reason: "คุณพร้อมกระโดดไปสนุกทุกมุมงาน ส่วนสายดนตรีช่วยเติมจังหวะและพลังให้ทุกโมเมนต์ของคุณยิ่งโดดเด่นและน่าจดจำ",
+      },
+    },
+  },
+] as const;
+
+export type PersonaId = (typeof personas)[number]["id"];
+export type Persona = (typeof personas)[number]["name"];
+
+type ScoredId = Exclude<PersonaId, "wildcard" | "romance">;
+const choices: Record<ScoredId, readonly string[]> = {
+  foodie: ["อาหารก่อนเลย", "ชวนเพื่อนลองชิม", "เลือกของว่างอย่างอื่น", "ช่วยดูเมนูด้วย", "ขอบคุณและเลือกอาหาร", "แบ่งขนมกับเพื่อน", "ดูเมนูก่อน", "แบ่งขนมระหว่างฟังเพลง"],
+  music: ["นั่งฟังเพลง", "ร้องเพลงกับเพื่อน", "ร้องกับเพื่อน", "ช่วยเลือกเพลง", "ฟังอยู่ข้าง ๆ", "ฟังเพลงต่อ", "ไปฟังกับเพื่อน", "ฟังจากที่นั่ง", "ชวนข้าวคุยเรื่องเพลง", "ชวนแพรฟังเพลง", "นั่งฟังใกล้ฟลอร์"],
+  social: ["ชวนเพื่อนนั่งด้วย", "ชวนไปด้วยกัน", "เพื่อนใหม่", "ชวนมานั่งด้วยกัน", "ร่วมโต๊ะด้วย", "ร่วมกับเพื่อนใหม่", "ชวนเพื่อนคุย"],
+  chill: ["นั่งพักเงียบ ๆ", "นั่งพักสักครู่", "ขอพักเงียบ ๆ ก่อน", "เลือกมุมเงียบ", "พักก่อน", "ขอพักเงียบ ๆ", "พักดูอยู่ข้าง ๆ", "นั่งดูเงียบ ๆ"],
+  adventure: ["สำรวจต่อ", "แวะโซนอื่น", "ช่วยดูเส้นทางใหม่", "ลองเดาด้วยกัน", "เดินไปหาที่นั่ง"],
+  creativity: ["ถ่ายภาพกับเพื่อน", "ถ่ายภาพขนม", "ชวนเพื่อนถ่ายภาพ", "ดูแสงไฟสักครู่"],
+  friendship: ["คุยกับเพื่อนเดิม", "ชวนเพื่อนมาพัก", "ช่วยเพื่อนเก่า", "ร่วมกับเพื่อนเก่า", "คุยเบา ๆ กับเพื่อน", "ส่งกำลังใจให้ทีม"],
+  leadership: ["ช่วยทีมต่างสาขา", "ช่วยอ่านแบบให้เพื่อน", "อ่านคู่มือให้เพื่อน", "ช่วยต้นดูภาพสะพาน"],
+  sentimental: ["เล่าเรื่องกับเพื่อน", "ฟังเรื่องของเพื่อน", "ชมภาพก่อน", "ขอชมก่อน"],
+  competitive: ["ช่วยต่อสะพาน", "ช่วยเพื่อนหาคำใบ้", "ช่วยประกอบด้วยกัน", "ลองท่าเต้นกับแพร"],
+};
+
+export type PersonaScore = { id: PersonaId; score: number; evidence: string[] };
+
+/** Legacy V1 persona scorer retained solely for V1-vs-V2/V2.1 audit simulation comparisons. */
+export function scorePersonasV1(state: DreamState, relationship: "friendship" | "romance" | "quiet" | null): PersonaScore[] {
+  const actions = [...state.story.moments, ...Object.values(state.story.zoneActions)];
+  const result = personas.map(({ id }): PersonaScore => {
+    if (id === "romance") return { id, score: relationship === "romance" ? 3 : 0, evidence: relationship === "romance" ? ["ลองทำความรู้จักแบบพิเศษ"] : [] };
+    if (id === "wildcard") return { id, score: 0, evidence: [] };
+    const evidence = actions.filter((action) => choices[id].includes(action));
+    if (id === "friendship" && relationship === "friendship") return { id, score: evidence.length + 3, evidence: ["ชวนคุยกันแบบเพื่อน", ...evidence] };
+    return { id, score: evidence.length, evidence };
   });
-  const active=result.filter(item=>item.score>0 && item.id!=="romance");
-  const distinctActions=new Set(active.flatMap(item=>item.evidence));
-  if(active.length>=4 && distinctActions.size>=4 && Math.max(...active.map(item=>item.score))<=2*Math.min(...active.map(item=>item.score))) {
-    const wildcard=result.find(item=>item.id === "wildcard")!;
-    wildcard.score=Math.max(...result.map(item=>item.score))+1;
-    wildcard.evidence=[...distinctActions].slice(0,4);
+  const active = result.filter((item) => item.score > 0 && item.id !== "romance");
+  const distinctActions = new Set(active.flatMap((item) => item.evidence));
+  if (active.length >= 4 && distinctActions.size >= 4 && Math.max(...active.map((item) => item.score)) <= 2 * Math.min(...active.map((item) => item.score))) {
+    const wildcard = result.find((item) => item.id === "wildcard")!;
+    wildcard.score = Math.max(...result.map((item) => item.score)) + 1;
+    wildcard.evidence = [...distinctActions].slice(0, 4);
   }
   return result;
+}
+
+/** Authoritative V2.1 persona scorer returning PersonaScore[] compatible with UI & session consumers. */
+export function scorePersonas(state: DreamState, relationship: "friendship" | "romance" | "quiet" | null, seed = 66): PersonaScore[] {
+  return evaluatePersonalityV21(state, relationship, seed).personaScores;
 }

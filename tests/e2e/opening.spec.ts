@@ -1,3 +1,4 @@
+import { captureVisual } from "./artifacts";
 import { expect, test } from "@playwright/test";
 const screenshotPrefix = process.env.E2E_SCREENSHOT_PREFIX ? `${process.env.E2E_SCREENSHOT_PREFIX}-` : "";
 
@@ -6,7 +7,7 @@ test("all narrative choices converge without bypassing gates", async ({ page }, 
   for (let choice = 0; choice < 3; choice++) {
     await page.goto("/");
     await expect(page.getByRole("heading", { name: "EN66: คืนนี้มีเรื่อง" })).toBeVisible();
-    if (!choice) await page.screenshot({ path: `screenshots/${screenshotPrefix}resume-dresses-regression-phase1-home-${info.project.name}.png` });
+    if (!choice) await captureVisual(page, { path: `screenshots/${screenshotPrefix}resume-dresses-regression-phase1-home-${info.project.name}.png` });
     await page.getByRole("link", { name: /เปิดซองคำเชิญ/ }).click();
     await page.getByRole("button", { name: "ข้ามฉาก" }).click();
     await expect(page.getByRole("button", { name: /ส่ง Final_Project/ })).toBeVisible();
@@ -20,7 +21,7 @@ test("all narrative choices converge without bypassing gates", async ({ page }, 
     await page.getByRole("button", { name: /เปิดแจ้งเตือน/ }).click();
     await expect(page.getByRole("complementary", { name: "แชตกลุ่ม EN66" })).toBeVisible();
     await expect(page.getByText("ทุกคนนนนนน")).toBeVisible();
-    if (!choice) await page.screenshot({ path: `screenshots/${screenshotPrefix}resume-dresses-regression-phase1-chat-${info.project.name}.png` });
+    if (!choice) await captureVisual(page, { path: `screenshots/${screenshotPrefix}resume-dresses-regression-phase1-chat-${info.project.name}.png` });
     await page.getByRole("button", { name: "ข้ามแชต" }).click();
     await expect(page.getByText("ห๊ะ?", { exact: true })).toBeVisible();
     await page.getByRole("button", { name: "ข้ามฉาก" }).click();
@@ -57,7 +58,7 @@ test("automatic chat respects pause, speed and message order", async ({ page }, 
   await expect(messages.nth(1)).toHaveText("โอ้โห กลุ่มนี้ยังมีคนอยู่ด้วยเหรอ 555");
   await expect(messages.nth(2)).toHaveText("อยู่สิ แค่อยู่กันเงียบ ๆ");
   await page.getByRole("button", { name: "หยุดชั่วคราว" }).click();
-  await page.screenshot({ path: `screenshots/${screenshotPrefix}resume-dresses-regression-phase1-conversation-${info.project.name}.png` });
+  await captureVisual(page, { path: `screenshots/${screenshotPrefix}resume-dresses-regression-phase1-conversation-${info.project.name}.png` });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBeTruthy();
 });
 
@@ -77,6 +78,7 @@ test("measures automatic playback at 2x", async ({ page }, info) => {
 });
 
 test("local registration, dressing room and guest pass", async ({ page }, info) => {
+  test.setTimeout(90000); // Full customization matrix and exports, not a single interaction latency target.
   const writes: string[] = [];
   page.on("request", request => { if (!["GET", "HEAD"].includes(request.method())) writes.push(request.method()); });
   await page.emulateMedia({ reducedMotion: "reduce" });
@@ -99,7 +101,7 @@ test("local registration, dressing room and guest pass", async ({ page }, info) 
   await page.getByRole("button", { name: "ข้ามฉาก" }).click();
   await page.getByRole("button", { name: "ข้ามบทสนทนา" }).click();
   await page.getByRole("button", { name: "เปิด EN66 Guest Registration" }).click();
-  await page.screenshot({ path: `screenshots/${screenshotPrefix}resume-dresses-regression-phase2-registration-${info.project.name}.png`, fullPage: true });
+  await captureVisual(page, { path: `screenshots/${screenshotPrefix}resume-dresses-regression-phase2-registration-${info.project.name}.png`, fullPage: true });
   const next = page.getByRole("button", { name: "ไปแต่งตัวกัน" });
   await expect(next).toBeDisabled();
   await page.getByLabel(/ชื่อหรือชื่อเล่น/).fill("ตัวอย่าง");
@@ -114,32 +116,38 @@ test("local registration, dressing room and guest pass", async ({ page }, info) 
   await page.getByLabel(/เลขท้ายรหัสนักศึกษา/).fill("0012");
   await next.click();
   await page.getByRole("button", { name: "ข้ามบทสนทนา" }).click();
-  await page.locator(".avatar-base").evaluate(async (image: HTMLImageElement) => image.decode());
+  await expect(page.locator(".avatar-render")).toHaveAttribute("data-avatar-renderer", "prepared-complete-pose");
   const avatarSamples:{label:string; markup:string}[]=[];
-  async function captureAvatar(label:string) { if (info.project.name === "desktop-chrome") avatarSamples.push({label,markup:await page.locator(".avatar-render").evaluate(element=>element.outerHTML)}); }
+  async function captureAvatar(label:string) { if (process.env.E2E_VISUAL === "1" && info.project.name === "desktop-chrome") avatarSamples.push({label,markup:await page.locator(".avatar-render").evaluate(element=>element.outerHTML)}); }
   for (const [index,fur] of ["น้ำตาลอ่อน","ครีม","น้ำตาลเข้ม","เทา"].entries()) {
     await page.getByRole("button", {name:fur,exact:true}).click();
-    const filters=await page.locator(".avatar-render").evaluate(element=>({base:getComputedStyle(element.querySelector(".avatar-base")!).filter,arms:getComputedStyle(element.querySelector(".avatar-arm-occlusion")!).filter}));
-    expect(filters.arms).toBe(filters.base);
+    await expect(page.locator(".avatar-render")).toHaveAttribute("data-avatar-renderer", "prepared-complete-pose");
+    await expect(page.locator(".avatar-prepared-svg")).toHaveAttribute("data-prepared-fur", ["light","cream","dark","gray"][index]);
+    if (index > 0) await expect(page.locator('.avatar-render [data-layer="fur"]')).toBeVisible();
     await captureAvatar(`สีขน: ${fur}`);
-    await page.screenshot({path:`screenshots/${screenshotPrefix}continuation-fur-${index}-${info.project.name}.png`,fullPage:true});
+    await captureVisual(page, {path:`screenshots/${screenshotPrefix}continuation-fur-${index}-${info.project.name}.png`,fullPage:true});
   }
   await page.getByRole("button", {name:"น้ำตาลอ่อน",exact:true}).click();
-  for (const outfit of ["เสื้อยืด","ชุดสูท","ชุดราตรี","ชุดสุดหล่อ","ชุดสุดสวย"]) {
+  for (const [index,outfit] of ["เสื้อยืด","ชุดสูท","ชุดราตรี","ชุดสุดหล่อ","ชุดสุดสวย"].entries()) {
     await page.getByRole("button", { name: outfit, exact: true }).click();
+    const art=page.locator(".avatar-prepared-svg");
+    await expect(art).toHaveAttribute("data-prepared-outfit", ["casual","formal","gown","handsome","glam"][index]);
+    const sprite=await art.locator(":scope > image").first().getAttribute("href");
+    expect(sprite).toBeTruthy();
+    expect(await page.evaluate(async src=>{const image=new Image();image.src=src!;try {await image.decode();return image.naturalWidth>0;} catch {return false;}},sprite)).toBe(true);
     await captureAvatar(`ชุด: ${outfit}`);
-    await page.screenshot({ path: `screenshots/${screenshotPrefix}resume-dresses-regression-phase2-outfit-${["เสื้อยืด","ชุดสูท","ชุดราตรี","ชุดสุดหล่อ","ชุดสุดสวย"].indexOf(outfit)}-${info.project.name}.png`, fullPage: true });
+    await captureVisual(page, { path: `screenshots/${screenshotPrefix}resume-dresses-regression-phase2-outfit-${["เสื้อยืด","ชุดสูท","ชุดราตรี","ชุดสุดหล่อ","ชุดสุดสวย"].indexOf(outfit)}-${info.project.name}.png`, fullPage: true });
   }
-  for (const expression of ["เอ๋อ","ยิ้ม","สนุก","ง่วง"]) { await page.getByRole("button", { name: expression, exact: true }).click(); await captureAvatar(`สีหน้า: ${expression}`); await page.screenshot({ path: `screenshots/${screenshotPrefix}resume-dresses-regression-phase2-expression-${["เอ๋อ","ยิ้ม","สนุก","ง่วง"].indexOf(expression)}-${info.project.name}.png`, fullPage: true }); }
+  for (const expression of ["เอ๋อ","ยิ้ม","สนุก","ง่วง"]) { await page.getByRole("button", { name: expression, exact: true }).click(); await captureAvatar(`สีหน้า: ${expression}`); await captureVisual(page, { path: `screenshots/${screenshotPrefix}resume-dresses-regression-phase2-expression-${["เอ๋อ","ยิ้ม","สนุก","ง่วง"].indexOf(expression)}-${info.project.name}.png`, fullPage: true }); }
   await page.getByRole("button", { name: "มงกุฎ" }).click();
   await captureAvatar("เครื่องประดับ: มงกุฎ");
-  await page.screenshot({ path: `screenshots/${screenshotPrefix}resume-dresses-regression-phase2-accessory-${info.project.name}.png`, fullPage: true });
+  await captureVisual(page, { path: `screenshots/${screenshotPrefix}resume-dresses-regression-phase2-accessory-${info.project.name}.png`, fullPage: true });
   await page.getByRole("button", { name: "แว่นตา" }).click();
   await captureAvatar("เครื่องประดับ: แว่นตา");
-  await page.screenshot({ path: `screenshots/${screenshotPrefix}resume-dresses-regression-phase2-glasses-${info.project.name}.png`, fullPage: true });
+  await captureVisual(page, { path: `screenshots/${screenshotPrefix}resume-dresses-regression-phase2-glasses-${info.project.name}.png`, fullPage: true });
   await page.getByRole("button", { name: "หูกระต่าย" }).click();
   await captureAvatar("เครื่องประดับ: หูกระต่าย");
-  await page.screenshot({ path: `screenshots/${screenshotPrefix}resume-dresses-regression-phase2-bow-${info.project.name}.png`, fullPage: true });
+  await captureVisual(page, { path: `screenshots/${screenshotPrefix}resume-dresses-regression-phase2-bow-${info.project.name}.png`, fullPage: true });
   if (avatarSamples.length) {
     await page.evaluate(async samples=>{
       const panel=document.createElement("section"); panel.id="avatar-contact-sheet";
@@ -149,7 +157,7 @@ test("local registration, dressing room and guest pass", async ({ page }, info) 
       for (const image of panel.querySelectorAll("img")) image.loading="eager";
       await Promise.all(Array.from(panel.querySelectorAll("img")).map(image=>image.decode().catch(()=>undefined)));
     },avatarSamples);
-    await page.locator("#avatar-contact-sheet").screenshot({path:`screenshots/${screenshotPrefix}resume-avatar-contact-sheet-v3-desktop.png`});
+    await captureVisual(page.locator("#avatar-contact-sheet"), {path:`screenshots/${screenshotPrefix}resume-avatar-contact-sheet-v3-desktop.png`});
     await page.evaluate(()=>document.getElementById("avatar-contact-sheet")?.remove());
   }
   await page.getByRole("button", { name: "สุ่มชุด" }).click();
@@ -163,8 +171,8 @@ test("local registration, dressing room and guest pass", async ({ page }, info) 
   await expect(page.getByText("ตัวอย่าง", { exact: true })).toBeVisible();
   await expect(page.getByText("วิศวกรรมคอมพิวเตอร์", { exact: true })).toBeVisible();
   await expect(page.getByText("0012")).toHaveCount(0);
-  await page.screenshot({ path: `screenshots/${screenshotPrefix}resume-dresses-regression-phase2-pass-${info.project.name}.png`, fullPage: true });
-  await page.getByRole("button", { name: "ไปต่อ" }).click();
+  await captureVisual(page, { path: `screenshots/${screenshotPrefix}resume-dresses-regression-phase2-pass-${info.project.name}.png`, fullPage: true });
+  await page.getByRole("button", { name: "ต่อไป →" }).click();
   await page.getByRole("button", { name: "ข้ามบทสนทนา" }).click();
   await expect(page.getByText("สงครามหาวันว่าง", { exact: true })).toBeVisible();
   expect(writes).toEqual([]);

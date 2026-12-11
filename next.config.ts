@@ -1,5 +1,18 @@
 import type { NextConfig } from "next";
 import { fileURLToPath } from "node:url";
 
-const nextConfig: NextConfig = { outputFileTracingRoot: fileURLToPath(new URL(".", import.meta.url)) };
+const nextConfig: NextConfig = {
+  distDir: process.env.EN66_BUILD_DIST_DIR ?? ".next",
+  outputFileTracingRoot: fileURLToPath(new URL(".", import.meta.url)),
+  async headers() {
+    return [{source:'/:path*',headers:[
+      {key:'X-Content-Type-Options',value:'nosniff'},
+      {key:'Referrer-Policy',value:'no-referrer'},
+      {key:'X-Frame-Options',value:'DENY'},
+      {key:'Content-Security-Policy',value:"frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'"},
+      {key:'Permissions-Policy',value:'camera=(), microphone=(), geolocation=()'},
+    ]},{source:'/organizer/:path*',headers:[{key:'X-Robots-Tag',value:'noindex, nofollow'},{key:'Cache-Control',value:'no-store'}]}];
+  },
+  allowedDevOrigins: ["*.local", "192.168.*.*", "172.*.*.*", "10.*.*.*"],
+};
 export default nextConfig;

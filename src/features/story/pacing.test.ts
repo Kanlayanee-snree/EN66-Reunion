@@ -38,4 +38,10 @@ describe("narrative pacing", () => {
     expect(sceneReadingDelay(longText,1)).toBeGreaterThan(readingDelay(longText,1));
     expect(sceneReadingDelay(longText,2)).toBe(sceneReadingDelay(longText,1)/2);
   });
+  it("continues giving longer Thai passages proportionately more reading time beyond the old cap",()=>{
+    const long="เพื่อนชวนคุณออกไปสำรวจงานด้วยกัน ".repeat(12);
+    const longer=long.repeat(2);
+    expect(sceneReadingDelay(longer,1)).toBeGreaterThan(sceneReadingDelay(long,1));
+    expect(sceneReadingDelay(longer,2)).toBe(sceneReadingDelay(longer,1)/2);
+  });
 });

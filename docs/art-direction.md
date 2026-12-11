@@ -1,5 +1,11 @@
 # Art direction
 
+## Immersive visual redesign — 2026-12-02
+
+- **Cast & Poses:** `AvatarRenderer` keeps `pose="stand"` identical between Dressing Room and Guest Pass, and adds articulated action overlays/animations for `sit`, `walk`, `wave`, `talk`, `eat`, `drink`, `dance`, `cheer`, and `think`. `NpcSprite` renders 12 storybook characters (`viewBox="0 0 280 410"`) with almond eyes, golden rim lighting, distinct outfits/props, and mood-driven arm poses (`idle`, `talk`, `cheer`, `smile`) inside `.scene-cast` side-by-side with the bear.
+- **Narration vs. Cards:** Intro narration uses a borderless midnight-plum atmospheric scrim with crisp `opacity`/`translate` sentence reveal (no blur) and varied per-scene placement; bordered `.dream-card` surfaces are reserved for interactive questions/choices.
+- **Limitation:** Existing flattened room PNGs do not separate furniture into independent alpha layers; `ForegroundOcclusion` therefore provides clean `xMidYMid slice` ambient star/bokeh framing rather than overlapping characters' faces.
+
 ## Phase 3 draft
 
 Travel, food and stage backgrounds are newly generated original local scene illustrations referencing the approved purple-and-gold venue style. Other scenes reuse the existing venue. The customized bear appears in a framed UI portrait, not integrated into each environment; this is a known visual limitation requiring scene-specific composition and user review.
@@ -95,3 +101,85 @@ Persona update 2026-12-02: `public/images/phase3/persona-portraits-v1.png` is an
 ### Garment and grounding continuation, 2026-12-02
 
 The approved bear, palette and five outfit designs remain unchanged. The composited forearm layer now uses curved contours in the existing 1024×1536 coordinate space rather than a rectangular crop; the scene contact shadow is aligned with the visible feet. A focused Chromium path and customized PNG were inspected. This is an incremental fit correction, not finished bespoke garment artwork: sleeve attachment, necklines, cloth drape and front/back garment layering still require visual design and review for all five outfits. The scene backgrounds are flattened; reliable furniture occlusion and independently reacting NPCs require clean, registered foreground and character layers. The earlier generated overlay with halo remains rejected.
+
+### Visual polish overhaul on `visual-polish` branch, 2026-12-02
+
+- **Five-layer `AvatarRenderer` (`1024 × 1536`):** Redesigned all five outfits (`casual`, `formal`, `handsome`, `gown`, `glam`), four expressions, and four accessories using measured pixel silhouettes of `bear-base.png`. Added `data-layer="garment-sleeves"` after `data-layer="forearms"` so sleeves and off-shoulder straps wrap naturally over the bear's outer arms with cast body/cuff shadows, full-width tailored trousers/skirts, and aligned 3/4 facial expressions.
+- **Ten distinct scene compositions (`SceneStage` + `dream.css`):** Added per-scene `data-layer="atmosphere"` lighting, edge-only `data-layer="foreground"` bokeh/starlight accents, and ten distinct `data-scene-theme` dialogue/interaction card skins (`bedroom-desk`, `shuttle-window`, `grand-entrance`, `banquet-hall`, `festival-hall`, `concert-stage`, `craft-lounge`, `treasurer-desk`, `twilight-farewell`, `poster-epilogue`). Rebalanced mobile scenic viewport framing (`auto 345px` top-aligned) so the bear stands directly on the lit room floor rather than floating above a dark cutoff.
+- **Specialized interactions, Dressing Room, Results & PNG Export:** Replaced raw emojis in `VenuePlanner` and `PartyInteraction` (drinks) with custom inline SVGs; upgraded the Dressing Room vanity spotlight, fur swatches, VIP gold-foil Guest Pass, Personality Card, Dream Party Poster, Optional Activity zone banners, 8 distinct Post-game Hub cards, compact 3-column mobile Memory Book grid, and starry double-framed 1200×800 local PNG exports. Human visual acceptance remains pending.
+
+### Immersive visual adventure & character-driven redesign, 2026-12-02
+
+- **Scoped design system (`src/features/shared/en66-theme.css`):** Unified Thai UI typography, surface glass, gold/lavender tokens, and playback controls across Opening, Phase 2, and DreamGame without modifying homepage (`/`) typography.
+- **Opening chat & Guest Pass:** Cropped the baked-in empty bottom panel on `cinematic-{desk,bed,phone}.png` via CSS cover positioning, added illustrated `NpcAvatar` speaker badges and 3-dot typing indicators, and redesigned the Guest Pass as a notched collectible ticket (`ADMIT ONE · NO. EN-066`) with `pass-reveal` animation and non-admission disclaimer.
+- **Animated bear poses & reusable NPCs:** Added `BearPose` (`stand`, `wave`, `talk`, `eat`, `drink`, `dance`, `sit`, `cheer`, `walk`, `think`) with anatomically aligned `data-layer="pose-props"` to `AvatarRenderer` and created `src/features/story/npc-sprites.tsx` (`NpcAvatar` + full-body `NpcSprite` for all 6 zone friends, cohort hosts, emcee, and Treasurer).
+- **Live theme & world-reactive props:** Added `ThemeStageOverlay` and `ThemePreviewCard` (`src/features/story/theme-stage.tsx`) plus `WorldReactiveProps` (`journey`, `drinks`, `concert-lights`, `energy-booths`, `farewell-memories`), beverage serving bar glasses, live Treasurer calculator LCD, and zone NPC resolution cards. Human visual acceptance remains pending.
+
+### Regression scope, 2026-12-02
+
+The homepage retains its checkpoint type stack; registration and dream screens retain the visual-polish stack. Playback remains outside the scrollable narration on compact viewports. Flattened furniture occlusion and independently posed NPC artwork remain deferred: the source scenes lack separately registered foreground and character layers, and addressing them requires suitable clean artwork and user review.
+
+### Scene-by-scene V1 status
+
+The user rejected the prior immersive scene redesign; prior code-level or screenshot-based completion claims are superseded. Preserve the accepted homepage, opening chat and Guest Pass. Scene 1 now places the existing calendar in a separate stage layer, but the standing master bear cannot produce a true seated silhouette and the flattened bedroom has no registered desk foreground. Required assets include a seated bear compatible with every existing fur, outfit, expression and accessory, separately articulable arms and hands, and a registered desk/chair/laptop/phone foreground. Do not substitute a bobbing standing sprite for those assets. Remaining scenes require their own approved compositions and motion evidence; subjective acceptance is pending.
+
+### Character rig prototype
+
+The isolated playground is a technical review tool, not an approved art direction or a completed rig. It displays the existing provisional human sprite (previously rejected for the immersive scenes) for a limited arm-pivot and blink experiment. No character identity, garment, or approved homepage artwork has been replaced. The desk/chair test shapes are not final illustration or proof of seated contact. Proper pose-specific layered bear garments and compatible authored human artwork remain required.
+
+The 2026-12-03 modular bear is an exploratory vector reconstruction, not approved character artwork. Side-by-side captures reveal differences in face/body proportions, texture, garment detail and seated contact; the simplified rigid leg and shoulder joints still need refinement. Preserve the original art and defer integration until user review.
+
+### Pose-based direction
+
+The user rejected the prior rigid modular bear and full-body puppet approach. They are preserved as rejected experiments, not production character assets. The first generated seated bear candidate was rejected on inspection because its proportions diverged and its edges retained a halo. The detailed scene-by-scene status and future asset brief are in `pose-asset-inventory.md`. New pose artwork remains subject to user review.
+
+### M3 travel and venue
+
+The selected private venue now supplies the environmental image instead of an inset duplicate. The public-transit view reuses the existing interior; private travel and travelling with friends have schematic map markers rather than finished vehicle/interior illustration. Approved seated bear poses and transport-specific foreground artwork remain missing. No character asset was generated or replaced. Mobile composition and actual art acceptance require review.
+
+### M4 theme-design continuation
+
+The existing venue illustration is reused behind a scene-layer decoration overlay. Star, campus-memory, festival and minimalist variants use separate local vector objects; custom text retains neutral decoration and updates the sign. These vectors are provisional and require visual review for fit with the illustration. Existing entrance artwork is flat: there are no separate exterior, door-leaf, or interior foreground assets for a physically animated entrance. No character artwork was changed.
+
+### M5 concert and ticket continuation
+
+Existing concert and activity artwork is retained. Provisional vector spotlights, microphone/DJ silhouettes and a stage screen respond to choices. Ticket flights use a local ticket motif and measured screen positions; activity destinations remain simplified buttons, not illustrated stations. No character artwork or physical curtain movement was created. Approved action poses and independent stage/curtain layers remain missing.
+
+### M6 treasurer and farewell continuation
+
+The existing treasurer and farewell backgrounds remain unchanged. Budget display, a simple animated planning note, and a gallery of fictional zone imagery and text are scene-world objects. These are provisional overlays, not integrated authored desk or photographic keepsake assets; no photographs of characters or activities were invented. Character-specific memory art, separate receipt-printer layers and matching action poses remain unavailable.
+
+### M7 planning continuation
+
+The existing bedroom artwork underlies a local notification and a date-free calendar. The calendar remains a large UI board rather than a fully integrated desk object; the approved seated character and separate phone, laptop and desk-foreground layers remain unavailable. No character artwork was generated. The ticket in-flight keyboard focus is represented by a labeled outline while the single filled ticket moves.
+
+### M9A extracted candidates
+
+The five reviewed bear sheets and two cast sheets were cropped as complete figures and matted locally using macOS Vision; no generative edit or extra JPEG recompression was used. Alpha mattes were reviewed on dark `#292543` and light `#FFF6E8` contact sheets. The first tightly cropped sample retained an unwanted shadow; full-sheet thirds were matted instead, and Ton's crop was widened after his blueprint was clipped. The figures were placed, without upscaling, onto transparent 520×800 bear and 520×900 human canvases centered on a consistent 95%/96.7% bottom baseline. Seated contact is not verified. Edges and details need individual human artwork approval before production use. The approved friends-carpool image is used as a static arrival composition. Desktop preview places controls left so the friends remain visible; mobile still obscures part of them. The private-car image remains unapproved and excluded.
+
+M9A.2: Gemini's prepared complete-pose illustrations and two casual frame proofs are available for isolated review. Their presence does not constitute approval of identity, edges, consistency, masks, accessories or animation. A supplied fur mask includes a clothing detail; it is not approved for recoloring.
+
+M9A.3 enables a standing-only recolor proof and casual-standing accessories in the isolated playground. Mask and placement evidence is provisional; subjective acceptance and action-pose continuity remain open.
+
+M9D.1 Photobooth uses the zone illustration as the single encounter environment, with the existing complete-pose actors and a separate compact dialogue/control surface. A single print uses the booth artwork only after the player selects photography; preview-only does not claim a photo was taken. Character scale, contacts, furniture occlusion, recolor speckles, and print realism remain open for visual review; the current staging is not an approved final composition.
+
+M9B V2 booth uses a clean background with separately positioned camera/chest and a tabletop print with a normalized image slot. It is a composite of prepared artwork; face identity, sprite grounding, prop scale and recolor edges require user review.
+
+M9D.2 uses the existing karaoke stage and dance-floor art with separate character and light layers. The former placeholder equalizer and geometric dance beams are hidden. Static authored singing/dance poses are not a substitute for an animated performance. Fine grounding, NPC movement, dialogue placement and user visual acceptance remain open.
+
+M9D.3 remains a visual work in progress: retain the Game Zone bridge-table backdrop and warm lounge, but request separated furniture and choice-specific whole-pose art before treating table interaction or seated contact as complete. Decorative lighting is not character animation.
+
+M9D.4 preserves the illustrated buffet and Khao's existing cake-bearing cast art. The oversized duplicate dessert overlays were removed. Static standing art and a baked-in buffet are interim composition, not validated eating, drinking, or tabletop interaction; see the six-zone asset backlog.
+
+M9 V3 integrates selected NPC action illustrations in the existing zones; the casual singing/dancing frame sets are experimental pending motion and user review. Unsupported combinations retain existing resolution behavior. Cleanly layered seating and table occlusion remain artwork dependencies.
+
+M9E planning adds the registered room/desk artwork to the existing calendar; the desktop and mobile actual-game captures show the bear placed at the desk, but the panel repeats the surrounding room artwork and mobile requires considerable scrolling. These remain composition limitations for visual review. No generated artwork or new character motion was introduced.
+
+
+## M13.7A Story-First Mobile Presentation & Physical-iPhone Art Direction Rules (2026-12-07)
+
+- **Separated Narration & Dialogue Hierarchy:** Scene introductions render environmental narration (`.story-beat-narration`) distinctly from character dialogue bubbles (`.story-beat-dialogue` with `NpcAvatar` and gold speaker label) and story callbacks (`.story-beat-callback`).
+- **Natural Vertical Growth Over Internal Scroll Boxes:** Scene introductions, Departure, Farewell, and Final Dream Reveal (with `.dream-poster`) grow naturally with their content (`max-height: none`) rather than clipping inside fixed-height scroll boxes.
+- **Mobile Safe Areas & Compact Upper-Screen Speed Overlay:** `viewportFit: "cover"` + `env(safe-area-inset-top/bottom)` protect progress headers from the iOS status bar and confirmation buttons from Safari bottom chrome; playback speed lives in a compact upper-screen overlay pill outside narration/question cards, paired with 44×44px SVG Pause/Play icon buttons.
+- **Unified Illustrated Transport & Visible Venue Preview:** All transport modes (`public`, `private`, `friends`, `undecided`) share a consistent `16:9` illustrated frame (replacing the geometric private-car road map with an illustrated twilight right-hand-drive cabin and eliminating the `46vh` empty purple gap on `friends`); Scene 2 `venue` displays `VenuePreviewShowcase` above the Question Card on mobile.
+- **Balanced Theme Grid & Simplified Activity Tickets:** Scene 3 `theme` uses a balanced 2×2 + full-width grid (`.theme-option-grid`) with zero orphan wrapping; Scene 7 presents `'คืนนี้อยากทำอะไรที่สุด?'` with 3 visible reversible ticket slots and no stamina jargon.

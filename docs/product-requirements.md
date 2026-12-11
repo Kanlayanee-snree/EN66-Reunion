@@ -12,7 +12,7 @@ Phase 1.2 presents the conversation in a responsive panel with ordered automatic
 
 Phase 2 locally requests name/nickname and a provisional major. An optional Lucky Draw interest toggle asks for exactly four student-ID digits as a string; disabling it clears those digits. This is a fictional, in-memory preview, not registration for an event or an actual draw. The pass shows name, major and the configured bear, never ID digits. The five dressing-room outfits are avatar cosmetics and are not Q5 or any other survey answer. Party Glam is a short lavender A-line dress with bow details; its reaction is “วันนี้ขอสวยไว้ก่อน เรื่องอื่นค่อยว่ากัน”.
 
-Phase 3 replaces the provisional major catalog with the approved eleven options, in the order in `registration.ts`; there is no Other option. The local draft has ten fictional scenes, 30 planning questions (one conditional on artist input), four selected short encounters and a completion boundary. The event is fictional and fixed at 18:00–22:00. The implementation is not yet the complete Phase 3 experience; see handoff. The precise implemented wording, options and limits are in [the question catalog](phase3-question-catalog.md).
+Phase 3 replaces the provisional major catalog with the approved eleven options, in the order in `registration.ts`; there is no Other option. The local draft has ten fictional scenes, 29 catalog questions (18 essential, ten additional skippable story questions including one conditional on artist input, and one postgame suggestion), four selected short encounters and a completion boundary. The event is fictional and fixed at 18:00–22:00. The implementation is not yet the complete Phase 3 experience; see handoff. The precise implemented wording, options and limits are in [the question catalog](phase3-question-catalog.md).
 
 Future Dream Party Board (approved concept, not implemented): interactive word clouds, bubble boards, sticker walls, and question-appropriate visualizations showing all options, percentages, and respondent counts.
 
@@ -55,3 +55,31 @@ System text and questions should address the player as คุณ; natural charac
 
 
 Approved update 2026-12-02: the personality catalog contains twelve named personas and supersedes the six initial personas in the earlier table. Scoring and evidence use fictional actions and explicit relationship choices only; wildcard requires demonstrated balanced diversity. See `game-design.md` for names, identifiers, tie-breaking and exclusions. Completed-run discoveries are collected in memory only.
+
+Scene-by-scene Game Design V1 supersedes prior visual completion reports. The approved ten-scene specification requires environmental interactions, distinct compositions and authored character actions. Moving the planning calendar out of the question surface is only a partial implementation; it does not satisfy the seated desk scene or the rest of the approved specification.
+
+The pose-based overnight mission supersedes the rigid modular animation approach. Complete authored character poses must preserve the selected outfit and character identity; missing poses must be explicit and cannot silently fall back to another outfit.
+
+The six optional exploration zones now expose explicit arrival, setup, choice, consequence and resolution beats. Their action is saved through the existing story model only at the resolution transition; leaving early retains a visit but does not invent a completed action. The user may return to the map at any beat. The visual interactions remain incomplete relative to V1.
+
+M2 continuation: food transfers and an experimental beverage counter use the existing food and beverage answer IDs. The beverage illustration represents the most recently selected answer; the question remains multi-select. This is an interim presentation pending visual acceptance and the complete approved counter composition.
+
+M3 continuation retains the four private venue choices plus unsure, and the existing public/private/friends/unsure travel values. Venue imagery represents fictional examples, not actual bookings. The scene currently uses a selected venue environment and a short arrival effect; exact future transport art remains unavailable.
+
+M4 in progress: theme text remains editable with explicitly labeled sample suggestions, and controls a provisional visual overlay on the selected fictional venue. The complete animated entrance and story confirmation reveal remain outstanding.
+
+M5 in progress: concert and three-ticket selections retain their existing answer contracts and are visualized in the stage. Artist names remain fictional and unbooked. Dedicated stage reveal and illustrated ticket stations remain incomplete; ticket animations do not determine saved answers.
+
+M6 continuation: a simulated budget note reflects only confirmed valid budget bands, is not a payment request, and disappears when the dependent answer is reopened. The farewell gallery distinguishes zone visits from recorded activity choices; it is in-memory and does not alter survey or personality rules. Scene art and motion remain subject to visual review.
+
+M7 continuation keeps the actual period/day catalog and fixed fictional 18:00–22:00 schedule. A confirmation stamp represents availability preferences only, not a selected event date. The planning preview links to the existing opening chat; an integrated planning chat and authored desk interaction remain incomplete.
+
+M9A preparation does not change the four fur colors, four expressions, five accessories or five outfits. Experimental sheet-derived pose candidates currently support only original light fur, blank face and no accessory; unsupported choices remain selectable and are reported missing in the experimental viewer. No gameplay or export customization is downgraded.
+
+## M13.4 catalog reconciliation
+
+The previously stated total of 30 was not supported by an enumerated 30-ID catalog. The canonical local catalog contains 29 IDs: 18 essential, ten additional skippable questions in the story, and one postgame suggestion; all are accessible in the postgame editor subject to eligibility. No replacement question or scoring change was added. See `m13-4-readiness.md`.
+
+## M13.7 approved question changes (supersedes prior count and routing)
+
+There are 26 active catalog IDs after retiring `diet`, `facilities`, and `atmosphere`. Remove active uncertainty choices and optional-question skip buttons, while retaining explicit none/no-preference and privacy-sensitive decline. Chinese cuisine is a distinct food choice; vegetarian cuisine is retired without remapping. Keep suggestions optional and artist-premium conditional. Automatically continue after completed story beats and confirmed answers; paused playback must not advance. The older M14 29-ID draft is historical, not an active implementation contract.

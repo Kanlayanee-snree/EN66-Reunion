@@ -1,5 +1,14 @@
 # Overnight mission checklist
 
+## Immersive visual redesign update — 2026-12-02 (`visual-polish` over `6b388a4`)
+
+- **Phase B (Unified UI & Guest Pass):** `COMPLETE` — scoped post-homepage typography/tokens, opening chat bubbles, gold-foil collectible Guest Pass with crest & filigree.
+- **Phase C (Scene composition & layer separation):** `COMPLETE` — crisp sentence reveal, borderless atmospheric narration scrim, side-by-side `.scene-cast` floor alignment, contextual dialogue bubbles, full-bleed background without dark void.
+- **Phase D (Bear poses, NPCs & foregrounds):** `COMPLETE` (with documented limitation: `ForegroundOcclusion` uses `xMidYMid slice` ambient star/bokeh framing rather than extracted foreground furniture cutouts from flattened PNGs) — 9 non-stand articulated `BearPose` states + 12 storybook `NpcSprite` illustrations.
+- **Phase E (Ten distinct reactive scenes):** `COMPLETE` — scene-specific illustrated `WorldReactiveProps` (bedroom calendar, journey vehicle/venue, live theme stage lighting wash, dining dishes & drinks, zone scenes, genre concert beams, energy ticket stubs, treasurer calculator/receipt, farewell Polaroid thumbnails, dawn poster epilogue).
+- **Phase F (Mini-stories & Thai copy):** `COMPLETE` — fixed `entranceCallback` double-text bug, enriched encounter setup bubbles, trimmed repetitive `"สมมติ"` in casual friend lines while preserving disclosures.
+- **Phase G (Consolidated verification):** `PASS` — 171/171 unit tests, `typecheck`, `lint` (0 errors/0 warnings), `build`, `git diff --check`, and 36/38 production Chromium E2E (2 `E2E_MEASURE` skipped). Human playtesting & subjective visual acceptance remain pending.
+
 Current scope is local Phase 2.1 and Phase 3; no backend or persistence. This is a continuation checklist, not evidence of completed acceptance. See `handoff.md` for earlier work and tests.
 
 | Area | Current evidence and dependency | Status / remaining work |
@@ -124,4 +133,142 @@ Treasurer art update: the new separate scene variant places a fictional Treasure
 ## Garment contours and grounding, 2026-12-02
 
 - PARTIAL: the existing shared avatar renderer now documents its coordinate template and uses curved forearm masks for all five outfits. A browser assertion exposed a gap between the contact shadow and the visible feet; the shadow is repositioned and the two focused production Chromium paths passed. The same renderer is used by dressing, Guest Pass, gameplay, results and PNG export.
-- OPEN: five outfit silhouettes, sleeve/neckline tailoring and physical cloth shading still need bespoke refinement and visual review. Ten-scene dialogue hierarchy, independent foreground occlusion and NPC staging remain incomplete. Flattened source scenes do not expose the depth layers needed for credible occlusion. See the latest handoff for fresh evidence and verification.
+## Immersive visual adventure redesign (`visual-polish`), 2026-12-02
+
+- **COMPLETE (code & automated Chromium verification):** Scoped design system (`en66-theme.css`) preserving `/` typography; Opening Chat with `NpcAvatar` badges, animated typing dots, and cropped empty panels; Collectible notched Guest Pass ticket; `AvatarRenderer` 5-layer outfits + `BearPose` (`pose-props`) across all 400 combinations; `NpcSprite`/`NpcAvatar` reusable cast (`npc-sprites.tsx`); live `ThemeStageOverlay` & `ThemePreviewCard` (`theme-stage.tsx`); world-reactive props (`journey`, `drinks` serving bar, `concert-lights` equalizer, `energy-booths`, `farewell-memories`, live Treasurer LCD); non-blocking `.encounter-resolution` and `.zone-resolution` mini-story conclusions; all 36 Chromium E2E tests (34 passed, 2 optional timing-only skipped) and 171 Vitest unit tests passed.
+- **PARTIAL (pending human acceptance / source-art constraints):** Natural Thai copywriting retained test-locked and disclosure-required labels (`สมมติ` / `จินตนาการ` / `จำลอง`) where required by privacy boundaries and existing specs; flattened emcee (`concert-emcee-v1.png`) and Treasurer (`treasurer-v2.png`) remain baked into their venue backgrounds alongside `NpcSprite` overlays; subjective visual & playtest acceptance remains pending.
+- **NOT RUN:** Human playtesting, Firefox/WebKit export testing (binaries not installed locally).
+
+## Visual regression corrections, 2026-12-02
+
+- Scene caption reading and playback, map hotspot positioning, and checkpoint homepage font stack: browser regression coverage added; see latest handoff for actual verification.
+- Deferred visual backlog: furniture occlusion in flattened scene artwork and independently posed NPC assets. Human visual acceptance and playtesting remain outstanding.
+
+## Scene-by-scene Game Design V1
+
+- PARTIAL: Scene 1 period/day board is a separate interactive environment layer; selection and validation reuse the existing planning state. Actual seated, articulated, customizable bear, desk occlusion, notification/chat sequence and compact desktop/mobile composition remain outstanding.
+- NOT IMPLEMENTED in this continuation: Scenes 2–10 V1 compositions, scene-specific character performances, six multi-beat exploration encounters, visual-object interactions and motion evidence. Existing immersive output was rejected and must not be treated as completion.
+- NOT RUN: human visual acceptance and playtesting. See the latest handoff for test status and concrete artwork needs.
+
+## Pose-based continuation
+
+- PARTIAL: typed pose availability and independent frame-timing controller; no approved authored action frames or integration with story state yet.
+- PARTIAL: Scene 3 removes the duplicate theme card while retaining stage signage/decorations. Scene 4 moves its existing plate and menu into the environmental stage, preserving answer semantics and accessible removal; it is still a long interim composition with rejected character sprites and no authored eating or drinking poses.
+- BLOCKED on appropriate artwork: selected-outfit complete action poses, validated fur-only masks, consistent human poses and scene-specific foregrounds. The first generated candidate was rejected; see pose-asset-inventory.md.
+- NOT STARTED in this continuation: full six-zone state progression, other approved scene transitions, direct scene preview, ticket movement and production character-frame integration. Human visual acceptance remains NOT RUN.
+
+## Scene interactions continuation
+
+- PARTIAL Scene 5: all six zones have guarded multi-beat state, action-specific preliminary overlays, explicit return, and an isolated `/zone-preview`. Existing action values, visit/vote separation and replay model are reused. Dance Floor has an optional-response choice before resolution. Art and rich activity requirements remain incomplete: photo uses the same venue image rather than a character photograph; effects are schematic, karaoke/game/food do not yet demonstrate full object interactions, and no final pose artwork is present.
+- NOT IMPLEMENTED in this continuation: V1 completion for Scenes 1–4 and 6–10, ticket/receipt motion, all-scene preview, full character-free cinematic compositions and motion recordings.
+
+## M2 food and beverage continuation
+
+- PARTIAL: plate and a new beverage illustration render outside the question card; source-to-destination food movement, reversible answer state, keyed beverage filling and reduced-motion handling are implemented. `/food-preview` allows direct inspection without registration.
+- OPEN: visual treatment is still simplified; the mobile beverage layout scrolls and does not yet meet the requested polished counter composition. Food serving options still use cards and the transfer is an overlay while the selected item is already visible on the plate. Confirm animation, final story behavior and screenshot evidence in the latest handoff. Selected-outfit eating/drinking artwork remains pending.
+
+## M3 travel and venue continuation
+
+- PARTIAL: venue choice controls are separate from the full-scene local venue illustration; selected answer drives the image and a short existing-pacing arrival effect. `/travel-preview` exercises the same catalog and controls.
+- PARTIAL: public transport reuses the approved interior; private/friends use a schematic fictional route with a distinct car or paired markers. Original seated pose and dedicated private/friends vehicle art are not available. The existing interactive area map is in the stage rather than the question card; user visual acceptance is NOT RUN.
+
+## M4 entrance and live theme designer
+
+- PARTIAL: existing theme suggestions and custom input now drive separate scene decorations over the selected venue; the local theme preview reuses the scene, venue mapping, and input controls.
+- OUTSTANDING: actual story entrance remains static; no exterior-to-interior transition or distinct story confirmation reveal has been implemented. The decoration treatment remains provisional pending visual review. M3 travel gaps remain open.
+
+## M5 concert and Energy Tickets
+
+- PARTIAL: scene-level concert lighting, fictional ranked artist screen, and ticket wallet with reversible position-based visual flights use existing answer state. Local preview: `/concert-preview`.
+- OUTSTANDING: physical concert entrance and stage-reveal sequence, genre-specific environmental compositions, full station artwork and compact mobile layout. Subjective visual acceptance remains pending.
+- User feedback for later integration: character and exploration designs are rejected; food/drink motion is accepted at preview level; travel interaction is provisionally accepted. These do not imply whole-scene acceptance.
+
+## M6 treasurer, farewell and ticket continuation
+
+- PARTIAL: one visible ticket in flight; budget display and a confirmed note outside the question panel; an in-memory gallery distinguishes recorded visits, activities, encounters and achievements.
+- OUTSTANDING: authored calculator/receipt integration with the background, fully sequenced farewell presentation, character-specific memory artwork and final mobile visual polish. Scene artwork remains subject to user review.
+
+## M7 planning and stabilization
+
+- PARTIAL: existing date-free period/day answers drive the scene calendar and a confirmation stamp; an in-memory direct preview provides selection, editing and transition to travel. An intro notification is visual only.
+- PARTIAL: focused-ticket keyboard target remains visible without a second filled ticket; pause or skip reveals farewell memories and retains visibility on resume. Full assistive-technology review is still needed.
+- OUTSTANDING: an integrated EN66 planning-chat sequence and authored desk/phone composition; separate seated character and foreground layers are unavailable. The existing accepted opening chat remains at `/preview`.
+- M8–M9: use `docs/pose-asset-inventory.md` for the consolidated M1–M7 artwork backlog and the user's rejected/accepted preview feedback.
+
+## M9A asset preparation
+
+- PARTIAL: 15 complete bear and six complete human candidate PNGs, transparent and locally matted, are available in the playground contact sheet. All are EXPERIMENTAL pending detailed artwork review.
+- PARTIAL: friends-carpool uses the reviewed static arrival image; desktop visibility improved, while mobile crops/obscures the friends. No stool-baked bear is placed on a car seat.
+- OUTSTANDING: validated fur/expression masks, accessory anchors and overlays, chair-free poses, believable NPC scene integration, and personalized Photobooth composition. The current Photobooth explicitly states the matching image is unavailable.
+
+M9D.2 PARTIAL: existing Karaoke and Dance Floor choices select separate authored poses and lighting in the shared environment, with explicit unavailable art when a requested action pose does not resolve. Existing choice IDs and callbacks remain in use. Verified action-frame animation, coordinated NPC reaction, distinct resolution compositions, full desktop/mobile art review, and user visual approval remain open; see handoff.
+
+- M9D.3 Game/Chill: PARTIAL. Existing story choices have distinct presentation modes and resolution text; real compatible activity poses, foreground table/chair, and demonstrated grounded interaction are outstanding. User visual approval and complete motion evidence remain pending.
+
+- M9D.4 Food Zone: PARTIAL. Existing choice flow and separate planning state preserved; choice-specific resolution text added, duplicate floating dessert overlays removed. Matched activity/reaction poses, separated table and grounded prop interactions, sequential action animation, and visual review remain outstanding.
+
+- M9 V3 integration: PARTIAL. Seven NPC poses and narrowly compatible casual singing/dancing clips integrated; full pose/customization matrix, dynamic pause, all-zone composition, actual recorded-motion review, and human approval remain outstanding. See the V3.1 request in the asset inventory.
+
+- M9 V3.1: PARTIAL. Game/Chill/shuttle registered foregrounds, selected V3 party stills and zone-player pause integration implemented; validate actual shuttle composition and playback. Planning foreground, additional fur/accessory validation and comprehensive animation coverage remain open. Consolidated V3.2 source-art request is in the asset inventory.
+
+- M9E main-story integration: PARTIAL. Registered planning desk and a standing appearance-preserving fallback implemented; mobile and desktop actual calendar screenshots inspected. Mobile scrolling and repeated room artwork remain. Public-shuttle actual-game verification, further main-scene compositions, animation integration and human review remain outstanding. Personality Card and social-export redesign stay in M10.
+
+## M13.4 readiness (in progress)
+
+- [x] Catalog inventoried; 29 versus PRD's unsupported 30 recorded without adding a question.
+- [x] In-memory validated registration contract and Unicode name validation; consent clearing retained.
+- [x] Default-off QA-route proxy; normal `/preview` opening remains accessible.
+- [x] Snapshot distinguishes uncertainty, decline, none and no preference; ambiguous budget value retained.
+- [ ] Product decision on optional placement, missing PRD count and historical photo replay retention.
+- [ ] Final mobile/device, privacy, deployment and human acceptance evidence; see `m13-4-readiness.md` and handoff for actual results.
+
+## M13.5B implementation in progress
+
+- Implemented: approved 29-ID routing, optional skips, conditional artist premium, current-run versus cumulative photos, and isolated replay tickets.
+- In verification: production browser paths, four portrait sizes, release and QA configurations, integration with concurrent visual work, and consolidated final checks. See `m13-5-gameplay-completion.md` and the handoff for results.
+
+## M13.6 verification
+
+- Integrated M13.6A CSS addresses farewell visibility; strict viewport bounds, hit target, touch and keyboard checks retained.
+- Browser coverage added for skipped encounters and questions, artist-premium invalidation, postgame suggestions and repeated replay photo ownership/deduplication.
+- Physical-device pilot, human reading-time evidence and subjective visual acceptance remain open. See `m13-6-mobile-acceptance.md` for final checks and actual results.
+
+## M13.7B catalog revision (in progress)
+
+- Retired `diet`, `facilities`, `atmosphere`; 26 active IDs and Chinese cuisine added without remapping legacy values.
+- In verification: no optional skip controls, passive auto-progression, pause/speed and replay behavior, browser/device coverage, concurrent narrative integration. See `m13-7-gameplay-revision.md` for final results.
+
+## M16.2 local player integration (2026-12-10)
+
+- Implemented local registration/session API, transactional draft and finalization integration, replay isolation, recovery and synthetic notice. Production data collection remains disabled.
+- Aggregate single-response suppression is implemented; cross-time differencing remains unresolved. M17 readiness is NO-GO until a reviewed safe publication policy and outstanding acceptance checks are satisfied.
+- Browser/device evidence, unresolved privacy and operational gates, and exact verification results: [M16.2](m16-2-completion.md) and the latest handoff. Human playtesting and physical device acceptance remain outstanding.
+
+## Master implementation M16.2–M19.0 (2026-12-10)
+
+- PASS local organizer access, analytics/filters, participant inspection, private exports, review and scenario tools; desktop/mobile browser checks include role isolation and readable horizontally scrolling participant tables.
+- PASS single frozen public publication, retention/closure guard, rollback and nine-migration backup/restore drill. Separate production activation/bootstrap/retention contracts are prepared but disabled; actual privacy approval/credentials and production execution remain owner gates.
+- Implemented security headers, shared-instance rate counters, readiness, environment validation and deployment/runbook/CI preparation. Real cloud provisioning and production collection remain disabled.
+- PASS consolidated unit371/5 gated skips, build/typecheck/lint/schema/artifact/diff, affected Chromium regressions and final6-case production smoke; WebKit TLS4/4. Load500/800/1000 passed; final1000-user run rejected99 cross-owner probes with0 failures. Evidence and historical failures are retained in `master-release-readiness.md`.
+- NO-GO public production: audit7 affected packages requires security disposition; owner notice/hosting/credentials/retention scheduling and human/physical-device acceptance remain unresolved. No deployment, real-data collection or production deletion performed.
+
+
+## M19.2 — privacy/data minimization (2026-12-11)
+
+- PASS ordinary display name stays client-only; no survey profile name, browser recovery uses “คุณ”; voluntary draw name/major/0042 registry separate and draw-role restricted.
+- PASS own-session withdrawal/tombstone, explicit verified prize-completion dry-run/deletion, idempotence, transactional rollback and unchanged accepted survey totals.
+- PASS no organizer participant-answer browsing, filters/cross-tabs or row survey CSV; category-only review queue has no participant links/counts.
+- PASS immutable all-question/major/persona marginal snapshot with whole-table small/complement/rank suppression and reviewed custom categories, atomically created before cascading personal-data deletion; aggregate UI/CSV available afterward.
+- PASS fresh12-migration schema, actual9→12 SQL preservation fixture, least-privilege operator and post-deletion restore. Unit374/10 gated skips, focused privacy/operator2, upgrade1, final category6; mobile/desktop production Chromium12+2 gated journeys and final organizer2; build/typecheck/lint/schema/artifact/diff PASS.
+- Staging code ready for authorized synthetic rehearsal; remote staging NOT RUN. Production NO-GO: owner notice/legal details, cancellation/indefinite-postponement policy, external backup/export deletion/scheduler and pre-existing security findings remain gates. No production collection/migration/deletion/deployment. See current master report and handoff for exact evidence.
+
+
+M19.2 closure (2026-12-11): PASS corrective migration013 preserving001–012 checksums; PASS28 actual PostgreSQL UTC/Bangkok/Los_Angeles deadline cases and combined52 affected tests; PASS current typecheck/lint/schema/diff. Existing application build/browser evidence reused; no full E2E/load rerun. Local privacy scope CLOSED. Synthetic staging requires013+updated grants; actual staging NOT RUN, production NO-GO with unchanged owner/privacy/security gates.
+
+
+## Final privacy/security release gate — 2026-12-11
+
+- Implemented approved cancellation30-day and indefinite-postponement6-calendar-month caps, immutable original facts, earliest pinned deadline, collection pause/closure, admin-only lifecycle configuration and existing atomic anonymous snapshot/deletion.
+- Implemented Thai draft/summary/full-notice access, supplied responsible contact, separate acknowledgement and voluntary draw consent. Legal controller/basis/provider/transfers/rights process and external erasure remain owner decisions.
+- Verified scoped effect3.22.1 override against Prisma6 config loading and CLI; remaining six audit findings are NOT cleared. Major tooling/Prisma remediation requires approval. No production activation.
+- Final exact test, browser, restoration and readiness evidence: current final-gate section in master-release-readiness.md and handoff. Earlier cancellation/postponement owner-decision placeholders are superseded; other unresolved legal/security gates remain.

@@ -2,14 +2,197 @@ import { AvatarRenderer } from "../avatar/avatar-renderer";
 import type { AvatarConfig } from "../avatar/config";
 import type { FutureResult } from "./dream";
 import { personas, type PersonaId } from "./persona-catalog";
+import { ThaiText } from "./thai-text";
 
-export function PersonaPortrait({id}:{id:PersonaId}) {
-  const index=personas.findIndex(persona=>persona.id===id);
-  return <span className="persona-portrait" role="img" aria-label={`ภาพ ${personas[index].name}`} style={{backgroundPosition:`${(index%4)*100/3}% ${Math.floor(index/4)*50}%`}} />;
+export function PersonaPortrait({ id }: { id: PersonaId }) {
+  const index = personas.findIndex((persona) => persona.id === id);
+  return (
+    <span
+      className="persona-portrait"
+      role="img"
+      aria-label={`ภาพ ${personas[index].name}`}
+      style={{ backgroundPosition: `${((index % 4) * 100) / 3}% ${Math.floor(index / 4) * 50}%` }}
+    />
+  );
 }
-/** This view accepts fictional derived signals and moments, not registration or constraints. */
-export function PersonalityCard({name,avatar,card,moments}:{name:string;avatar:AvatarConfig;card:FutureResult["personaCard"];moments:readonly string[]}) {
-  const profile=personas.find(item=>item.id===card.personaId);
-  const shown=card.personaScores.filter(item=>item.score>0).sort((a,b)=>b.score-a.score || personas.findIndex(item=>item.id===a.id)-personas.findIndex(item=>item.id===b.id));
-  return <section className="persona-preview" aria-label="การ์ดบุคลิกจากเรื่องสมมติ"><div className="persona-art">{profile && <PersonaPortrait id={profile.id}/>}<div className="persona-avatar"><AvatarRenderer config={avatar}/></div></div><div><small>บุคลิกจากเรื่องสมมติ · ไม่ใช่แบบทดสอบทางจิตวิทยา</small><h2>{card.persona ?? "คืนในแบบของคุณ"}</h2><p>{name} · {profile?.description ?? "คุณเลือกจังหวะของคืนนี้ได้ด้วยตัวเอง"}</p>{card.secondaryPersonas.length>0 && <p>{`อีกมุมของคุณ: ${card.secondaryPersonas.map(item=>personas.find(persona=>persona.id===item.id)?.name).join(" · ")}`}</p>}{card.evidence.length>0 && <p>{`เพราะคุณเลือกในเรื่อง: ${card.evidence.join(" · ")}`}</p>}{shown.length>0 && <details><summary>ดูที่มาจากการเลือกของคุณ</summary><ul>{shown.map(item=><li key={item.id}>{personas.find(persona=>persona.id===item.id)?.name}: {item.evidence.join(" · ")}</li>)}</ul></details>}{moments.length>0 && <p>{`ช่วงเวลาที่จำได้: ${moments.slice(0,2).join(" · ")}`}</p>}</div></section>;
+
+/** Collectible personality result card + curated companion section (M14.3). */
+export function PersonalityCard({
+  name,
+  avatar,
+  card,
+  moments,
+}: {
+  name: string;
+  avatar: AvatarConfig;
+  card: FutureResult["personaCard"];
+  moments: readonly string[];
+}) {
+  const profile = personas.find((item) => item.id === card.personaId);
+  const shown = card.personaScores
+    .filter((item) => item.score > 0)
+    .sort((a, b) => b.score - a.score);
+
+  const likeMindedProfile = profile
+    ? personas.find((item) => item.id === profile.compatibility.likeMinded.id)
+    : undefined;
+  const complementaryProfile = profile
+    ? personas.find((item) => item.id === profile.compatibility.complementary.id)
+    : undefined;
+
+  return (
+    <div className="persona-result-shell" data-persona-result="v2.1">
+      <section
+        className="persona-preview persona-collectible persona-result-card"
+        data-persona-focus="hero"
+        aria-label="การ์ดบุคลิกจากเรื่องสมมติ"
+      >
+        <header className="persona-card-top">
+          <span className="persona-brand-mark">✦ EN66 · คืนรวมรุ่น ✦</span>
+          <p className="persona-reveal-heading">คืนนี้คุณคือ...</p>
+        </header>
+
+        <div className="persona-art persona-hero-stage">
+          {profile ? (
+            <div className="persona-hero-medallion">
+              <PersonaPortrait id={profile.id} />
+            </div>
+          ) : (
+            <div className="persona-hero-fallback" data-neutral-crest="true" aria-hidden="true">
+              <svg viewBox="0 0 120 120" className="persona-neutral-crest-svg">
+                <defs>
+                  <radialGradient id="en66-neutral-crest-bg" cx="50%" cy="42%" r="58%">
+                    <stop offset="0%" stopColor="#4f4380" />
+                    <stop offset="100%" stopColor="#211b3b" />
+                  </radialGradient>
+                </defs>
+                <circle cx="60" cy="60" r="54" fill="url(#en66-neutral-crest-bg)" stroke="#f4ca83" strokeWidth="3" />
+                <circle cx="60" cy="60" r="46" fill="none" stroke="#f4ca83" strokeWidth="1" strokeDasharray="4 4" opacity=".65" />
+                <path d="M68 32 A26 26 0 1 0 90 72 A20 20 0 1 1 68 32 Z" fill="#f4ca83" />
+                <polygon points="82,36 84.5,43 92,43.5 86,48 88,55 82,51 76,55 78,48 72,43.5 79.5,43" fill="#fff0d9" />
+                <circle cx="40" cy="40" r="2.2" fill="#fff0d9" opacity=".85" />
+                <circle cx="88" cy="80" r="2" fill="#f4ca83" opacity=".8" />
+                <circle cx="42" cy="84" r="1.8" fill="#bca9db" opacity=".9" />
+              </svg>
+            </div>
+          )}
+          <div className="persona-avatar persona-companion-badge" title="อวตารของคุณในคืนนี้">
+            <AvatarRenderer config={avatar} />
+          </div>
+        </div>
+
+        <div className="persona-body">
+          <h2 className="persona-result-name">
+            <ThaiText text={profile?.name ?? "คืนในแบบของคุณ"} />
+          </h2>
+
+          {profile ? (
+            <>
+              <p className="persona-tagline">
+                <ThaiText text={profile.tagline} />
+              </p>
+              <p className="persona-desc">
+                <ThaiText text={profile.description} />
+              </p>
+              <ul className="persona-trait-chips" aria-label="จุดเด่นของบุคลิก">
+                {profile.traits.map((trait) => (
+                  <li key={trait} className="persona-trait-chip">
+                    <ThaiText text={trait} />
+                  </li>
+                ))}
+              </ul>
+              <blockquote className="persona-quote-panel" aria-label="คำพูดประจำตัว">
+                <span className="persona-quote-mark" aria-hidden="true">“</span>
+                <p>
+                  <ThaiText text={profile.quote} />
+                </p>
+                <span className="persona-quote-mark" aria-hidden="true">”</span>
+              </blockquote>
+            </>
+          ) : (
+            <p className="persona-desc">
+              {name} · <ThaiText text="คุณเลือกจังหวะของคืนนี้ได้ด้วยตัวเอง ลองแวะกิจกรรมหรือตอบเรื่องราวเพิ่มเติมเพื่อค้นพบตัวละครของคุณ" />
+            </p>
+          )}
+
+          {card.secondaryPersonas.length > 0 && (
+            <p className="persona-chips">
+              <ThaiText
+                text={`อีกมุมของคุณ: ${card.secondaryPersonas
+                  .map((item) => personas.find((persona) => persona.id === item.id)?.name)
+                  .filter(Boolean)
+                  .join(" · ")}`}
+              />
+            </p>
+          )}
+          {card.evidence.length > 0 && (
+            <p className="persona-evidence">
+              <ThaiText text={`เพราะคุณเลือกในเรื่อง: ${card.evidence.join(" · ")}`} />
+            </p>
+          )}
+          {shown.length > 0 && (
+            <details className="persona-details">
+              <summary>ดูที่มาจากการเลือกของคุณ</summary>
+              <ul>
+                {shown.map((item) => (
+                  <li key={item.id}>
+                    {personas.find((persona) => persona.id === item.id)?.name}:{" "}
+                    <ThaiText text={item.evidence.join(" · ")} />
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
+          {moments.length > 0 && (
+            <p className="persona-moments">
+              <ThaiText text={`ช่วงเวลาที่จำได้: ${moments.slice(0, 2).join(" · ")}`} />
+            </p>
+          )}
+          <small className="persona-disclaimer">
+            บุคลิกจากเรื่องสมมติเพื่อความบันเทิง · ไม่ใช่แบบทดสอบทางจิตวิทยา
+          </small>
+        </div>
+      </section>
+
+      {profile && likeMindedProfile && complementaryProfile && (
+        <section className="persona-compat-section" aria-label="คู่หูที่เข้ากับคุณ">
+          <h3 className="persona-compat-heading">✦ คู่หูที่เข้ากับคุณ ✦</h3>
+          <div className="persona-compat-grid">
+            <article className="persona-compat-card is-like-minded" data-compat-kind="like-minded">
+              <div className="persona-compat-medallion">
+                <PersonaPortrait id={likeMindedProfile.id} />
+              </div>
+              <div className="persona-compat-copy">
+                <span className="persona-compat-badge">คู่หูรู้ใจ</span>
+                <strong className="persona-compat-name">
+                  <ThaiText text={likeMindedProfile.name} />
+                </strong>
+                <p className="persona-compat-reason">
+                  <ThaiText text={profile.compatibility.likeMinded.reason} />
+                </p>
+              </div>
+            </article>
+
+            <article className="persona-compat-card is-complementary" data-compat-kind="complementary">
+              <div className="persona-compat-medallion">
+                <PersonaPortrait id={complementaryProfile.id} />
+              </div>
+              <div className="persona-compat-copy">
+                <span className="persona-compat-badge">คู่หูเติมเต็ม</span>
+                <strong className="persona-compat-name">
+                  <ThaiText text={complementaryProfile.name} />
+                </strong>
+                <p className="persona-compat-reason">
+                  <ThaiText text={profile.compatibility.complementary.reason} />
+                </p>
+              </div>
+            </article>
+          </div>
+          <p className="persona-compat-closing">
+            <ThaiText text="แล้วเพื่อนของคุณเป็นตัวละครอะไรกันนะ?" />
+          </p>
+        </section>
+      )}
+    </div>
+  );
 }

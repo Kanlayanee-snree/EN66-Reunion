@@ -4,6 +4,9 @@ import { useEffect, useRef, useState } from "react";
 import { currentBeat, initialState, scenes, transition, type Event } from "./cinematic";
 import { createPacer, readingDelay, type Speed } from "./pacing";
 import { Phase2 } from "../registration/phase2";
+import { NpcAvatar, speakerToNpcId } from "./npc-sprites";
+import { PlaybackSpeedOverlay, PlaybackToggleButton } from "./playback-controls";
+import "../shared/en66-theme.css";
 import "./opening.css";
 
 export function OpeningGame() {
@@ -54,20 +57,20 @@ export function OpeningGame() {
       uploadRef.current = setTimeout(() => { uploadRef.current = null; setUploading(false); setState(previous => transition(previous, { type: "activate" })); }, 450);
     } else act({ type: "activate" });
   }
-  const controls = <div className="playback-controls"><button onClick={() => setPaused(value => !value)}>{paused ? "เล่นต่อ" : "หยุดชั่วคราว"}</button><label>ความเร็ว <select aria-label="ความเร็วการเล่น" value={speed} onChange={event => setSpeed(Number(event.target.value) as Speed)}><option value="1">1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></label>{isChat && <button onClick={() => act({ type: "skip-chat" })}>ข้ามแชต</button>}</div>;
+  const controls = <div className="playback-controls"><PlaybackToggleButton paused={paused} onToggle={() => setPaused(value => !value)} />{isChat && <button onClick={() => act({ type: "skip-chat" })}>ข้ามแชต</button>}</div>;
   if (beat.kind === "end") return <Phase2 />;
   return <main className={`cinema ${isChat ? "chat-active" : ""}`}>
     <div key={scene.image} className={`cinema-art art-${scene.image}`} aria-hidden="true" /><div className="cinema-shade" aria-hidden="true" />
-    <header className="cinema-header"><span>LOCAL PREVIEW · {scene.title}</span><div className="cinema-header-actions">{state.scene < 5 && <button onClick={() => act({ type: "skip" })}>ข้ามฉาก</button>}<Link href="/start" onClick={() => { pacer.cancel(); if (uploadRef.current) { clearTimeout(uploadRef.current); uploadRef.current = null; } }}>ข้ามบทนำ</Link></div></header>
+    <header className="cinema-header"><span>LOCAL PREVIEW · {scene.title}</span><div className="cinema-header-actions">{passive && <PlaybackSpeedOverlay speed={speed} onChange={setSpeed} ariaLabel="ความเร็วการเล่น" />}{state.scene < 5 && <button onClick={() => act({ type: "skip" })}>ข้ามฉาก</button>}<Link href="/start" onClick={() => { pacer.cancel(); if (uploadRef.current) { clearTimeout(uploadRef.current); uploadRef.current = null; } }}>ข้ามบทนำ</Link></div></header>
     <div className="cinema-spacer" />
     {isChat ? <aside className="chat-dock" aria-label="แชตกลุ่ม EN66">
-      <div className="chat-header"><strong>EN66</strong><span>แชตจากอนาคต</span></div>
+      <div className="chat-header"><div className="chat-header-title"><strong>EN66</strong><span className="chat-badge">แชตจากอนาคต</span></div><small>กลุ่มนิสิตวิศวะ · 66</small></div>
       <div className="chat-messages" ref={scrollRef} onScroll={event => { const element = event.currentTarget; setFollowing(element.scrollHeight - element.scrollTop - element.clientHeight < 45); }}>
-        {messages.filter(message => !typing || message.id !== currentId).map(message => <div className={`chat-row ${message.speaker === "เรา" ? "mine" : ""}`} key={message.id}><span className="chat-avatar" aria-hidden="true">{message.speaker?.slice(-1)}</span><div><span className="chat-name">{message.speaker}</span><p>{message.text}</p></div></div>)}
-        {typing && <p className="typing-indicator" aria-label="กำลังพิมพ์">{beat.speaker} กำลังพิมพ์ <span>•••</span></p>}
+        {messages.filter(message => !typing || message.id !== currentId).map(message => <div className={`chat-row ${message.speaker === "เรา" ? "mine" : ""}`} key={message.id}><span className="chat-avatar" aria-hidden="true"><NpcAvatar id={speakerToNpcId(message.speaker)} size={34} /></span><div><span className="chat-name">{message.speaker}</span><p>{message.text}</p></div></div>)}
+        {typing && <p className="typing-indicator" aria-label="กำลังพิมพ์"><span className="typing-speaker">{beat.speaker} กำลังพิมพ์</span><span className="typing-dots" aria-hidden="true"><span>•</span><span>•</span><span>•</span></span></p>}
       </div>
       {!following && <button className="latest" onClick={() => { if (scrollRef.current) scrollRef.current.scrollTop = scrollRef.current.scrollHeight; setFollowing(true); }}>ไปข้อความล่าสุด ↓</button>}
-      {controls}<button className="chat-next" onClick={() => act({ type: "next" })}>ข้อความถัดไป →</button>
+      <div className="passive-controls">{controls}<button className="chat-next primary" onClick={() => act({ type: "next" })}>ต่อไป →</button></div>
     </aside> : <section className={`story-panel ${state.scene === 3 && state.beat === 1 ? "invitation-panel" : ""}`} aria-live="polite">
       {beat.speaker && <p className="story-speaker">{beat.speaker}</p>}
       <p className={beat.kind === "thought" ? "thought" : ""}>{text}</p>

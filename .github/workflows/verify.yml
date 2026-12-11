@@ -1,0 +1,33 @@
+name: Manual local-equivalent verification
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: en66_m162_test
+          POSTGRES_USER: en66_ci
+          POSTGRES_PASSWORD: synthetic-ci-only
+        ports: ['55489:5432']
+        options: >-
+          --health-cmd "pg_isready -U en66_ci -d en66_m162_test"
+          --health-interval 5s --health-timeout 5s --health-retries 12
+    env:
+      DATABASE_URL: postgresql://en66_ci:synthetic-ci-only@127.0.0.1:55489/en66_m162_test
+      EN66_M162_TEST_DATABASE_URL: postgresql://en66_ci:synthetic-ci-only@127.0.0.1:55489/en66_m162_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npx prisma validate && npx prisma generate
+      - run: npx prisma migrate deploy
+      - run: npm test && npm run lint && node --test tests/tooling/artifact-policy.test.cjs
+      - run: npm run build && npm run typecheck && git diff --check
+# No automatic deployment, production migrations, provisioning, or secrets.

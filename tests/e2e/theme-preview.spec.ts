@@ -1,0 +1,47 @@
+import { captureVisual } from "./artifacts";
+import {expect,test} from "@playwright/test";
+test("theme preview preserves venue, edits suggestions, and switches decorations",async({page},info)=>{
+ await page.goto('/theme-preview');
+ await page.getByLabel('สถานที่สมมติ').selectOption('ร้านอาหารเหมาทั้งร้าน');
+ await expect(page.locator('.venue-environment')).toHaveAttribute('data-venue-image',/venue-restaurant/);
+ await captureVisual(page, {path:`screenshots/m4-${info.project.name}-entrance.png`,fullPage:true});
+ await page.getByRole('button',{name:'เข้าสู่ห้องงาน →'}).click();
+ const lastSuggestion=await page.getByRole('button',{name:'เรียบง่าย',exact:true}).boundingBox();
+ const undecided=await page.getByRole('button',{name:'ไม่เจาะจง',exact:true}).boundingBox();
+ if (lastSuggestion && undecided && undecided.y > lastSuggestion.y) expect(undecided.y-(lastSuggestion.y+lastSuggestion.height)).toBeGreaterThanOrEqual(12);
+ const input=page.getByRole('textbox',{name:'ป้ายซุ้มหน้างานยังว่างอยู่เลย อยากให้คืนนี้มีธีมแบบไหน?'});
+ await page.getByRole('button',{name:'คืนดาว',exact:true}).click();
+ const decor=page.locator('.theme-room-decor');
+ await decor.evaluate(element=>element.getAnimations().forEach(animation=>{animation.pause();animation.currentTime=0;}));
+ await captureVisual(page, {path:`screenshots/m4-${info.project.name}-theme-before.png`,fullPage:true});
+ await decor.evaluate(element=>element.getAnimations().forEach(animation=>{animation.currentTime=225;}));
+ await captureVisual(page, {path:`screenshots/m4-${info.project.name}-theme-during.png`,fullPage:true});
+ await decor.evaluate(element=>element.getAnimations().forEach(animation=>animation.finish()));
+ await captureVisual(page, {path:`screenshots/m4-${info.project.name}-theme-after.png`,fullPage:true});
+ for(const [name,kind] of [['คืนดาว','starry'],['ย้อนวันเรียน','campus'],['เทศกาลสีสัน','festival'],['เรียบง่าย','minimal']]){
+  await page.getByRole('button',{name,exact:true}).click();
+  await expect(input).toHaveValue(name);
+  await expect(page.locator('.theme-stage-overlay')).toHaveAttribute('data-theme-visual',kind);
+  await page.locator('.theme-room-decor').evaluate(element=>element.getAnimations().forEach(animation=>animation.finish()));
+  await captureVisual(page, {path:`screenshots/m4-${info.project.name}-${kind}.png`,fullPage:true});
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+ }
+ await input.fill('คืนดาวของคุณ');
+ await expect(page.locator('.theme-stage-overlay')).toHaveAttribute('data-theme-visual','custom');
+ await expect(page.locator('.theme-stage-marquee')).toContainText('คืนดาวของคุณ');
+ await captureVisual(page, {path:`screenshots/m4-${info.project.name}-custom.png`,fullPage:true});
+ await page.getByRole('button',{name:'คืนดาว',exact:true}).focus();
+ await page.keyboard.press('Enter');
+ await expect(input).toHaveValue('คืนดาว');
+ await page.getByRole('button',{name:'เทศกาลสีสัน',exact:true}).click();
+ await input.fill('แก้ไขเอง');
+ await expect(page.locator('.theme-stage-overlay')).toHaveAttribute('data-theme-visual','custom');
+ await expect(page.locator('.theme-stage-marquee')).toContainText('แก้ไขเอง');
+ await page.getByRole('button',{name:'ยืนยัน →'}).click();
+ await expect(page.getByRole('status')).toContainText('ยืนยันตัวอย่างแล้ว');
+ await expect(page.locator('.venue-environment')).toHaveAttribute('data-venue-image',/venue-restaurant/);
+ await captureVisual(page, {path:`screenshots/m4-${info.project.name}-confirmed.png`,fullPage:true});
+ await page.emulateMedia({reducedMotion:'reduce'});
+ await page.getByRole('button',{name:'คืนดาว',exact:true}).click();
+ await expect(page.locator('.theme-room-decor')).toHaveCSS('animation-name','none');
+});
