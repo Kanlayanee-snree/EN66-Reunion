@@ -3,14 +3,17 @@ import { zoneActions, zoneFriends } from "./dream";
 import { useEffect, useRef, useState } from "react";
 import { beginZone, nextZoneBeat, selectZoneAction, zonePresentation, zoneResolution } from "./zone-flow";
 import { zoneActionReply } from "./story-dialogue";
+import { createPacer, readingDelay, type Speed } from "./pacing";
+import { PlaybackToggleButton } from "./playback-controls";
 import type { AvatarConfig } from "../avatar/config";
+import { AvatarRenderer } from "../avatar/avatar-renderer";
 import { preparedNpcAssets, resolvePreparedAnimation, resolvePreparedPose } from "../character-playground/pose-assets";
 import { createFramePlayer, preloadFrames } from "../character-playground/pose-player";
 import { PreparedCharacter, PreparedNpcCharacter } from "../character-playground/prepared-character";
 
 type Props = {
   options:readonly string[]; selected:readonly string[]; visited:readonly string[];
-  actions:Readonly<Record<string,string>>; active:string|null; allowPreferences?:boolean;
+  actions:Readonly<Record<string,string>>; active:string|null; allowPreferences?:boolean; hidePreferenceButtons?:boolean;
   paused?:boolean; speed?:number; onPausedChange?:(paused:boolean)=>void; avatar?:AvatarConfig; onPhoto?:(avatar:AvatarConfig)=>void;
   onVisit:(zone:string)=>void; onReturn:()=>void; onAction:(zone:string,action:string)=>void; onToggle:(zone:string)=>void;
 };
@@ -44,25 +47,24 @@ export function resolveZoneNpcSrc(zone:string, beat:string, action:string|null):
   return entry ? { src: entry.cast, name: entry.name } : null;
 }
 
-function resolveZoneBearPose(avatar:AvatarConfig|undefined, zone:string, action:string|null) {
+function resolveZoneBearPose(avatar:AvatarConfig|undefined, zone:string, action:string|null, beat?:string) {
   if (!avatar) return null;
   const scenePresentation = zonePresentation(zone,action);
-  const preferred = scenePresentation?.pose ?? (zone === "Photobooth"
+  const preferred = zone === "Game Zone" && action === "เชียร์ทีม"
     ? "wave_empty"
-    : zone === "Karaoke"
-      ? "stand"
-      : zone === "Chill Zone"
-        ? "stand"
-        : zone === "Dance Floor"
-          ? (action === "เต้นกับเพื่อน" ? "dance" : "stand")
-          : zone === "Food Zone"
-            ? (action === "แบ่งขนมกับเพื่อน" ? "eat" : "stand")
+    : zone === "Food Zone" && action === "แบ่งขนมกับเพื่อน"
+      ? "eat"
+      : scenePresentation?.pose ?? (zone === "Photobooth"
+        ? "wave_empty"
+        : zone === "Dance Floor" && (beat === "arrival" || beat === "setup")
+          ? "wave_empty"
+          : zone === "Dance Floor"
+            ? (action === "เต้นกับเพื่อน" ? "dance" : "stand")
             : "stand");
   const primary = resolvePreparedPose(avatar, preferred);
-  if (primary.asset) return { asset: primary.asset, pose: preferred };
-  if (scenePresentation && scenePresentation.pose !== "stand") return null;
+  if (primary.asset) return { asset: primary.asset, pose: preferred, exactAction: true };
   const stand = resolvePreparedPose(avatar, "stand");
-  return stand.asset ? { asset: stand.asset, pose: "stand" } : null;
+  return stand.asset ? { asset: stand.asset, pose: "stand", exactAction: preferred === "stand" } : null;
 }
 
 /** Runs only a compatible, fully authored clip; unmount invalidates timers and loads. */
@@ -98,7 +100,7 @@ function ZoneAnimatedBear({avatar,kind,paused,speed}:{avatar:AvatarConfig;kind:"
 }
 
 /** Exploration and the explicit zone-preference draft are intentionally independent. */
-export function ExplorationMap({options,selected,visited,actions,active,avatar,onVisit,onReturn,onAction,onToggle,onPhoto,allowPreferences=true,paused=false,speed=1,onPausedChange}:Props) {
+export function ExplorationMap({options,selected,visited,actions,active,avatar,onVisit,onReturn,onAction,onToggle,onPhoto,allowPreferences=true,hidePreferenceButtons=false,paused=false,speed=1,onPausedChange}:Props) {
   const current=active ? zones[active] : undefined;
   if (active && current) return <ZoneEncounter key={active} zone={active} current={current} previous={actions[active]} avatar={avatar} paused={paused} speed={speed} onPausedChange={onPausedChange} onReturn={onReturn} onAction={onAction} onPhoto={onPhoto} />;
   return <section className="exploration-hub" aria-label="สำรวจแผนที่งานสมมติ">
@@ -108,7 +110,7 @@ export function ExplorationMap({options,selected,visited,actions,active,avatar,o
       {options.map((zone,index)=><button type="button" key={zone} className={`zone-hotspot zone-hotspot-${index}`} aria-label={`สำรวจ ${zone}${visited.includes(zone) ? " (เยี่ยมชมแล้ว)" : ""}`} onClick={()=>onVisit(zone)}><span aria-hidden="true">{index+1}</span>{visited.includes(zone) && <span className="zone-visited" aria-hidden="true">✓</span>}</button>)}
     </div>
     <ol className="zone-legend">{options.map((zone,index)=><li key={zone}><span>{index+1}.</span> {zone}{visited.includes(zone) && <span aria-label="เยี่ยมชมแล้ว"> ✓</span>}</li>)}</ol>
-    {allowPreferences && <><p>คุณเลือกโซนที่สนใจแยกจากการแวะสำรวจ แล้วกดยืนยันเพื่อไปต่อได้</p>
+    {allowPreferences && !hidePreferenceButtons && <><p>คุณเลือกโซนที่สนใจแยกจากการแวะสำรวจ แล้วกดยืนยันเพื่อไปต่อได้</p>
     <div className="dream-options zone-preferences" aria-label="โซนที่คุณสนใจ">{options.map(zone=><button type="button" key={zone} aria-pressed={selected.includes(zone)} onClick={()=>onToggle(zone)}>{zone}</button>)}</div></>}
   </section>;
 }
@@ -125,13 +127,17 @@ export function ZoneConsequence({zone,action,complete,avatar}:{zone:string;actio
   if(zone === "Photobooth") {
     const resolvedBear = complete ? resolveZoneBearPose(avatar, "Photobooth", action) : null;
     const isCapture = action === "ถ่ายภาพกับเพื่อน";
-    const hasPersonalizedPhoto = Boolean(complete && isCapture && avatar && resolvedBear?.asset);
+    const hasPersonalizedPhoto = Boolean(complete && isCapture && avatar);
     return <div className={`zone-visual zone-camera ${complete ? "zone-camera-complete" : ""}`} role="img" aria-label={hasPersonalizedPhoto ? "ภาพถ่ายที่ระลึกกับพิม" : complete ? "ภาพถ่ายส่วนบุคคลยังไม่พร้อม" : "กล้องเตรียมถ่ายภาพ"}>
       {!complete && isCapture && <div className="zone-camera-count" aria-hidden="true"><span>3</span><span>2</span><span>1</span></div>}
-      {hasPersonalizedPhoto && avatar && resolvedBear?.asset ? (
+      {hasPersonalizedPhoto && avatar ? (
         <div className="zone-photo-strip" data-photo-strip="personalized">
           <div className="zone-photo-strip-frame">
-            <PreparedCharacter asset={resolvedBear.asset} config={avatar} poseName={resolvedBear.pose} className="zone-photo-bear" />
+            {resolvedBear?.asset ? (
+              <PreparedCharacter asset={resolvedBear.asset} config={avatar} poseName={resolvedBear.pose} className="zone-photo-bear" />
+            ) : (
+              <div className="zone-photo-bear"><AvatarRenderer config={avatar} pose="wave" /></div>
+            )}
             <PreparedNpcCharacter src={preparedNpcAssets.pim.capture} alt="พิมถ่ายภาพใน Photobooth" className="zone-photo-npc" />
           </div>
 
@@ -147,48 +153,79 @@ export function ZoneConsequence({zone,action,complete,avatar}:{zone:string;actio
 }
 function ZoneEncounter({zone,current,previous,avatar,paused,speed,onPausedChange,onReturn,onAction,onPhoto}:{zone:string;current:{art:string;story:string};previous?:string;avatar?:AvatarConfig;paused:boolean;speed:number;onPausedChange?:(paused:boolean)=>void;onReturn:()=>void;onAction:(zone:string,action:string)=>void;onPhoto?:(avatar:AvatarConfig)=>void}) {
   const [flow,setFlow]=useState(()=>beginZone(zone));
-  const [followup,setFollowup]=useState<string|null>(null);
   const [localPaused,setLocalPaused]=useState(false);
   const effectivePaused=paused || localPaused;
   const [capturedAvatar,setCapturedAvatar]=useState<AvatarConfig|undefined>();
   const friend=zoneFriends.find(item=>item.zone===zone);
   const npc=resolveZoneNpcSrc(zone, flow.beat, flow.action);
-  const bear=resolveZoneBearPose(avatar, zone, flow.action);
+  const bear=resolveZoneBearPose(avatar, zone, flow.action, flow.beat);
   const seated=zone === "Chill Zone" && avatar ? resolvePreparedPose(avatar,"sit_chairfree").asset : null;
   const presentation=zonePresentation(zone,flow.action);
   const animation = flow.beat === "consequence" && presentation?.mode === "sing" ? "sing" : flow.beat === "consequence" && presentation?.mode === "dance" ? "dance" : null;
   const animated = avatar && animation && resolvePreparedAnimation(avatar,animation).clip;
   const showCast = Boolean(npc) && !(zone === "Photobooth" && flow.beat === "resolution" && bear);
+  const stageBackdrop = zone === "Photobooth"
+    ? (flow.beat === "resolution" && flow.action === "ถ่ายภาพกับเพื่อน"
+      ? "url(/images/phase3/m9b-v2/photobooth-tabletop-print.png)"
+      : "url(/images/phase3/m9b-v2/photobooth-backdrop-clean.png)")
+    : `url(/images/phase3/${current.art})`;
+
+  // Automatically unfold arrival -> setup -> choice when entering a zone (stops at meaningful choice)
+  const playbackRef = useRef({ effectivePaused, speed });
+  const pacerRef = useRef<ReturnType<typeof createPacer> | null>(null);
+  useEffect(() => {
+    playbackRef.current = { effectivePaused, speed };
+  }, [effectivePaused, speed]);
+  useEffect(() => {
+    if (flow.beat !== "arrival" && flow.beat !== "setup") return;
+    const text = flow.beat === "arrival" ? current.story : setup[zone];
+    const pacer = createPacer(() => setFlow((prev) => nextZoneBeat(prev)));
+    pacerRef.current = pacer;
+    pacer.schedule(Math.max(1800, readingDelay(text, 1)), playbackRef.current.speed as Speed);
+    if (playbackRef.current.effectivePaused) pacer.pause();
+    return () => {
+      pacer.cancel();
+      if (pacerRef.current === pacer) pacerRef.current = null;
+    };
+  }, [flow.beat, zone, current.story]);
+  useEffect(() => {
+    const pacer = pacerRef.current;
+    if (!pacer) return;
+    pacer.pause();
+    if (!effectivePaused) pacer.resume(speed as Speed);
+  }, [effectivePaused, speed]);
+
   function finish(){if(!flow.action)return;if(zone === "Photobooth") { setCapturedAvatar(avatar ? {...avatar} : undefined); if(flow.action === "ถ่ายภาพกับเพื่อน" && avatar && bear) onPhoto?.({...avatar}); }onAction(zone,flow.action);setFlow(nextZoneBeat(flow));}
   return <section className="zone-experience" aria-label={`สำรวจ ${zone}`} data-zone-beat={flow.beat} data-zone-paused={effectivePaused} data-zone-speed={speed} data-zone-seated={Boolean(seated)} data-zone-kind={zone} data-activity-mode={presentation?.mode ?? "arrival"}>
-    <div className="zone-stage-frame" data-scene-environment={zone} role="img" aria-label={`ภาพสถานที่สมมติ ${zone}`} style={{backgroundImage:zone === "Photobooth" ? "url(/images/phase3/m9b-v2/photobooth-backdrop-clean.png)" : `url(/images/phase3/${current.art})`}}>
-      {zone === "Chill Zone" && seated && avatar ? <svg className="zone-registered-stage" data-registered-stage="chill" viewBox="0 0 1672 941" preserveAspectRatio="xMaxYMid slice" aria-label="มุมนั่งพักกับเมฆ">
+    <div className="zone-stage-frame" data-scene-environment={zone} role="img" aria-label={`ภาพสถานที่สมมติ ${zone}`} style={{backgroundImage:stageBackdrop}}>
+      {zone === "Chill Zone" && seated && avatar ? <svg className="zone-registered-stage" data-registered-stage="chill" viewBox="860 60 680 881" preserveAspectRatio="xMidYMid slice" aria-label="มุมนั่งพักกับเมฆ">
+        <image href="/images/phase3/zone-chill.png" width="1672" height="941" aria-hidden="true"/>
         <foreignObject x="1080" y="330" width="164" height="202"><div className="zone-registered-bear"><PreparedCharacter asset={seated} config={avatar} poseName="sit_chairfree" /></div></foreignObject>
         <image href="/images/npc/m9b-v3/mek/seated_relaxed.png" x="1225" y="301" width="145" height="240" preserveAspectRatio="xMidYMax meet" aria-label="เมฆในมุมนั่งพัก"/>
         <image href="/images/phase3/m9b-v3-1/chill_sofa_fg.png" width="1672" height="941" aria-hidden="true"/>
-      </svg> : zone === "Game Zone" && npc ? <svg className="zone-registered-stage" data-registered-stage="game" viewBox="0 0 1672 941" preserveAspectRatio="xMidYMid slice" aria-label="โต๊ะเกมและเพื่อน">
-        {avatar && bear && <foreignObject x="475" y="268" width="287" height="367"><div className="zone-registered-bear"><PreparedCharacter asset={bear.asset} config={avatar} poseName={bear.pose} /></div></foreignObject>}
-        <image href={npc.src} x="884" y="188" width="272" height="452" preserveAspectRatio="xMidYMax meet" aria-label={`${npc.name} ในโซน ${zone}`}/>
+      </svg> : zone === "Game Zone" && npc ? <svg className="zone-registered-stage" data-registered-stage="game" viewBox="460 20 710 921" preserveAspectRatio="xMidYMid slice" aria-label="โต๊ะเกมและเพื่อน">
+        <image href="/images/phase3/zone-game.png" width="1672" height="941" aria-hidden="true"/>
+        {avatar && <foreignObject x="590" y="286" width="218" height="320"><div className="zone-registered-bear">{bear ? <PreparedCharacter asset={bear.asset} config={avatar} poseName={bear.pose} /> : <AvatarRenderer config={avatar} pose="stand" />}</div></foreignObject>}
+        <image href={npc.src} x="822" y="212" width="218" height="398" preserveAspectRatio="xMidYMax meet" aria-label={`${npc.name} ในโซน ${zone}`}/>
         <image href="/images/phase3/m9b-v3-1/game_table_fg.png" width="1672" height="941" aria-hidden="true"/>
       </svg> : showCast && npc && (
         <div className="zone-cast-layer" data-zone-cast={zone}>
-          {avatar && animation && animated ? <ZoneAnimatedBear avatar={avatar} kind={animation} paused={effectivePaused} speed={speed}/> : avatar && bear && <PreparedCharacter asset={bear.asset} config={avatar} poseName={bear.pose} className="zone-cast-bear" />}
+          {avatar && animation && animated ? <ZoneAnimatedBear avatar={avatar} kind={animation} paused={effectivePaused} speed={speed}/> : avatar && bear ? <PreparedCharacter asset={bear.asset} config={avatar} poseName={bear.pose} className="zone-cast-bear" /> : avatar && <div className="zone-cast-bear"><AvatarRenderer config={avatar} pose="stand" /></div>}
           <PreparedNpcCharacter src={npc.src} alt={`${npc.name} ในโซน ${zone}`} className="zone-cast-npc" />
         </div>
       )}
       {(zone === "Karaoke" || zone === "Dance Floor" || zone === "Game Zone" || zone === "Chill Zone") && presentation && <div className={`activity-light activity-light-${presentation.mode}`} aria-hidden="true"/>}
-      {avatar && presentation && !bear && <p className="activity-art-missing" role="status">ภาพท่านี้ยังไม่พร้อมสำหรับตัวเลือกของคุณ</p>}
+      {avatar && presentation && bear && !bear.exactAction && <p className="activity-art-missing" role="status">ภาพท่านี้ยังไม่พร้อมสำหรับตัวเลือกของคุณ</p>}
       {zone === "Photobooth" && flow.beat !== "resolution" && <><Image className="booth-camera-fg" src="/images/phase3/m9b-v2/photobooth-camera-tripod-fg.png" alt="" width={327} height={702} unoptimized/><Image className="booth-chest-fg" src="/images/phase3/m9b-v2/photobooth-prop-chest-fg.png" alt="" width={637} height={521} unoptimized/></>}
       {(flow.beat === "consequence" || flow.beat === "resolution") && flow.action && <ZoneConsequence zone={zone} action={flow.action} complete={flow.beat === "resolution"} avatar={flow.beat === "resolution" ? capturedAvatar : avatar}/>}
     </div>
-    <div className="zone-beat-content"><h3>{zone}</h3>
-      {flow.beat === "arrival" && <><p>{current.story}</p><button type="button" onClick={()=>setFlow(nextZoneBeat(flow))}>เข้าไปดู</button></>}
-      {flow.beat === "setup" && <><p>{setup[zone]}</p><button type="button" onClick={()=>setFlow(nextZoneBeat(flow))}>เลือกว่าจะทำอะไร</button></>}
-      {flow.beat === "choice" && <><p>คุณอยากทำอะไร</p><div className="zone-actions">{(zoneActions[zone] ?? []).map(action=><button type="button" key={action} aria-pressed={previous === action} onClick={()=>setFlow(selectZoneAction(flow,action))}>{action}</button>)}</div></>}
+    <div className="zone-beat-content" key={`${zone}-${flow.beat}`}><h3>{zone}</h3>
+      {flow.beat === "arrival" && <><p className="zone-spatial-line">{current.story}</p><div className="zone-inline-controls"><PlaybackToggleButton paused={effectivePaused} onToggle={()=>onPausedChange ? onPausedChange(!effectivePaused) : setLocalPaused(!effectivePaused)} /><button type="button" className="dream-next" onClick={()=>setFlow(nextZoneBeat(flow))}>ต่อไป →</button><button type="button" className="zone-return-btn" onClick={onReturn}>กลับไปดูแผนที่</button></div></>}
+      {flow.beat === "setup" && <><p className="zone-spatial-line">{setup[zone]}</p><div className="zone-inline-controls"><PlaybackToggleButton paused={effectivePaused} onToggle={()=>onPausedChange ? onPausedChange(!effectivePaused) : setLocalPaused(!effectivePaused)} /><button type="button" className="dream-next" onClick={()=>setFlow(nextZoneBeat(flow))}>ต่อไป →</button><button type="button" className="zone-return-btn" onClick={onReturn}>กลับไปดูแผนที่</button></div></>}
+      {flow.beat === "choice" && <><p className="zone-spatial-line">{setup[zone]}</p><div className="zone-actions">{(zoneActions[zone] ?? []).map(action=><button type="button" key={action} aria-pressed={previous === action} onClick={()=>setFlow(selectZoneAction(flow,action))}>{action}</button>)}</div><button type="button" className="zone-return-btn" onClick={onReturn}>กลับไปดูแผนที่</button></>}
       {animation && animated && <button type="button" onClick={()=>onPausedChange ? onPausedChange(!effectivePaused) : setLocalPaused(!effectivePaused)}>{effectivePaused ? "เล่นภาพเคลื่อนไหวต่อ" : "หยุดภาพเคลื่อนไหว"}</button>}
-      {flow.beat === "consequence" && flow.action && <><p role="status">{zoneActionReply(zone,flow.action)}</p>{zone === "Dance Floor" && <><p>{flow.action === "เต้นกับเพื่อน" ? "แพรหยุดกลางท่าแล้วหัวเราะ: ลืมแล้วว่าต่อไปต้องก้าวข้างไหน" : "แพรนั่งลงข้างคุณและฟังท่อนโปรดด้วยกัน"}</p><div className="zone-actions">{["ลองด้วยกัน", "อยู่ตรงนี้สักครู่"].map(choice=><button type="button" aria-pressed={followup === choice} key={choice} onClick={()=>setFollowup(choice)}>{choice}</button>)}</div></>}<button type="button" disabled={zone === "Dance Floor" && !followup} onClick={finish}>เก็บช่วงเวลานี้</button><button type="button" onClick={()=>{setFlow({...flow,beat:"choice",action:null});setFollowup(null);}}>เลือกใหม่</button></>}
-      {flow.beat === "resolution" && <><p>{(flow.action && zoneResolution(zone,flow.action)) || `${friend?.name} เก็บช่วงเวลานี้ไว้กับคุณ`}</p><p>{flow.action && zoneActionReply(zone,flow.action)}</p>{zone === "Dance Floor" && followup && <p>{followup === "ลองด้วยกัน" ? "คุณกับแพรค่อย ๆ นับจังหวะไปด้วยกัน" : "คุณกับแพรปล่อยให้เพลงดำเนินต่อไปสักครู่"}</p>}<button type="button" onClick={onReturn}>กลับไปดูแผนที่</button></>}
-      {flow.beat !== "resolution" && <button type="button" className="zone-return-btn" onClick={onReturn}>กลับไปดูแผนที่</button>}
+      {flow.beat === "consequence" && flow.action && <><p role="status" className="zone-spatial-line">{zoneActionReply(zone,flow.action)}</p><div className="zone-inline-controls"><button type="button" className="dream-next" onClick={finish}>เก็บช่วงเวลานี้</button><button type="button" onClick={()=>setFlow({...flow,beat:"choice",action:null})}>เลือกใหม่</button><button type="button" className="zone-return-btn" onClick={onReturn}>กลับไปดูแผนที่</button></div></>}
+      {flow.beat === "resolution" && <><p className="zone-spatial-line">{(flow.action && zoneResolution(zone,flow.action)) || `${friend?.name} เก็บช่วงเวลานี้ไว้กับคุณ`}</p><p>{flow.action && zoneActionReply(zone,flow.action)}</p><button type="button" className="dream-next" onClick={onReturn}>กลับไปดูแผนที่</button></>}
     </div>
   </section>;
 }

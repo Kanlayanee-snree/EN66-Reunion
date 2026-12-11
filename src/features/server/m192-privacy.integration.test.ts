@@ -1,0 +1,82 @@
+import {it,expect} from 'vitest';
+import {PrismaClient} from '@prisma/client';
+import {NextRequest} from 'next/server';
+import {GET as organizerGet,POST as organizerPost} from '../../app/api/organizer/[...path]/route';
+import {GET as playerGet,POST as playerPost} from '../../app/api/player/[...path]/route';
+import {issueRegistrationBootstrap,registerLocal} from './local-registration';
+import {createDraft,saveDraft,finalize} from './persistence';
+import {completeLuckyDraw,DRAW_COMPLETION_CONFIRMATION,withdrawLuckyDraw} from './draw-registry';
+import {loadAnonymousPlanning} from './anonymous-planning';
+import {runRetention} from './privacy-operations';
+import {hashPassword} from './organizer';
+import {questions} from '../story/dream';
+import {initialAvatar} from '../avatar/config';
+const url=process.env.EN66_M192_RETENTION_TEST_URL;
+if(url){const u=new URL(url);if(u.hostname!=='127.0.0.1'||u.port!=='55489'||!/^\/en66_master_ops_m192[a-z0-9]+$/.test(u.pathname))throw new Error('Fresh isolated M19.2 fixture required');}
+(url?it:it.skip)('M19.2 actual PostgreSQL privacy, draw withdrawal/completion, immutable snapshot, rollback and post-deletion API',async()=>{
+ const db=new PrismaClient({datasources:{db:{url}}}),keys=['DATABASE_URL','EN66_LOCAL_PERSISTENCE','EN66_APP_ORIGIN','EN66_ENVIRONMENT'];
+ const previous=Object.fromEntries(keys.map(k=>[k,process.env[k]]));
+ Object.assign(process.env,{DATABASE_URL:url,EN66_LOCAL_PERSISTENCE:'1',EN66_APP_ORIGIN:'http://127.0.0.1:3195'});delete process.env.EN66_ENVIRONMENT;
+ const invoke=(area:'organizer'|'player',path:string,cookie='',body?:unknown)=>{
+  const request=new NextRequest('http://127.0.0.1:3195/api/'+area+'/'+path,{method:body?'POST':'GET',headers:{host:'127.0.0.1:3195',origin:'http://127.0.0.1:3195','content-type':'application/json',cookie},body:body?JSON.stringify(body):undefined});
+  return (area==='player'?(body?playerPost:playerGet):(body?organizerPost:organizerGet))(request,{params:Promise.resolve({path:path.split('?')[0].split('/')})});
+ };
+ try{
+  expect(await db.participant.count()).toBe(0);
+  const answers=Object.fromEntries(questions.filter(q=>q.id!=='artist_premium'&&q.id!=='suggestions').map(q=>[q.id,q.type==='text'?(q.optional?[]:['private raw theme']):[q.options![0]]]));
+  const tokens:string[]=[];
+  for(let i=0;i<10;i++){
+   const b=await issueRegistrationBootstrap(db);tokens.push(b.token);
+   await registerLocal(db,b.token,{name:i<2?'synthetic-draw-'+i:'ordinary-name-never-store',major:'Soft-En',luckyDraw:i<2,digits:i<2?'0042':'',noticeVersion:'local-synthetic-v1',acknowledged:true});
+   const run=await createDraft(db,b.token,initialAvatar);await saveDraft(db,b.token,run.id,0,{answers,story:{events:[]},avatar:initialAvatar});await finalize(db,b.token,run.id,1,'m192-fixture-'+i);
+  }
+  const profiles=await db.participant.findMany();expect(profiles).toHaveLength(10);expect(profiles.every(p=>!('name' in p))).toBe(true);
+  const all=JSON.stringify({profiles,sessions:await db.browserSession.findMany(),runs:await db.playthrough.findMany()});expect(all).not.toContain('ordinary-name-never-store');
+  expect((await db.drawEntry.findMany()).map(d=>d.digits)).toEqual(['0042','0042']);
+  const session=await invoke('player','session','en66_local_session='+tokens[0]);expect(session.status).toBe(200);const sessionBody=await session.json();expect(sessionBody.participant).toEqual({major:'Soft-En',luckyDraw:true});expect(JSON.stringify(sessionBody)).not.toContain('synthetic-draw');
+  const drawPassword='synthetic-draw-role-passphrase';await db.organizer.create({data:{username:'m192-draw',role:'draw_admin',passwordHash:await hashPassword(drawPassword)}});
+  const drawLogin=await invoke('organizer','login','',{username:'m192-draw',password:drawPassword});const drawCookie=drawLogin.headers.get('set-cookie')!.split(';')[0];
+  expect((await invoke('organizer','draw-completion',drawCookie,{confirm:'not verified',execute:true})).status).toBe(400);
+  const before=await loadAnonymousPlanning(db);expect(before.majors.items).toEqual([expect.objectContaining({count:10,percentage:100})]);
+  const actor={id:crypto.randomUUID(),role:'draw_admin'};
+  await expect(completeLuckyDraw(db,{actor:{...actor,role:'analyst'},confirm:DRAW_COMPLETION_CONFIRMATION,execute:true})).rejects.toThrow();
+  await expect(completeLuckyDraw(db,{actor,confirm:'not verified',execute:true})).rejects.toThrow();
+  expect((await completeLuckyDraw(db,{actor,confirm:DRAW_COMPLETION_CONFIRMATION}))).toMatchObject({status:'dry_run',count:2});
+  await expect(withdrawLuckyDraw(db,'forged-invalid-token')).rejects.toThrow();
+  expect((await invoke('player','draw/withdraw','en66_local_session='+tokens[0],{participantId:profiles[1].id})).status).toBe(422);
+  expect((await invoke('player','draw/withdraw','en66_local_session='+tokens[0],{})).status).toBe(200);await withdrawLuckyDraw(db,tokens[0]);expect(await db.drawEntry.count()).toBe(1);expect(await db.acceptedResponse.count()).toBe(10);expect(await loadAnonymousPlanning(db)).toEqual(before);
+  const withdrawn=await db.browserSession.findUniqueOrThrow({where:{tokenHash:(await import('./credentials')).hashCredential(tokens[0])}});expect(withdrawn.registrationHash).toBeNull();
+  await expect(db.drawEntry.create({data:{participantId:withdrawn.participantId,name:'no re-enrolment',major:'Soft-En',digits:'0042'}})).rejects.toThrow();
+  await db.$executeRawUnsafe(`CREATE FUNCTION fail_draw_m192() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'synthetic rollback'; END; $$`);
+  await db.$executeRawUnsafe('CREATE TRIGGER fail_draw_m192 BEFORE INSERT ON "DrawClosure" FOR EACH ROW EXECUTE FUNCTION fail_draw_m192()');
+  await expect(completeLuckyDraw(db,{actor,confirm:DRAW_COMPLETION_CONFIRMATION,execute:true})).rejects.toThrow();expect(await db.drawEntry.count()).toBe(1);
+  await db.$executeRawUnsafe('DROP TRIGGER fail_draw_m192 ON "DrawClosure"');
+  const completion=await invoke('organizer','draw-completion',drawCookie,{confirm:DRAW_COMPLETION_CONFIRMATION,execute:true});expect(completion.status).toBe(200);expect((await completion.json()).status).toBe('closed');
+  expect((await completeLuckyDraw(db,{actor,confirm:DRAW_COMPLETION_CONFIRMATION,execute:true})).status).toBe('already_closed');
+  expect(await db.drawEntry.count()).toBe(0);expect(await loadAnonymousPlanning(db)).toEqual(before);expect(await db.acceptedResponse.count()).toBe(10);
+  const late=await issueRegistrationBootstrap(db);await expect(registerLocal(db,late.token,{name:'late-draw',major:'Soft-En',luckyDraw:true,digits:'0042',noticeVersion:'local-synthetic-v1',acknowledged:true})).rejects.toThrow();
+  const password='synthetic-m192-organizer-passphrase';
+  await db.organizer.createMany({data:[{username:'m192-analyst',role:'analyst',passwordHash:await hashPassword(password)},{username:'m192-admin',role:'admin',passwordHash:await hashPassword(password)}]});
+  const login=await invoke('organizer','login','',{username:'m192-analyst',password});const analyst=login.headers.get('set-cookie')!.split(';')[0];
+  for(const path of ['participants','participants/'+profiles[0].id,'export?kind=accepted','overview?major=Soft-En','overview?from=2020-01-01T00:00:00Z'])expect((await invoke('organizer',path,analyst)).status).not.toBe(200);
+  expect((await invoke('organizer','draw',analyst)).status).toBe(401);
+  expect((await invoke('organizer','draw-completion',analyst,{confirm:DRAW_COMPLETION_CONFIRMATION,execute:true})).status).toBe(401);
+  const adminLogin=await invoke('organizer','login','',{username:'m192-admin',password});const admin=adminLogin.headers.get('set-cookie')!.split(';')[0];
+  expect((await invoke('organizer','participants',admin)).status).not.toBe(200);expect((await invoke('organizer','export?kind=accepted',admin)).status).toBe(400);
+  await db.eventPolicy.create({data:{id:'en66',actualEndsAt:new Date('2020-01-01T15:00:00Z')}});
+  expect((await invoke('player','session','en66_local_session='+tokens[2])).status).toBe(410);
+  await expect(db.participant.create({data:{major:'Soft-En'}})).rejects.toThrow();
+  expect((await runRetention(db)).status).toBe('dry_run');expect(await db.anonymousSnapshot.count()).toBe(0);
+  await db.$executeRawUnsafe(`CREATE FUNCTION fail_snapshot_m192() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'synthetic rollback'; END; $$`);
+  await db.$executeRawUnsafe('CREATE TRIGGER fail_snapshot_m192 BEFORE INSERT ON "RetentionExecution" FOR EACH ROW EXECUTE FUNCTION fail_snapshot_m192()');
+  const confirmDatabase=new URL(url!).pathname.slice(1);
+  await expect(runRetention(db,{execute:true,confirmDatabase})).rejects.toThrow();expect(await db.participant.count()).toBe(10);expect(await db.anonymousSnapshot.count()).toBe(0);
+  await db.$executeRawUnsafe('DROP TRIGGER fail_snapshot_m192 ON "RetentionExecution"');
+  expect((await runRetention(db,{execute:true,confirmDatabase})).status).toBe('executed');expect((await runRetention(db,{execute:true,confirmDatabase})).status).toBe('already_executed');
+  expect(await db.participant.count()).toBe(0);expect(await db.playthrough.count()).toBe(0);expect(await db.browserSession.count()).toBe(0);expect(await db.drawEntry.count()).toBe(0);expect(await db.acceptedResponse.count()).toBe(0);expect(await db.anonymousSnapshot.count()).toBe(1);
+  expect(await loadAnonymousPlanning(db)).toEqual(before);
+  const overview=await invoke('organizer','overview',analyst);expect(overview.status).toBe(200);expect(await overview.json()).toEqual({...before,source:'retained_snapshot'});
+  const csv=await invoke('organizer','export?kind=aggregate',analyst);expect(csv.status).toBe(200);const text=await csv.text();expect(text).toContain('"majors"');expect(text).toContain('"personas"');expect(text).not.toContain('private raw theme');expect(text).not.toContain('0042');expect(text).not.toContain(profiles[0].id);
+  await expect(db.anonymousSnapshot.update({where:{id:'en66'},data:{payload:{}}})).rejects.toThrow();await expect(db.anonymousSnapshot.delete({where:{id:'en66'}})).rejects.toThrow();
+ }finally{await db.$disconnect();for(const k of keys){const v=previous[k];if(v===undefined)delete process.env[k];else process.env[k]=v;}}
+},120000);

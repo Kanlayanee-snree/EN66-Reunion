@@ -1,0 +1,11 @@
+import { NextResponse, type NextRequest } from "next/server";
+import { isQaRoute, qaAccessEnabled } from "./qa-access";
+
+/** Runtime gate: QA must be explicitly enabled in the server process. */
+export function proxy(request: NextRequest) {
+  if (isQaRoute(request.nextUrl.pathname) && !qaAccessEnabled(process.env.EN66_ENABLE_QA)) {
+    return new NextResponse("Not found", { status: 404 });
+  }
+  return NextResponse.next();
+}
+export const config = { matcher: ["/character-playground/:path*", "/concert-preview/:path*", "/food-preview/:path*", "/planning-preview/:path*", "/theme-preview/:path*", "/travel-preview/:path*", "/treasurer-preview/:path*", "/zone-preview/:path*"] };

@@ -17,7 +17,7 @@ Source of truth: `src/features/story/dream.ts`. Answers are temporary in-memory 
 ## 3. เจอกันอีกครั้ง · 18:00
 
 - **theme** — คุณอยากให้งานมีธีมแบบไหน? Type: text. Required editable free text, maximum 120 characters; “ไม่เจาะจง” is supported.
-- **dress** — ถ้างานเกิดขึ้นจริง คุณอยากให้แต่งตัวแบบไหน? Type: single. Options: กาลา / สมาร์ตแคชชวล / ย้อนยุค / เสื้อช็อป / แฟนซี / ตามสบาย.
+- **dress** — คืนนี้ถ้าได้นัดเพื่อน ๆ แต่งตัวมาในธีมเดียวกัน อยากให้ทุกคนมาในลุคไหน? Type: text (editable suggestions, max 120 chars). Standard suggestions: กาลา / สมาร์ตแคชชวล / ย้อนยุค / แฟนซี / ตามสบาย. (`เสื้อช็อป` removed in M13.10 and quarantined via `hasActiveAnswer`; M13.11 projects standard options as `{ kind: "single", value }` and custom entries as `{ kind: "text", value }`.)
 - **atmosphere** — คุณอยากได้บรรยากาศแบบไหน? Type: single. Options: คึกคัก / สบาย ๆ / ผสมกัน / ยังไม่แน่ใจ.
 
 ## 4. โต๊ะอาหารมีเรื่อง · 18:30
@@ -72,3 +72,11 @@ The existing 29 question IDs and meanings are unchanged. The 18 essential prompt
 ### Continuation update
 
 The 11 optional IDs above are now omitted from the main sequence and are available through the explicit post-game preference editor. Their absence means unanswered, not a vote. All 18 essential IDs remain on the main path. The editor also allows an existing essential answer to be changed; changing artist nominations removes the old artist-premium response and budget edits reject an inverted pair. This classification remains provisional and should be checked during real playtesting.
+
+## M13.5B approved routing
+
+The canonical catalog contains 29 IDs. The ten optional story questions are transport, atmosphere, facilities, artists, energy, partner, extras, priorities, artist_premium (conditional on nomination), and closing. Each has a skip action. Suggestions remains postgame-only. The 18 essential questions remain unchanged. See `m13-5-gameplay-completion.md` for the full matrix. A skipped question is an empty array in in-memory planning; a missing key remains unanswered. These markers are not answers or votes.
+
+## M13.7 active revision (supersedes older lists above)
+
+Active catalog: 26 IDs. Retired questions: `diet`, `facilities`, `atmosphere`. Remove uncertainty options from active questions; retain meaningful none/no-preference and privacy decline, with new budget code `decline` distinct from historical `unsure`. Food options: อาหารไทย, อาหารนานาชาติ, ของหวาน, อาหารว่าง (catering formats remain separate: บุฟเฟต์, โต๊ะจีน, ค็อกเทล, ซุ้มอาหาร). Historical responses must not be silently remapped or included in active counts. See `m13-7-gameplay-revision.md` and `m13-8-acceptance.md` for status and limitations.

@@ -9,5 +9,7 @@ describe('budget desk',()=>{
   expect(pending).not.toContain('data-confirmed-receipt');
   const valid=renderToStaticMarkup(<BudgetDesk comfortable="700" maximum="1000" labels={{}}/>);
   expect(valid).toContain('data-confirmed-receipt');expect(valid).toContain('ไม่ใช่คำขอชำระเงิน');
+  expect(valid).toContain('data-budget-ledger="true"');
+  expect(valid).not.toContain('class="budget-calculator"');
  });
 });

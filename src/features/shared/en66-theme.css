@@ -35,3 +35,204 @@
   outline: 3px solid #ffffff;
   outline-offset: 3px;
 }
+
+
+/* Standardized icon-only pause/play button & compact upper-screen playback speed overlay (M13.7A) */
+.playback-icon-btn {
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+}
+
+.playback-speed-overlay {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.15rem 0.45rem 0.15rem 0.55rem;
+  border-radius: 999px;
+  background: rgba(34, 29, 59, 0.84);
+  border: 1px solid rgba(244, 202, 131, 0.5);
+  color: #f4ca83;
+  backdrop-filter: blur(8px);
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.playback-speed-overlay select,
+.phase2 .playback-speed-overlay select,
+.cinema .playback-speed-overlay select,
+.dream-screen .playback-speed-overlay select {
+  min-height: 36px;
+  width: auto;
+  padding: 0.2rem 0.35rem;
+  border: 0;
+  background: transparent;
+  color: #fff0d9;
+  font-weight: 700;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+
+.playback-speed-overlay select option {
+  background: #231e3c;
+  color: #fff0d9;
+}
+
+
+/* ==========================================================================
+   M13.11 — Shared Speech Bubble & Icon-Only Previous Answer Control
+   ========================================================================== */
+.speech-bubble-group {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.65rem;
+  width: min(100%, 34rem);
+  margin: 0 auto;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+.speech-bubble-group.is-right {
+  flex-direction: row-reverse;
+}
+
+.speech-bubble-avatar {
+  flex: 0 0 46px;
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(33, 27, 60, 0.84);
+  border: 1.5px solid rgba(244, 202, 131, 0.62);
+  box-shadow: 0 6px 16px rgba(12, 9, 24, 0.5);
+  overflow: hidden;
+}
+
+.speech-bubble-body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  flex: 0 1 auto;
+  max-width: calc(100% - 58px);
+}
+
+.speech-bubble-group.is-right .speech-bubble-body {
+  align-items: flex-end;
+}
+
+.speech-bubble-speaker {
+  display: block;
+  font-size: 0.86rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: #f4ca83;
+  margin: 0 0 0.28rem 0.35rem;
+  text-align: left;
+  text-shadow: 0 2px 8px rgba(10, 8, 22, 0.92);
+}
+
+.speech-bubble-group.is-right .speech-bubble-speaker {
+  margin: 0 0.35rem 0.28rem 0;
+  text-align: right;
+}
+
+.speech-bubble-surface {
+  position: relative;
+  padding: 0.78rem 1.08rem;
+  border-radius: 1.25rem 1.25rem 1.25rem 0.35rem;
+  background: rgba(32, 26, 58, 0.88);
+  border: 1.5px solid rgba(244, 202, 131, 0.54);
+  box-shadow: 0 10px 26px rgba(12, 9, 24, 0.52);
+  backdrop-filter: blur(10px);
+}
+
+.speech-bubble-group.is-right .speech-bubble-surface {
+  border-radius: 1.25rem 1.25rem 0.35rem 1.25rem;
+  background: rgba(54, 44, 88, 0.9);
+  border-color: rgba(244, 202, 131, 0.72);
+}
+
+.speech-bubble-group.is-reaction .speech-bubble-surface {
+  border-color: rgba(244, 202, 131, 0.78);
+  animation: m1311-bubble-pop 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.speech-bubble-tail {
+  position: absolute;
+  bottom: 11px;
+  left: -7px;
+  width: 12px;
+  height: 12px;
+  background: rgba(32, 26, 58, 0.92);
+  border-left: 1.5px solid rgba(244, 202, 131, 0.54);
+  border-bottom: 1.5px solid rgba(244, 202, 131, 0.54);
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+
+.speech-bubble-group.is-right .speech-bubble-tail {
+  left: auto;
+  right: -7px;
+  background: rgba(54, 44, 88, 0.94);
+  border-left: 0;
+  border-bottom: 0;
+  border-right: 1.5px solid rgba(244, 202, 131, 0.72);
+  border-top: 1.5px solid rgba(244, 202, 131, 0.72);
+}
+
+.speech-bubble-text {
+  margin: 0;
+  font-size: clamp(1.0625rem, 4.4vw, 1.22rem);
+  line-height: 1.58;
+  font-weight: 500;
+  color: #fff6e8;
+  text-align: left;
+  word-break: normal;
+  overflow-wrap: break-word;
+  line-break: normal;
+  hyphens: none;
+}
+
+.previous-answer-icon-btn {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(31, 25, 56, 0.82);
+  border: 1px solid rgba(244, 202, 131, 0.58);
+  color: #fff0d9;
+  backdrop-filter: blur(8px);
+  cursor: pointer;
+}
+
+.previous-answer-icon-btn:hover {
+  border-color: #f4ca83;
+  color: #f4ca83;
+}
+
+@keyframes m1311-bubble-pop {
+  from { opacity: 0; transform: translateY(8px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .speech-bubble-group.is-reaction .speech-bubble-surface {
+    animation: none;
+  }
+}

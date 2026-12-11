@@ -44,3 +44,16 @@ Results update (2026-12-01): the Personality Card now explains fictional actions
 Update (2026-12-02): the share view now downloads privacy-limited local PNG cards and posters. The hub also offers optional fictional friend connections and random encounters; their achievements remain in the current session and never alter saved planning preferences. Refresh clears all session information. No external upload is used.
 
 Personality update (2026-12-02): twelve approved fictional personas use recorded fictional actions, with explicit romance opt-in, a diversity-gated wildcard and deterministic ties. Completed-run persona discoveries appear in the session Memory Book. The card, collection and local privacy-limited PNG exports reuse the same local mascot sheet and customized bear. Refresh clears discoveries; human playtesting and visual acceptance remain outstanding.
+
+### Local player API and private organizer preview
+
+Synthetic local persistence and the organizer area now use the Next server and PostgreSQL. Copy placeholder settings from `.env.example`; never point tests/previews at real participant data. The current local allowlist is `127.0.0.1:55489/en66_m162_test`. Start the existing production build with `EN66_LOCAL_PERSISTENCE=1`, `EN66_LOCAL_ORIGIN=http://127.0.0.1:3195` and its test `DATABASE_URL`, then `npm run start -- --hostname 127.0.0.1 --port 3195`. `/organizer` requires a separately bootstrapped organizer; player cookies grant no organizer access. The bootstrap script reads the synthetic passphrase from stdin, requires a `synthetic-*` username and explicit role, and refuses duplicate accounts.
+
+See [master implementation and operations](docs/master-release-readiness.md) for API permissions, frozen public statistics, retention, safe backup/restore, environment and Thai deployment instructions. Production collection remains disabled; the privacy notice is a draft. Verification status and exact continuation point are in [handoff](docs/handoff.md).
+
+
+### M19.2 privacy update
+
+Ordinary display names stay in page memory; refresh resumes as “คุณ”. Voluntary Lucky Draw identity is held separately and can be withdrawn at `/privacy`; planning answers and replay survive withdrawal. Organizer Planning Analytics exposes safe aggregate tables/CSV only, with a restricted category-review tool and separate Lucky Draw Management. Survey row browsing/export is removed at the API level. Retention atomically preserves an immutable privacy-filtered aggregate snapshot before deleting pseudonymous records.
+
+Production remains disabled and now additionally requires the approved `EN66_DATA_POLICY_VERSION=m19.2`; see [current data inventory, API contracts, evidence and deployment gates](docs/master-release-readiness.md) and [Thai notice draft](docs/privacy-notice-draft.md). Migrations010–012 were verified only on new synthetic databases; do not run the new schema against an old database or migrate a non-test database without authorization. Existing original databases and artwork are preserved.

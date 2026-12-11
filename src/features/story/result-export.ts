@@ -8,6 +8,21 @@ export function exportDimensions(format: ExportFormat = "4:5"): { width: number;
   return format === "9:16" ? { width: 1080, height: 1920 } : { width: 1080, height: 1350 };
 }
 
+/** Non-overlapping layout geometry for Personality Card exports in both 4:5 and 9:16. */
+export function personalityExportLayout(format: ExportFormat = "4:5") {
+  const { height: H } = exportDimensions(format);
+  if (format === "9:16") {
+    return {
+      medallion: { cx: 385, cy: Math.round(H * 0.40), radius: 225, halo: 16 },
+      companion: { x: 690, y: Math.round(H * 0.40) - 140, width: 220, height: 330 },
+    };
+  }
+  return {
+    medallion: { cx: 380, cy: Math.round(H * 0.39), radius: 210, halo: 14 },
+    companion: { x: 668, y: Math.round(H * 0.39) - 126, width: 212, height: 318 },
+  };
+}
+
 /** Export content is deliberately allowlisted; never accept names or planning text. */
 export function exportCardText(kind: ExportKind, persona: Persona | null): string[] {
   return kind === "personality"
@@ -168,6 +183,108 @@ export async function downloadResultImage(
         }
       }
 
+      const expr = preparedSvg.dataset.preparedExpression;
+      const faceBoxRaw = preparedSvg.dataset.faceBox;
+      if (expr && expr !== "blank" && faceBoxRaw) {
+        try {
+          const fb = JSON.parse(faceBoxRaw) as {
+            leftEye: [number, number];
+            rightEye: [number, number];
+            snout: [number, number, number, number];
+            furColor: string;
+          };
+          const [lx, ly] = fb.leftEye;
+          const [rx, ry] = fb.rightEye;
+          const [sx, sy, sw, sh] = fb.snout;
+          const scx = sx + sw / 2;
+          const mouthY = sy + sh * 0.52;
+          // Apply the exact same sRGB fur matrix to the eye-patch fill
+          let pr = 196, pg = 158, pb = 143;
+          if (fur === "cream") {
+            const lum = 0.30 * pr + 0.59 * pg + 0.11 * pb;
+            pr = Math.min(255, Math.round(lum + 0.17 * 255));
+            pg = Math.min(255, Math.round(lum + 0.12 * 255));
+            pb = Math.min(255, Math.round(lum + 0.08 * 255));
+          } else if (fur === "dark") {
+            const lum = 0.21 * pr + 0.41 * pg + 0.08 * pb;
+            pr = Math.max(0, Math.round(lum + 0.04 * 255));
+            pg = Math.max(0, Math.round(lum - 0.04 * 255));
+            pb = Math.max(0, Math.round(lum - 0.08 * 255));
+          } else if (fur === "gray") {
+            const lum = Math.round(0.30 * pr + 0.59 * pg + 0.11 * pb);
+            pr = lum; pg = lum; pb = lum;
+          }
+          octx.save();
+          octx.fillStyle = `rgb(${pr}, ${pg}, ${pb})`;
+          for (const [ex, ey] of [[lx, ly], [rx, ry]]) {
+            octx.beginPath();
+            octx.ellipse(ex, ey, 12, 12, 0, 0, Math.PI * 2);
+            octx.fill();
+          }
+          octx.lineCap = "round";
+          if (expr === "smile") {
+            octx.strokeStyle = "#231e30";
+            octx.lineWidth = 5;
+            for (const [ex, ey] of [[lx, ly], [rx, ry]]) {
+              octx.beginPath();
+              octx.moveTo(ex - 11, ey + 3);
+              octx.quadraticCurveTo(ex, ey - 9, ex + 11, ey + 3);
+              octx.stroke();
+            }
+            octx.fillStyle = "rgba(208, 128, 114, 0.56)";
+            for (const [ex, ey, dxB] of [[lx, ly, -1], [rx, ry, 1]]) {
+              octx.beginPath();
+              octx.ellipse(ex + dxB, ey + 20, 12, 5.5, 0, 0, Math.PI * 2);
+              octx.fill();
+            }
+            octx.strokeStyle = "#3a292d";
+            octx.lineWidth = 4;
+            octx.beginPath();
+            octx.moveTo(scx - 15, mouthY);
+            octx.quadraticCurveTo(scx, mouthY + 13, scx + 15, mouthY);
+            octx.stroke();
+          } else if (expr === "fun") {
+            for (const [ex, ey, dxB] of [[lx, ly, -1], [rx, ry, 1]]) {
+              octx.fillStyle = "#231e30";
+              octx.beginPath(); octx.arc(ex, ey, 11.5, 0, Math.PI * 2); octx.fill();
+              octx.fillStyle = "#ffffff";
+              octx.beginPath(); octx.arc(ex + 3, ey - 3.5, 3.6, 0, Math.PI * 2); octx.fill();
+              octx.fillStyle = "#f2e6ff";
+              octx.beginPath(); octx.arc(ex - 3.5, ey + 3.5, 2, 0, Math.PI * 2); octx.fill();
+              octx.fillStyle = "rgba(208, 128, 114, 0.62)";
+              octx.beginPath(); octx.ellipse(ex + dxB, ey + 20, 12, 5.5, 0, 0, Math.PI * 2); octx.fill();
+            }
+            octx.fillStyle = "#a64a52";
+            octx.strokeStyle = "#2d202a";
+            octx.lineWidth = 3;
+            octx.beginPath();
+            octx.moveTo(scx - 15, mouthY - 2);
+            octx.quadraticCurveTo(scx, mouthY + 20, scx + 15, mouthY - 2);
+            octx.closePath();
+            octx.fill();
+            octx.stroke();
+            octx.fillStyle = "#e88a8e";
+            octx.beginPath();
+            octx.moveTo(scx - 8, mouthY + 6);
+            octx.quadraticCurveTo(scx, mouthY + 15, scx + 8, mouthY + 6);
+            octx.closePath();
+            octx.fill();
+          } else if (expr === "sleepy") {
+            octx.strokeStyle = "#231e30";
+            octx.lineWidth = 5;
+            for (const [ex, ey] of [[lx, ly], [rx, ry]]) {
+              octx.beginPath();
+              octx.moveTo(ex - 11, ey - 2);
+              octx.quadraticCurveTo(ex, ey + 8, ex + 11, ey - 2);
+              octx.stroke();
+            }
+          }
+          octx.restore();
+        } catch {
+          // Ignore malformed faceBox
+        }
+      }
+
       const scale = Math.min(aw / vw, ah / vh);
       const dw = vw * scale;
       const dh = vh * scale;
@@ -214,22 +331,34 @@ export async function downloadResultImage(
 
   const mascotIndex = personas.findIndex((item) => item.name === persona);
   if (kind === "personality" && mascotIndex >= 0) {
-    // Personality Card: Large persona illustration hero + companion bear badge
+    // Personality Card: Large persona illustration hero + clearly separated companion bear badge
     const sheet = await loadImage("/images/phase3/persona-portraits-v1.png");
     const sw = sheet.naturalWidth / 4;
     const sh = sheet.naturalHeight / 3;
-    const radius = format === "9:16" ? 260 : 230;
-    const cx = W / 2;
-    const cy = Math.round(H * 0.39);
+    const inset = 6;
+    const layout = personalityExportLayout(format);
+    const { cx, cy, radius, halo } = layout.medallion;
+    const comp = layout.companion;
+
     ctx.save();
     ctx.beginPath();
-    ctx.arc(cx, cy, radius + 16, 0, Math.PI * 2);
+    ctx.arc(cx, cy, radius + halo, 0, Math.PI * 2);
     ctx.fillStyle = "rgba(244, 202, 131, 0.22)";
     ctx.fill();
     ctx.beginPath();
     ctx.arc(cx, cy, radius, 0, Math.PI * 2);
     ctx.clip();
-    ctx.drawImage(sheet, (mascotIndex % 4) * sw, Math.floor(mascotIndex / 4) * sh, sw, sh, cx - radius, cy - radius, radius * 2, radius * 2);
+    ctx.drawImage(
+      sheet,
+      (mascotIndex % 4) * sw + inset,
+      Math.floor(mascotIndex / 4) * sh + inset,
+      sw - inset * 2,
+      sh - inset * 2,
+      cx - radius,
+      cy - radius,
+      radius * 2,
+      radius * 2
+    );
     ctx.restore();
     ctx.strokeStyle = "#f4ca83";
     ctx.lineWidth = 6;
@@ -237,8 +366,19 @@ export async function downloadResultImage(
     ctx.arc(cx, cy, radius, 0, Math.PI * 2);
     ctx.stroke();
 
-    // Small companion bear badge at bottom-right of hero medallion
-    await drawAvatarAt(cx + radius * 0.42, cy + radius * 0.16, 175, 262);
+    // Framed companion bear badge cleanly separated to the right of the hero medallion
+    ctx.save();
+    const padX = 16, padY = 18, r = 24;
+    const bx = comp.x - padX, by = comp.y - padY, bw = comp.width + padX * 2, bh = comp.height + padY * 2;
+    ctx.beginPath();
+    ctx.roundRect(bx, by, bw, bh, r);
+    ctx.fillStyle = "rgba(34, 29, 59, 0.86)";
+    ctx.fill();
+    ctx.strokeStyle = "rgba(244, 202, 131, 0.85)";
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    ctx.restore();
+    await drawAvatarAt(comp.x, comp.y, comp.width, comp.height);
   } else {
     // Dream Party Poster: Large bear hero centerpiece + optional mascot medallion
     const ah = format === "9:16" ? 760 : 580;
@@ -248,13 +388,24 @@ export async function downloadResultImage(
       const sheet = await loadImage("/images/phase3/persona-portraits-v1.png");
       const sw = sheet.naturalWidth / 4;
       const sh = sheet.naturalHeight / 3;
+      const inset = 6;
       const cx = W - 165;
       const cy = Math.round(H * 0.20) + 95;
       ctx.save();
       ctx.beginPath();
       ctx.arc(cx, cy, 78, 0, Math.PI * 2);
       ctx.clip();
-      ctx.drawImage(sheet, (mascotIndex % 4) * sw, Math.floor(mascotIndex / 4) * sh, sw, sh, cx - 78, cy - 78, 156, 156);
+      ctx.drawImage(
+        sheet,
+        (mascotIndex % 4) * sw + inset,
+        Math.floor(mascotIndex / 4) * sh + inset,
+        sw - inset * 2,
+        sh - inset * 2,
+        cx - 78,
+        cy - 78,
+        156,
+        156
+      );
       ctx.restore();
       ctx.strokeStyle = "#f4ca83";
       ctx.lineWidth = 4;
@@ -294,4 +445,155 @@ export async function downloadResultImage(
   link.download = format === "9:16" ? `en66-${kind}-story.png` : `en66-${kind}.png`;
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+
+/** Allowlisted Guest Pass export text: strictly excludes student-ID digits, consent flags, and internal IDs. */
+export function exportGuestPassText(pass: { name: string; major: string }): string[] {
+  return [
+    "EN66 · DREAM PARTY · GUEST PASS",
+    "คืนนี้มีเรื่อง",
+    pass.name.trim() || "แขกคนพิเศษ EN66",
+    pass.major.trim() || "วิศวกรรมศาสตร์",
+    "เวลาในฝัน 18:00 – 22:00 น. · วันจัดงาน: ยังเถียงกันอยู่",
+    "บัตรจำลอง ไม่ใช่บัตรเข้าร่วมงานจริง",
+  ];
+}
+
+/**
+ * Renders the personalized EN66 Guest Pass PNG on canvas (excluding student-ID digits/consent/IDs),
+ * shares via native Web Share API when file sharing is supported, and falls back to PNG download otherwise.
+ */
+export async function shareOrDownloadGuestPass(
+  root: HTMLElement,
+  pass: { name: string; major: string }
+): Promise<"shared" | "downloaded"> {
+  const avatar = root.querySelector<HTMLElement>(".avatar-render");
+  const preparedSvg = avatar?.querySelector<SVGSVGElement>("svg.avatar-prepared-svg") ?? null;
+  const base = avatar?.querySelector<HTMLImageElement>(".avatar-base") ?? null;
+  if (!avatar || (!preparedSvg && !base)) throw new Error("ไม่พบภาพอวตาร");
+
+  const W = 1080;
+  const H = 1350;
+  const canvas = document.createElement("canvas");
+  canvas.width = W;
+  canvas.height = H;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw new Error("เบราว์เซอร์ไม่รองรับการสร้างภาพ");
+
+  // VIP twilight ticket backdrop
+  const grad = ctx.createLinearGradient(0, 0, W, H);
+  grad.addColorStop(0, "#4f457a");
+  grad.addColorStop(0.55, "#2d264d");
+  grad.addColorStop(1, "#1f1938");
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, W, H);
+
+  const spot = ctx.createRadialGradient(W / 2, 470, 30, W / 2, 470, 440);
+  spot.addColorStop(0, "rgba(244, 202, 131, 0.28)");
+  spot.addColorStop(1, "rgba(31, 25, 56, 0)");
+  ctx.fillStyle = spot;
+  ctx.fillRect(0, 0, W, H);
+
+  for (const [rx, ry, sr, sa] of [
+    [0.12, 0.11, 13, 0.55],
+    [0.88, 0.11, 14, 0.6],
+    [0.16, 0.82, 10, 0.45],
+    [0.84, 0.82, 12, 0.5],
+  ]) {
+    drawStar(ctx, W * rx, H * ry, sr, "#f4ca83", sa);
+  }
+
+  // Ornate ticket frame
+  ctx.strokeStyle = "#f4ca83";
+  ctx.lineWidth = 5;
+  ctx.strokeRect(46, 46, W - 92, H - 92);
+  ctx.strokeStyle = "rgba(244, 202, 131, 0.42)";
+  ctx.lineWidth = 2;
+  ctx.strokeRect(64, 64, W - 128, H - 128);
+
+  // Render avatar (prepared SVG or legacy base)
+  const ah = 540;
+  const aw = Math.round(ah * (2 / 3));
+  const ax = Math.round((W - aw) / 2);
+  const ay = 225;
+  if (preparedSvg) {
+    const serialized = new XMLSerializer().serializeToString(preparedSvg);
+    const svgUrl = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(serialized)}`;
+    try {
+      const img = await loadImage(svgUrl);
+      ctx.drawImage(img, ax, ay, aw, ah);
+    } catch {
+      const baseImgEl = preparedSvg.querySelector<SVGImageElement>("image");
+      const href = baseImgEl?.getAttribute("href") ?? baseImgEl?.getAttributeNS("http://www.w3.org/1999/xlink", "href");
+      if (href) {
+        const img = await loadImage(href);
+        ctx.drawImage(img, ax, ay, aw, ah);
+      }
+    }
+  } else if (base) {
+    if (!base.complete || !base.naturalWidth) await base.decode();
+    ctx.drawImage(base, ax, ay, aw, ah);
+  }
+
+  await document.fonts.ready;
+  const lines = exportGuestPassText(pass);
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillStyle = "#f4ca83";
+  ctx.font = 'bold 30px "Sarabun", "Noto Sans Thai", sans-serif';
+  ctx.fillText(lines[0], W / 2, 126, W - 160);
+  ctx.fillStyle = "#fff0d9";
+  ctx.font = 'bold 54px "Sarabun", "Noto Sans Thai", sans-serif';
+  ctx.fillText(lines[1], W / 2, 184, W - 160);
+
+  // Dashed ticket perforation
+  ctx.save();
+  ctx.setLineDash([12, 10]);
+  ctx.strokeStyle = "rgba(244, 202, 131, 0.55)";
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.moveTo(110, 825);
+  ctx.lineTo(W - 110, 825);
+  ctx.stroke();
+  ctx.restore();
+
+  ctx.fillStyle = "#f4ca83";
+  ctx.font = 'bold 62px "Sarabun", "Noto Sans Thai", sans-serif';
+  ctx.fillText(lines[2], W / 2, 910, W - 160);
+
+  ctx.fillStyle = "#fff0d9";
+  ctx.font = 'bold 38px "Sarabun", "Noto Sans Thai", sans-serif';
+  ctx.fillText(lines[3], W / 2, 990, W - 160);
+
+  ctx.fillStyle = "#e6d8f5";
+  ctx.font = '30px "Sarabun", "Noto Sans Thai", sans-serif';
+  ctx.fillText(lines[4], W / 2, 1075, W - 160);
+
+  ctx.fillStyle = "rgba(244, 202, 131, 0.88)";
+  ctx.font = '26px "Sarabun", "Noto Sans Thai", sans-serif';
+  ctx.fillText(lines[5], W / 2, 1210, W - 160);
+
+  const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
+  if (!blob) throw new Error("ไม่สามารถสร้างไฟล์ภาพได้");
+
+  if (typeof File !== "undefined" && typeof navigator !== "undefined" && typeof navigator.share === "function") {
+    const file = new File([blob], "en66-guest-pass.png", { type: "image/png" });
+    if (typeof navigator.canShare === "function" && navigator.canShare({ files: [file] })) {
+      try {
+        await navigator.share({ files: [file], title: "EN66 Guest Pass" });
+        return "shared";
+      } catch (err) {
+        if ((err as DOMException)?.name === "AbortError") return "shared";
+      }
+    }
+  }
+
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "en66-guest-pass.png";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  return "downloaded";
 }

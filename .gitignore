@@ -7,3 +7,6 @@ recordings/
 .env*
 !.env.example
 *.tsbuildinfo
+
+# macOS Finder metadata
+.DS_Store

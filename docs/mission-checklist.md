@@ -212,3 +212,63 @@ M9D.2 PARTIAL: existing Karaoke and Dance Floor choices select separate authored
 - M9 V3.1: PARTIAL. Game/Chill/shuttle registered foregrounds, selected V3 party stills and zone-player pause integration implemented; validate actual shuttle composition and playback. Planning foreground, additional fur/accessory validation and comprehensive animation coverage remain open. Consolidated V3.2 source-art request is in the asset inventory.
 
 - M9E main-story integration: PARTIAL. Registered planning desk and a standing appearance-preserving fallback implemented; mobile and desktop actual calendar screenshots inspected. Mobile scrolling and repeated room artwork remain. Public-shuttle actual-game verification, further main-scene compositions, animation integration and human review remain outstanding. Personality Card and social-export redesign stay in M10.
+
+## M13.4 readiness (in progress)
+
+- [x] Catalog inventoried; 29 versus PRD's unsupported 30 recorded without adding a question.
+- [x] In-memory validated registration contract and Unicode name validation; consent clearing retained.
+- [x] Default-off QA-route proxy; normal `/preview` opening remains accessible.
+- [x] Snapshot distinguishes uncertainty, decline, none and no preference; ambiguous budget value retained.
+- [ ] Product decision on optional placement, missing PRD count and historical photo replay retention.
+- [ ] Final mobile/device, privacy, deployment and human acceptance evidence; see `m13-4-readiness.md` and handoff for actual results.
+
+## M13.5B implementation in progress
+
+- Implemented: approved 29-ID routing, optional skips, conditional artist premium, current-run versus cumulative photos, and isolated replay tickets.
+- In verification: production browser paths, four portrait sizes, release and QA configurations, integration with concurrent visual work, and consolidated final checks. See `m13-5-gameplay-completion.md` and the handoff for results.
+
+## M13.6 verification
+
+- Integrated M13.6A CSS addresses farewell visibility; strict viewport bounds, hit target, touch and keyboard checks retained.
+- Browser coverage added for skipped encounters and questions, artist-premium invalidation, postgame suggestions and repeated replay photo ownership/deduplication.
+- Physical-device pilot, human reading-time evidence and subjective visual acceptance remain open. See `m13-6-mobile-acceptance.md` for final checks and actual results.
+
+## M13.7B catalog revision (in progress)
+
+- Retired `diet`, `facilities`, `atmosphere`; 26 active IDs and Chinese cuisine added without remapping legacy values.
+- In verification: no optional skip controls, passive auto-progression, pause/speed and replay behavior, browser/device coverage, concurrent narrative integration. See `m13-7-gameplay-revision.md` for final results.
+
+## M16.2 local player integration (2026-12-10)
+
+- Implemented local registration/session API, transactional draft and finalization integration, replay isolation, recovery and synthetic notice. Production data collection remains disabled.
+- Aggregate single-response suppression is implemented; cross-time differencing remains unresolved. M17 readiness is NO-GO until a reviewed safe publication policy and outstanding acceptance checks are satisfied.
+- Browser/device evidence, unresolved privacy and operational gates, and exact verification results: [M16.2](m16-2-completion.md) and the latest handoff. Human playtesting and physical device acceptance remain outstanding.
+
+## Master implementation M16.2–M19.0 (2026-12-10)
+
+- PASS local organizer access, analytics/filters, participant inspection, private exports, review and scenario tools; desktop/mobile browser checks include role isolation and readable horizontally scrolling participant tables.
+- PASS single frozen public publication, retention/closure guard, rollback and nine-migration backup/restore drill. Separate production activation/bootstrap/retention contracts are prepared but disabled; actual privacy approval/credentials and production execution remain owner gates.
+- Implemented security headers, shared-instance rate counters, readiness, environment validation and deployment/runbook/CI preparation. Real cloud provisioning and production collection remain disabled.
+- PASS consolidated unit371/5 gated skips, build/typecheck/lint/schema/artifact/diff, affected Chromium regressions and final6-case production smoke; WebKit TLS4/4. Load500/800/1000 passed; final1000-user run rejected99 cross-owner probes with0 failures. Evidence and historical failures are retained in `master-release-readiness.md`.
+- NO-GO public production: audit7 affected packages requires security disposition; owner notice/hosting/credentials/retention scheduling and human/physical-device acceptance remain unresolved. No deployment, real-data collection or production deletion performed.
+
+
+## M19.2 — privacy/data minimization (2026-12-11)
+
+- PASS ordinary display name stays client-only; no survey profile name, browser recovery uses “คุณ”; voluntary draw name/major/0042 registry separate and draw-role restricted.
+- PASS own-session withdrawal/tombstone, explicit verified prize-completion dry-run/deletion, idempotence, transactional rollback and unchanged accepted survey totals.
+- PASS no organizer participant-answer browsing, filters/cross-tabs or row survey CSV; category-only review queue has no participant links/counts.
+- PASS immutable all-question/major/persona marginal snapshot with whole-table small/complement/rank suppression and reviewed custom categories, atomically created before cascading personal-data deletion; aggregate UI/CSV available afterward.
+- PASS fresh12-migration schema, actual9→12 SQL preservation fixture, least-privilege operator and post-deletion restore. Unit374/10 gated skips, focused privacy/operator2, upgrade1, final category6; mobile/desktop production Chromium12+2 gated journeys and final organizer2; build/typecheck/lint/schema/artifact/diff PASS.
+- Staging code ready for authorized synthetic rehearsal; remote staging NOT RUN. Production NO-GO: owner notice/legal details, cancellation/indefinite-postponement policy, external backup/export deletion/scheduler and pre-existing security findings remain gates. No production collection/migration/deletion/deployment. See current master report and handoff for exact evidence.
+
+
+M19.2 closure (2026-12-11): PASS corrective migration013 preserving001–012 checksums; PASS28 actual PostgreSQL UTC/Bangkok/Los_Angeles deadline cases and combined52 affected tests; PASS current typecheck/lint/schema/diff. Existing application build/browser evidence reused; no full E2E/load rerun. Local privacy scope CLOSED. Synthetic staging requires013+updated grants; actual staging NOT RUN, production NO-GO with unchanged owner/privacy/security gates.
+
+
+## Final privacy/security release gate — 2026-12-11
+
+- Implemented approved cancellation30-day and indefinite-postponement6-calendar-month caps, immutable original facts, earliest pinned deadline, collection pause/closure, admin-only lifecycle configuration and existing atomic anonymous snapshot/deletion.
+- Implemented Thai draft/summary/full-notice access, supplied responsible contact, separate acknowledgement and voluntary draw consent. Legal controller/basis/provider/transfers/rights process and external erasure remain owner decisions.
+- Verified scoped effect3.22.1 override against Prisma6 config loading and CLI; remaining six audit findings are NOT cleared. Major tooling/Prisma remediation requires approval. No production activation.
+- Final exact test, browser, restoration and readiness evidence: current final-gate section in master-release-readiness.md and handoff. Earlier cancellation/postponement owner-decision placeholders are superseded; other unresolved legal/security gates remain.

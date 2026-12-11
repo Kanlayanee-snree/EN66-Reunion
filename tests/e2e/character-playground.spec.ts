@@ -1,3 +1,4 @@
+import { captureVisual } from "./artifacts";
 import { expect, test } from "@playwright/test";
 
 test("local playground plays and pauses an articulated NPC arm and preserves bear options", async ({page},info)=>{
@@ -5,11 +6,11 @@ test("local playground plays and pauses an articulated NPC arm and preserves bea
   const arm=page.locator('.rig-character .npc-arm-raised');
   await expect(arm).toBeVisible();
   const start=await arm.evaluate(el=>getComputedStyle(el).transform);
-  await page.screenshot({path:`screenshots/rig-${info.project.name}-wave-start.png`});
+  await captureVisual(page, {path:`screenshots/rig-${info.project.name}-wave-start.png`});
   await page.waitForTimeout(500);
   const during=await arm.evaluate(el=>getComputedStyle(el).transform);
   expect(during).not.toBe(start);
-  await page.screenshot({path:`screenshots/rig-${info.project.name}-wave-during.png`});
+  await captureVisual(page, {path:`screenshots/rig-${info.project.name}-wave-during.png`});
   await page.getByRole("button",{name:"หยุดชั่วคราว"}).click();
   await expect(page.locator(".rig-character")).toHaveAttribute("data-playing","false");
   await page.waitForTimeout(100);
@@ -34,7 +35,7 @@ test("local playground plays and pauses an articulated NPC arm and preserves bea
   await expect(page.locator('.avatar-render [data-layer="fur"]')).toHaveCount(1);
   await expect(page.locator('.avatar-render [data-layer="garment-front"]')).toHaveCount(0);
   await expect(page.locator(".rig-controls").getByRole("status")).toContainText("ยังไม่พร้อม");
-  await page.screenshot({path:`screenshots/rig-${info.project.name}-bear-options.png`});
+  await captureVisual(page, {path:`screenshots/rig-${info.project.name}-bear-options.png`});
   await page.emulateMedia({reducedMotion:"reduce"});
   await page.locator(".rig-controls select").first().selectOption("npc");
   await expect(page.locator(".npc-arm-raised")).toHaveCSS("animation-name","none");
@@ -47,10 +48,10 @@ test("NPC blink uses an eye layer and replay restarts it",async({page},info)=>{
   await expect(eyes).toBeVisible();
   await eyes.evaluate(element=>{const animation=element.getAnimations()[0];animation.pause();animation.currentTime=0;});
   const open=await eyes.evaluate(element=>getComputedStyle(element).transform);
-  await page.screenshot({path:`screenshots/rig-${info.project.name}-blink-open.png`});
+  await captureVisual(page, {path:`screenshots/rig-${info.project.name}-blink-open.png`});
   await eyes.evaluate(element=>{element.getAnimations()[0].currentTime=940;});
   expect(await eyes.evaluate(element=>getComputedStyle(element).transform)).not.toBe(open);
-  await page.screenshot({path:`screenshots/rig-${info.project.name}-blink-closed.png`});
+  await captureVisual(page, {path:`screenshots/rig-${info.project.name}-blink-closed.png`});
   await page.getByRole("button",{name:"เล่นใหม่"}).click();
   await expect(page.locator('.npc-eyes')).toBeVisible();
 });

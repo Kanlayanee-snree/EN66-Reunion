@@ -35,3 +35,21 @@ M9A review: run `npm run dev`, visit `/character-playground`, select the bear an
 M9D.1: in `/preview`, enter the exploration scene and visit Photobooth. Inspect the arrival, setup, choices, capture effect and single print on desktop and mobile. Choosing to preview images should say no photograph was taken. Test supported customization and an unsupported expression; the latter must not produce a substituted photo. The current picture snapshot lasts only while the encounter remains mounted. Review floor contact and foreground furniture overlap; this is not final artwork acceptance.
 
 M9B V2: capture a photo in Photobooth, finish the game, open Memory Book, customize the avatar and reopen Memory Book. The saved fictional capture should retain its original outfit. Preview-only and unsupported appearance choices must not create a photo. Review the V2 seated and casual expression proofs on mobile and desktop, and inspect the booth camera/chest scale and printed photo.
+
+## M13.4 local QA switch
+
+The ordinary opening (`/preview`) and `/start` work without a flag. To use internal preview/playground routes, start the local Next server with `EN66_ENABLE_QA=1`; leave it unset for a release server. Production E2E: build with `npm run build`, then use `EN66_ENABLE_QA=1 E2E_PRODUCTION=1 npx playwright test`. Screenshots remain opt-in via `E2E_VISUAL=1`. The flag is server-side and its protection requires the Next proxy; it is not an authentication system. Use synthetic registration data.
+
+## M13.5B story routing
+
+In a first play, each additional planning question has a skip action; artist premium appears only after a nomination. Suggestions is in the postgame preference editor. Replay includes a fresh optional Energy Ticket activity without changing saved planning. Memory Book keeps session photos while the farewell gallery shows current-run photos. Use synthetic data only and report actual device/browser coverage separately.
+
+## M13.6 physical-device acceptance checklist
+
+No physical device has yet been tested. On a controlled iPhone and Android device, use synthetic details and check registration input and keyboard dismissal; all ten scenes and optional skips; touch targets, scrolling, safe areas and orientation; six exploration zones; Energy Ticket editing; artist and budget validation; both PNG exports and their privacy; replay, photo isolation and Memory Book. Review Thai readability, artwork, reduced motion and battery/network behavior with a human tester. Record model, OS, browser, viewport, date, observations and consent without collecting real personal data.
+
+For local desktop verification run `npm run build` and `npm run start -- --hostname 127.0.0.1 --port 3191`, then open `http://127.0.0.1:3191/start` on that machine. This loopback-only command does not expose a phone-accessible server. A physical-device connection requires a separately approved, controlled local tunnel or equivalent; do not bind publicly or expose the server without authorization. Internal previews require the server environment `EN66_ENABLE_QA=1` and must not be enabled in a public release.
+
+## M13.7B revision
+
+The current story has 26 active questions and no optional-question skip control; ordinary options require a valid confirmation. `suggestions` remains optional and artist premium remains conditional. Questions removed from the catalog do not represent unanswered responses. Recheck scene auto-progression and pause/speed behavior on the actual phone; the Chinese cuisine selection currently uses an accessible text fallback until dedicated art is available.

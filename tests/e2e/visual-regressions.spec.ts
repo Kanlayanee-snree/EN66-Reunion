@@ -1,3 +1,4 @@
+import { captureVisual } from "./artifacts";
 import { expect, test } from "@playwright/test";
 
 const prefix=process.env.E2E_SCREENSHOT_PREFIX ?? "visual-regressions";
@@ -13,7 +14,7 @@ test("homepage retains checkpoint typography",async({page},info)=>{
     (element as HTMLElement).style.fontFamily=old;
     return {actual,baseline};
   });
-  await page.screenshot({path:`screenshots/${prefix}-typography-${info.project.name}.png`});
+  await captureVisual(page, {path:`screenshots/${prefix}-typography-${info.project.name}.png`});
   expect(metrics.actual).toBe(metrics.baseline);
 });
 
@@ -28,7 +29,7 @@ test("map hotspot retains its center on hover and reduced motion",async({page},i
   const center=async()=>hotspot.evaluate(element=>{const box=element.getBoundingClientRect();return {x:box.x+box.width/2,y:box.y+box.height/2};});
   const before=await center();
   await hotspot.hover();await page.waitForTimeout(200);
-  await page.screenshot({path:`screenshots/${prefix}-hotspot-${info.project.name}.png`});
+  await captureVisual(page, {path:`screenshots/${prefix}-hotspot-${info.project.name}.png`});
   expect(await center()).toEqual(before);
   await page.emulateMedia({reducedMotion:"reduce"});
   expect(await center()).toEqual(before);
@@ -36,7 +37,7 @@ test("map hotspot retains its center on hover and reduced motion",async({page},i
   await expect(page.locator(".dream-screen")).toHaveAttribute("data-activated","yes");
 });
 
-test("long scene keeps playback controls visible while text scrolls",async({page},info)=>{
+test("long scene keeps playback controls reachable without clipping narration",async({page},info)=>{
   if(info.project.name === "desktop-chrome") await page.setViewportSize({width:1000,height:550});
   await page.goto("/start");
   await page.evaluate(()=>{
@@ -46,9 +47,14 @@ test("long scene keeps playback controls visible while text scrolls",async({page
     document.body.replaceChildren(root);
   });
   const controls=page.locator(".scene-narration .dream-playback");
-  await page.screenshot({path:`screenshots/${prefix}-farewell-${info.project.name}.png`});
-  const visible=await controls.evaluate(element=>{const box=element.getBoundingClientRect();const caption=element.closest(".scene-caption")!.getBoundingClientRect();return box.top>=Math.max(0,caption.top) && box.bottom<=Math.min(innerHeight,caption.bottom);});
+  const copy=page.locator(".scene-narration .scene-copy");
+  expect(await copy.evaluate(element=>element.scrollHeight <= element.clientHeight+1)).toBe(true);
+  await controls.scrollIntoViewIfNeeded();
+  await captureVisual(page, {path:`screenshots/${prefix}-farewell-${info.project.name}.png`});
+  const visible=await controls.evaluate(element=>{const box=element.getBoundingClientRect();return box.top>=0 && box.bottom<=innerHeight+1;});
   expect(visible).toBe(true);
+  const hit=await page.getByRole("button",{name:"หยุดชั่วคราว"}).evaluate(element=>{const box=element.getBoundingClientRect();const target=document.elementFromPoint(box.left+box.width/2,box.top+box.height/2);return target===element || element.contains(target);});
+  expect(hit).toBe(true);
   await page.getByRole("button",{name:"หยุดชั่วคราว"}).focus();
   await expect(page.getByRole("button",{name:"หยุดชั่วคราว"})).toBeFocused();
 });
@@ -60,19 +66,28 @@ test("bear and NPC stand side by side on the floor plane with crisp narration",a
   await page.getByRole("button",{name:"ไปแต่งตัวกัน"}).click();
   await page.getByRole("button",{name:"ข้ามบทสนทนา"}).click();
   await page.getByRole("button",{name:"รับ Guest Pass"}).click();
-  await page.getByRole("button",{name:"ไปต่อ"}).click();
+  await page.getByRole("button",{name:"ต่อไป →"}).click();
   await page.getByRole("button",{name:"ข้ามบทสนทนา"}).click();
+  await page.getByLabel("ความเร็วเรื่องราว").selectOption("2");
   for (let scene=0;scene<2;scene++) {
-    await page.getByRole("button",{name:"เริ่มฉาก →"}).click();
-    if (await page.getByRole("button",{name:"ข้ามเรื่องนี้"}).isVisible()) await page.getByRole("button",{name:"ข้ามเรื่องนี้"}).click();
-    while (!(await page.getByRole("button",{name:"ไปต่อ →"}).isVisible())) {
-      const firstOption=page.locator(".dream-options button").first();
-      if (await firstOption.isVisible()) await firstOption.click();
+    await expect(page.locator(`.dream-screen.dream-scene-${scene}`)).toBeVisible({timeout:15000});
+    const nextBtn = page.getByRole("button",{name:"ต่อไป →"});
+    if (await nextBtn.isVisible()) await nextBtn.click();
+    if (scene === 1 && await page.locator('[data-encounter-story="true"]').isVisible()) {
+      await page.locator('[data-encounter-story="true"] .dream-options button').first().click();
       await page.getByRole("button",{name:"ยืนยัน →"}).click();
     }
-    await page.getByRole("button",{name:"ไปต่อ →"}).click();
+    for (let guard=0;guard<8;guard++) {
+      if (!(await page.locator(`.dream-screen.dream-scene-${scene}`).count())) break;
+      const card = page.locator(".dream-card[data-question-id]");
+      if (!(await card.count())) break;
+      const firstOption = card.locator(".dream-options button").first();
+      if (await firstOption.isVisible()) await firstOption.click();
+      await page.getByRole("button",{name:"ยืนยัน →"}).click();
+      await expect(page.locator(".dream-screen")).not.toHaveAttribute("data-presentation-mode","reaction",{timeout:10000});
+    }
   }
-  await expect(page.locator('.scene-stage[data-composition="entrance"]')).toBeVisible();
+  await expect(page.locator('.scene-stage[data-composition="entrance"]')).toBeVisible({timeout:15000});
   const sentenceFilter=await page.locator(".narration-sentence").first().evaluate(el=>getComputedStyle(el).filter);
   expect(sentenceFilter).toBe("none");
   const castGeometry=await page.locator(".scene-cast").evaluate(cast=>{

@@ -8,6 +8,6 @@ describe("concert environment",()=>{
   expect(html).toContain('data-performance="ดีเจ"');
   expect(html).toContain('data-artist-rank="1"');
   expect(html).toContain('data-artist-rank="2"');
-  expect(html).toContain('ยังไม่มีการจองศิลปิน');
+  expect(html).toContain('รายชื่อศิลปินในฝันคืนนี้');
  });
 });

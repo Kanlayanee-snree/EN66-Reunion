@@ -1,3 +1,4 @@
+import { captureVisual } from "./artifacts";
 import { expect, test, type Page } from "@playwright/test";
 const screenshotPrefix = process.env.E2E_SCREENSHOT_PREFIX ? `${process.env.E2E_SCREENSHOT_PREFIX}-` : "";
 
@@ -28,7 +29,7 @@ for (let scene = 0; scene < 5; scene++) {
     await expect(page.locator(".cinema-header")).toContainText(["โปรเจกต์รอบสุดท้าย", "คืนแรกที่ไม่มีเดดไลน์", "EN66 · 00:07", "คำเชิญปริศนา", "คืนนี้มีเรื่อง"][scene]);
     const skip = page.getByRole("link", { name: "ข้ามบทนำ", exact: true });
     await expect(skip).toBeVisible();
-    if (scene === 1) await page.screenshot({path:`screenshots/${screenshotPrefix}full-skip-bedroom-${info.project.name}.png`});
+    if (scene === 1) await captureVisual(page, {path:`screenshots/${screenshotPrefix}full-skip-bedroom-${info.project.name}.png`});
     await skip.click();
     await expect(page.getByRole("heading", { name: "ทำความรู้จักกันหน่อย" })).toBeVisible();
     await page.waitForTimeout(1000);

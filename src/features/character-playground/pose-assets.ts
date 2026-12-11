@@ -26,7 +26,13 @@ export function resolveReviewedPose(config:AvatarConfig,pose:ReviewedPoseName):{
 import preparedData from "./prepared-pose-data.json";
 import preparedAnimData from "./prepared-anim-data.json";
 
-export type AccessoryBox = { x: number; y: number; width: number; height: number };
+export type AccessoryBox = { x: number; y: number; width: number; height: number; href?: string };
+export type FaceBox = {
+ leftEye: readonly [number, number];
+ rightEye: readonly [number, number];
+ snout: readonly [number, number, number, number];
+ furColor: string;
+};
 export type PreparedAccessoryName = "glasses" | "crown" | "flower" | "bow";
 export type PreparedPoseAsset = {
  outfit: AvatarConfig["outfit"];
@@ -39,6 +45,7 @@ export type PreparedPoseAsset = {
  anchors: Record<string, readonly number[] | undefined>;
  accessoryBoxes: Record<PreparedAccessoryName, AccessoryBox>;
  supportedAccessories: readonly PreparedAccessoryName[];
+ faceBox?: FaceBox;
  status: "EXPERIMENTAL";
 };
 
@@ -50,6 +57,7 @@ export const preparedPoseAssets: readonly PreparedPoseAsset[] = preparedData.map
  source: "source" in item && item.source ? item.source : "Gemini m9b-prep-v1 asset-manifest.json",
  accessoryBoxes: item.accessoryBoxes as Record<PreparedAccessoryName, AccessoryBox>,
  supportedAccessories: item.supportedAccessories as PreparedAccessoryName[],
+ faceBox: "faceBox" in item && item.faceBox ? (item.faceBox as unknown as FaceBox) : undefined,
  status: "EXPERIMENTAL" as const,
 }));
 
@@ -102,7 +110,7 @@ export function resolvePreparedPose(config:AvatarConfig, pose:string) {
  const asset=preparedPoseAssets.find(item=>item.outfit===config.outfit && item.pose===authoredPose) ?? null;
  if(!asset) return {status:"MISSING" as const,asset:null,reason:"ภาพท่านี้ยังไม่มีสำหรับชุดที่เลือก · ตัวเลือกของคุณยังคงเดิม"};
  if(asset.source === "m9b-prep-v3-unverified-mask" && config.fur !== "light") return {status:"MISSING" as const,asset:null,reason:"ภาพท่านี้ยังไม่รองรับสีขนที่เลือก"};
- if(config.expression!=="blank" && authoredPose === pose) return {status:"MISSING" as const,asset:null,reason:"ภาพสีหน้าเพิ่มเติมสำหรับท่านี้ยังไม่มี · ตัวเลือกของคุณยังคงเดิม"};
+ if(config.expression!=="blank" && authoredPose === pose && !asset.faceBox) return {status:"MISSING" as const,asset:null,reason:"ภาพสีหน้าเพิ่มเติมสำหรับท่านี้ยังไม่มี · ตัวเลือกของคุณยังคงเดิม"};
  if(config.accessory!=="none" && !asset.supportedAccessories.includes(config.accessory)) return {status:"MISSING" as const,asset:null,reason:"เครื่องประดับนี้ซ้อนทับชุดหรือพร็อพในท่านี้ · ตัวเลือกของคุณยังคงเดิม"};
  return {status:"EXPERIMENTAL" as const,asset};
 }

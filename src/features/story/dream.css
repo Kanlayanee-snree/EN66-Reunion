@@ -535,9 +535,9 @@
   .dream-scene-4:not(.dream-zone-active),
   .dream-scene-6,
   .dream-scene-8 {
-    background-image: linear-gradient(to bottom, rgba(28, 22, 52, 0.14) 0, rgba(28, 22, 52, 0.25) 260px, #241e3f 345px), var(--mobile-scene, url('/images/phase3/farewell-v1.png'));
-    background-size: 100% 100%, auto 345px;
-    background-position: top center, center top;
+    background-image: linear-gradient(to bottom, rgba(28, 22, 52, 0.22) 0%, rgba(28, 22, 52, 0.48) 55%, rgba(24, 19, 44, 0.72) 100%), var(--mobile-scene, url('/images/phase3/farewell-v1.png'));
+    background-size: 100% 100%, cover;
+    background-position: center center, center 44%;
     background-repeat: no-repeat;
     background-color: #241e3f;
   }
@@ -545,15 +545,15 @@
     --mobile-scene: url('/images/phase3/farewell-v1.png');
   }
   .dream-concert {
-    background-image: linear-gradient(to bottom, rgba(28, 22, 52, 0.2) 0, rgba(28, 22, 52, 0.4) 200px, #241e3f 310px), var(--mobile-scene);
-    background-size: 100% 100%, 100% auto;
-    background-position: top center;
+    background-image: linear-gradient(to bottom, rgba(28, 22, 52, 0.26) 0%, rgba(28, 22, 52, 0.52) 60%, rgba(24, 19, 44, 0.76) 100%), var(--mobile-scene);
+    background-size: 100% 100%, cover;
+    background-position: center center, center 32%;
     background-repeat: no-repeat;
     background-color: #241e3f;
   }
   .dream-treasurer {
-    background-size: 100% 100%, 100% auto;
-    background-position: top center;
+    background-size: 100% 100%, cover;
+    background-position: center center, center 35%;
     background-repeat: no-repeat;
     background-color: #241e3f;
   }
@@ -604,7 +604,7 @@
   .dream-layout-intro .scene-stage[data-composition="concert"],
   .dream-layout-intro .scene-stage[data-composition="treasurer"] {
     min-height: 0;
-    padding-top: clamp(9.5rem, 46vw, 16rem);
+    padding-top: 0;
   }
   .dream-layout-intro .scene-narration {
     padding: 0.85rem 1rem;
@@ -615,13 +615,13 @@
 .dream-concert,
 .dream-treasurer {
   background-attachment: scroll;
-  background-size: 100% 100%, 100% auto;
-  background-position: center top;
+  background-size: 100% 100%, cover;
+  background-position: center center, center 34%;
   background-repeat: no-repeat;
   background-color: #241e3f;
 }
 .dream-concert-reveal {
-  --mobile-scene: url('/images/phase3/concert-emcee-v1.png');
+  --mobile-scene: url('/images/phase3/scene-stage-floor-v1.png');
 }
 .dream-treasurer .dream-character {
   display: none;
@@ -1208,7 +1208,7 @@
 .hub-menu-memory { --hub-art: url('/images/phase3/zone-photo.png'); }
 .hub-menu-connection { --hub-art: url('/images/phase3/zone-game.png'); }
 .hub-menu-encounter { --hub-art: url('/images/phase3/zone-karaoke.png'); }
-.hub-menu-avatar { --hub-art: url('/images/phase2/dressing-room.png'); }
+.hub-menu-avatar { --hub-art: url('/images/phase2/dressing-room-m13-12.png'); }
 .hub-menu-roam { --hub-art: url('/images/phase3/floorplan-v1.png'); }
 .hub-menu-preferences { --hub-art: url('/images/phase3/treasurer-v2.png'); }
 .hub-menu-replay { --hub-art: url('/images/phase3/scene-stage-floor-v1.png'); }
@@ -1255,23 +1255,18 @@
 /* ==========================================================================
    Immersive Visual-Novel Narration, Poses, NPCs & World-Reactive Props
    ========================================================================== */
-.dream-layout-intro .scene-narration {
-  background: linear-gradient(180deg, rgba(22, 18, 42, 0.72), rgba(18, 14, 36, 0.9));
-  border: 0;
-  border-left: 3px solid rgba(244, 202, 131, 0.88);
-  border-radius: 0.9rem;
-  box-shadow: 0 18px 42px rgba(10, 8, 24, 0.56);
-  backdrop-filter: blur(10px);
-  padding: clamp(1rem, 2.2vw, 1.55rem);
-}
+.dream-layout-intro .scene-narration,
 .dream-layout-intro .scene-stage[data-composition="bedroom"] .scene-narration,
 .dream-layout-intro .scene-stage[data-composition="journey"] .scene-narration,
 .dream-layout-intro .scene-stage[data-composition="concert"] .scene-narration,
 .dream-layout-intro .scene-stage[data-composition="treasurer"] .scene-narration,
 .dream-layout-intro .scene-stage[data-composition="reveal"] .scene-narration {
-  border-left: 0;
-  border-top: 2px solid rgba(244, 202, 131, 0.85);
-  border-radius: 1rem 1rem 0.75rem 0.75rem;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+  padding: 0.4rem 0.25rem;
 }
 .dream-layout-intro .scene-narration h1,
 .dream-layout-intro .scene-narration p {
@@ -1671,7 +1666,7 @@
 .travel-route-marker { animation:m3-route 3s ease-in-out infinite alternate; }
 @keyframes m3-route { from { transform:translate(-50px,20px); } to { transform:translate(50px,-10px); } }
 @media(prefers-reduced-motion:reduce) { .travel-route-marker { animation:none; } }
-@media(max-width:700px) { .m3-venue .venue-environment { position:absolute; background-size:auto 100svh; background-repeat:no-repeat; background-color:#292543; } }
+@media(max-width:700px) { .m3-venue .venue-environment { position:absolute; background-size:cover; background-position:center center; background-repeat:no-repeat; background-color:#292543; } }
 .venue-environment-arrival { animation:m3-camera-arrive 2s ease-out both; }
 @keyframes m3-camera-arrive { from { opacity:.5; transform:scale(1.035); } to { opacity:1; transform:scale(1); } }
 @media(prefers-reduced-motion:reduce) { .venue-environment-arrival { animation:none; } }
@@ -1689,7 +1684,7 @@
 .theme-room-decor { display:none; pointer-events:none; }
 .m4-theme .theme-room-decor { display:block; animation:m4-decor-in .45s ease-out; }
 @keyframes m4-decor-in { from { opacity:0; } to { opacity:1; } }
-@media(max-width:700px) { .m4-theme .venue-environment { background-size:auto 100svh; background-position:center top; background-repeat:no-repeat; } .m4-theme .scene-stage { min-height:240px; } }
+@media(max-width:700px) { .m4-theme .venue-environment { background-size:cover; background-position:center center; background-repeat:no-repeat; } .m4-theme .scene-stage { min-height:240px; } }
 @media(prefers-reduced-motion:reduce) { .m4-theme .theme-room-decor { animation:none; } }
 .theme-preview-layout { max-width:1200px; margin:1rem auto; display:grid; grid-template-columns:minmax(0,1fr) minmax(320px, .8fr); gap:1rem; }
 .theme-preview-layout .scene-stage { min-height:450px; }
@@ -1765,20 +1760,10 @@
 .planning-notification p { margin:.2rem 0 0; }
 @keyframes planning-notice { from { opacity:0; transform:translateY(-.6rem); } to { opacity:1; transform:translateY(0); } }
 @media(prefers-reduced-motion:reduce) { .planning-notification { animation:none; } }
-/* Reviewed carpool image depicts arrival; do not animate the window scenery. */
-.travel-environment-friends { background: url('/images/phase3/friends-carpool-arrival-m9a.jpg') center / cover no-repeat; }
-/* The reviewed van is a single arrival environment, rather than a framed duplicate. */
-.dream-screen:has(.travel-environment-friends) { background-image:linear-gradient(#29254322,#29254366),url('/images/phase3/friends-carpool-arrival-m9a.jpg'); background-position:center; background-size:cover; }
-.travel-environment-friends { background:transparent; }
+/* Travel friends arrival uses the same synchronized preview frame and viewport backdrop as other transport options. */
+.travel-environment-friends { background: #241e3f; }
 .travel-preview-page:has(.travel-environment-friends) .travel-preview-layout { display:flex; justify-content:flex-start; }
-.travel-preview-page .travel-environment-friends { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
 .travel-preview-page:has(.travel-environment-friends) .dream-card { width:min(100%,32rem); }
-@media(max-width:700px) {
- .dream-screen:has(.travel-environment-friends) { background-size:auto 56svh; background-position:82% top; background-repeat:no-repeat; background-color:#292543; }
- .travel-preview-page:has(.travel-environment-friends) .travel-preview-layout,
- .dream-screen.m3-travel:has(.travel-environment-friends) .dream-layout { padding-top:46vh; }
- .dream-screen.m3-travel:has(.travel-environment-friends) .travel-environment-friends { min-height:1rem; }
-}
 
 /* M9A.4 shared complete-pose character and reviewed human NPC integration */
 .scene-prepared-bear { display:block; width:auto; height:100%; max-width:100%; filter:drop-shadow(0 6px 10px rgba(17,13,35,.48)); }
@@ -1953,6 +1938,4114 @@
 .result-share[data-export-format="4:5"] { max-width:340px; aspect-ratio:4 / 5; margin:0 auto 1rem; display:flex; flex-direction:column; justify-content:space-between; padding:1rem; border:2px solid #f4ca83; border-radius:1rem; background:linear-gradient(155deg,#4e4478,#292543 60%,#1e1934); }
 .result-share[data-export-format="9:16"] { max-width:270px; aspect-ratio:9 / 16; margin:0 auto 1rem; display:flex; flex-direction:column; justify-content:space-between; padding:1rem; border:2px solid #f4ca83; border-radius:1rem; background:linear-gradient(155deg,#4e4478,#292543 60%,#1e1934); }
 .result-share-visuals { display:flex; align-items:flex-end; justify-content:center; gap:.65rem; flex:1; padding:.5rem 0; }
-.result-share-persona { width:108px; height:108px; border-radius:50%; padding:3px; background:#f4ca83; flex:none; }
-.result-share-persona .persona-portrait { width:100%; height:100%; border-radius:50%; }
-.result-share-avatar { width:112px; }
+.result-share-persona { width:124px; height:124px; border-radius:50%; padding:3px; background:linear-gradient(135deg,#f4ca83,#fff0d9); box-shadow:0 0 22px rgba(244,202,131,.35); flex:none; }
+.result-share-persona .persona-portrait { width:100%; height:100%; border-radius:50%; border:2px solid #292543; }
+.result-share-avatar { width:84px; flex:none; }
+.result-share-avatar .avatar-render { width:100%; }
+
+/* Grounded illustrated M9B/V3 human NPCs in Main-Story SceneStage */
+.scene-npc-illustrated { display:flex; align-items:flex-end; justify-content:center; }
+.scene-npc-illustrated .scene-npc-art { height:clamp(150px,24vh,218px); width:auto; max-width:136px; object-fit:contain; filter:drop-shadow(0 6px 10px rgba(15,11,30,.46)); }
+@media(max-width:700px) {
+ .scene-npc-illustrated .scene-npc-art { height:clamp(118px,20vh,164px); max-width:104px; }
+}
+
+/* ==========================================================================
+   Shared 4-Layer Scene Composition System (Environment / Scene Elements / Narrative / Question Card)
+   ========================================================================== */
+.scene-narrative-layer {
+  position: relative;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  gap: .55rem;
+  width: min(100%, 38rem);
+  margin: .35rem auto 0;
+}
+.scene-narrative-layer .character-speech,
+.scene-narrative-layer .encounter-resolution {
+  background: rgba(29, 24, 52, .88);
+  border: 1px solid rgba(244, 202, 131, .45);
+  border-radius: .9rem;
+  padding: .7rem .95rem;
+  box-shadow: 0 10px 24px rgba(12, 9, 26, .45);
+  backdrop-filter: blur(8px);
+}
+
+/* Centered layout for static-background questions (e.g. Scene 1 period, simple choices, encounters) */
+.dream-layout[data-scene-layout="centered"] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 1rem;
+  max-width: 1040px;
+  width: 100%;
+  margin: 0 auto;
+  padding-top: clamp(.5rem, 3vh, 2rem);
+}
+.dream-layout[data-scene-layout="centered"] > .scene-stage {
+  width: 100%;
+  min-height: auto;
+  padding: 0;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+.dream-layout[data-scene-layout="centered"] > .dream-card[data-layer="question-card"] {
+  width: min(100%, 34rem);
+  margin: 0 auto;
+  background: rgba(34, 28, 61, .90);
+  border: 1.5px solid rgba(244, 202, 131, .58);
+  box-shadow: 0 18px 40px rgba(12, 9, 26, .58);
+  backdrop-filter: blur(10px);
+}
+.dream-card[data-layer="question-card"] .dream-options button {
+  min-height: 44px;
+  min-width: 44px;
+}
+.dream-card[data-layer="question-card"] .interaction-days {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .6rem;
+}
+.dream-card[data-layer="question-card"] .interaction-days button:last-child {
+  grid-column: 1 / -1;
+}
+
+/* Balanced split layout for questions with meaningful dynamic visual outputs */
+@media(min-width: 900px) {
+  .dream-layout[data-scene-layout="split"] {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(340px, 450px);
+    align-items: start;
+    gap: 1.5rem;
+    max-width: 1240px;
+    width: 100%;
+    margin: 0 auto;
+  }
+  .dream-layout[data-scene-layout="split"] > .scene-stage {
+    min-height: min(68vh, 560px);
+  }
+  .dream-layout[data-scene-layout="split"] > .dream-card[data-layer="question-card"] {
+    position: sticky;
+    top: 1rem;
+    margin: 0;
+    background: rgba(34, 28, 61, .91);
+    border: 1.5px solid rgba(244, 202, 131, .58);
+    box-shadow: 0 18px 40px rgba(12, 9, 26, .58);
+    backdrop-filter: blur(10px);
+  }
+  .dream-concert .dream-layout[data-scene-layout="split"] > .dream-card[data-layer="question-card"] {
+    margin-top: 320px;
+  }
+}
+
+/* Adaptive Food Plate — large visual centerpiece outside the Question Card */
+.food-builder-stage-only {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: .5rem 0;
+}
+.food-builder-stage-only .food-table {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 1rem;
+  width: 100%;
+}
+.scene-world-objects .food-plate.food-plate-adaptive,
+.food-plate.food-plate-adaptive {
+  position: relative;
+  width: clamp(280px, 34vw, 390px);
+  max-width: none;
+  height: auto;
+  aspect-ratio: 1 / 1;
+  margin: 0 auto;
+  border-radius: 50%;
+  background: radial-gradient(circle at 46% 42%, #fff8ec 0%, #f5e6cf 64%, #e5cfa9 84%, #d3b88d 100%);
+  border: 6px solid #f4ca83;
+  box-shadow:
+    inset 0 0 0 12px rgba(255, 248, 236, .72),
+    inset 0 0 0 15px rgba(130, 114, 179, .24),
+    0 18px 38px rgba(14, 10, 28, .55);
+  overflow: hidden;
+  flex: none;
+}
+.scene-world-objects .food-plate.food-plate-adaptive .food-sprite-on-plate,
+.food-plate-adaptive .food-sprite-on-plate {
+  position: absolute;
+  right: auto;
+  bottom: auto;
+  height: auto;
+  transform: translate(-50%, -50%);
+  padding: 0;
+  margin: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  transition: left 260ms ease, top 260ms ease, width 260ms ease, transform 260ms ease;
+}
+.scene-world-objects .food-plate.food-plate-adaptive .food-sprite-on-plate img,
+.food-plate-adaptive .food-sprite-on-plate img {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 10px rgba(35, 24, 48, .32));
+}
+.food-plate-adaptive .food-empty {
+  position: absolute;
+  inset: 0;
+  max-width: 100%;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  display: grid;
+  place-items: center;
+  color: #5b4c78;
+  font-weight: 600;
+  text-align: center;
+  padding: 1.5rem;
+}
+
+/* Enlarged Beverage Serving Stage outside the Question Card */
+.beverage-counter {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: .75rem 1rem;
+  background: rgba(34, 28, 61, .68);
+  border: 1.5px solid rgba(244, 202, 131, .42);
+  border-radius: 1.1rem;
+}
+.beverage-counter .beverage-surface {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 1.25rem;
+  width: 100%;
+}
+.beverage-counter svg {
+  width: clamp(185px, 23vw, 260px);
+  height: auto;
+  filter: drop-shadow(0 12px 22px rgba(15, 11, 30, .45));
+}
+
+/* Polished non-interactive AreaHighlightMap (Scene 2) */
+.area-highlight-map {
+  margin: 0;
+  width: min(100%, 620px);
+  padding: .85rem;
+  border-radius: 1.1rem;
+  background: rgba(34, 28, 61, .84);
+  border: 1.5px solid rgba(244, 202, 131, .48);
+  box-shadow: 0 14px 32px rgba(12, 9, 26, .48);
+}
+.area-highlight-map svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: .75rem;
+}
+.area-highlight-map figcaption {
+  margin-top: .55rem;
+  text-align: center;
+  font-size: .86rem;
+  color: #d8cce8;
+}
+
+/* Clean non-interactive CalendarSummaryVisual (Scene 1 days) */
+.calendar-summary-visual {
+  width: min(100%, 480px);
+  padding: 1rem 1.15rem;
+  border-radius: 1.1rem;
+  background: rgba(34, 28, 61, .86);
+  border: 1.5px solid rgba(244, 202, 131, .5);
+  box-shadow: 0 14px 32px rgba(12, 9, 26, .48);
+}
+.calendar-summary-visual header {
+  display: flex;
+  flex-direction: column;
+  gap: .15rem;
+  margin-bottom: .75rem;
+}
+.calendar-summary-visual header strong { color: #f4ca83; font-size: 1.05rem; }
+.calendar-summary-visual header small { color: #d8cce8; font-size: .84rem; }
+.calendar-summary-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .55rem;
+}
+.calendar-summary-grid li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: .6rem .8rem;
+  border-radius: .7rem;
+  background: rgba(61, 52, 98, .65);
+  border: 1px solid rgba(169, 155, 213, .35);
+  color: #e9dff6;
+  font-size: .92rem;
+}
+.calendar-summary-grid li[data-selected="true"] {
+  background: rgba(244, 202, 131, .2);
+  border-color: #f4ca83;
+  color: #fff0d9;
+  font-weight: 700;
+}
+
+@media(max-width: 899px) {
+  .dream-layout[data-scene-layout="split"] {
+    display: flex;
+    flex-direction: column;
+    gap: .95rem;
+  }
+  .scene-world-objects .food-plate.food-plate-adaptive,
+  .food-plate.food-plate-adaptive {
+    width: clamp(235px, 68vw, 310px);
+    max-width: none;
+    height: auto;
+    aspect-ratio: 1 / 1;
+  }
+}
+
+@media(prefers-reduced-motion: reduce) {
+  .food-plate-adaptive .food-sprite-on-plate { transition: none; }
+}
+
+/* ==========================================================================
+   M11B–M11E Visual Overhaul: Clean Plate Stage, Multi-Vessel Beverages, Catering, Ledger, Keepsakes
+   ========================================================================== */
+.food-builder-stage-only .food-table {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  padding: 0;
+}
+.scene-narrative-layer .planning-notification {
+  opacity: 1;
+  background: rgba(34, 28, 61, .92);
+  border: 1.5px solid rgba(244, 202, 131, .65);
+  box-shadow: 0 12px 26px rgba(12, 9, 26, .52);
+}
+
+/* Illustrated Multi-Vessel Beverage Tray */
+.beverage-counter {
+  width: 100%;
+  background: rgba(30, 24, 54, .82);
+  border: 1.5px solid rgba(244, 202, 131, .5);
+  border-radius: 1.15rem;
+  padding: 1rem 1rem .65rem;
+  box-shadow: 0 16px 34px rgba(12, 9, 26, .52);
+}
+.beverage-tray {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: center;
+  gap: .85rem;
+  width: 100%;
+}
+.beverage-vessel {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .25rem;
+  width: clamp(104px, 13vw, 146px);
+}
+.beverage-vessel svg {
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 8px 14px rgba(14, 10, 28, .48));
+}
+.beverage-vessel figcaption {
+  font-size: .8rem;
+  color: #f6e8d4;
+  text-align: center;
+}
+.beverage-tray-rail {
+  width: 92%;
+  height: 10px;
+  margin-top: .35rem;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #5d463a, #9e7758 50%, #5d463a);
+  border: 1.5px solid #f4ca83;
+}
+
+/* Scene 4 Food Service Format Illustrated Preview */
+.catering-format-preview {
+  margin: 0;
+  width: min(100%, 460px);
+  padding: .85rem;
+  border-radius: 1.1rem;
+  background: rgba(34, 28, 61, .86);
+  border: 1.5px solid rgba(244, 202, 131, .52);
+  box-shadow: 0 16px 34px rgba(12, 9, 26, .5);
+}
+.catering-format-preview svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: .75rem;
+}
+.catering-format-preview figcaption {
+  display: flex;
+  flex-direction: column;
+  gap: .2rem;
+  margin-top: .6rem;
+  text-align: center;
+}
+.catering-format-preview figcaption strong { color: #f4ca83; font-size: 1.02rem; }
+.catering-format-preview figcaption span { color: #e4d8f2; font-size: .86rem; }
+
+/* Scene 8 Integrated Treasurer Accounting Ledger Slip (clear of treasurer's face) */
+.budget-desk {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 100%;
+  padding-top: clamp(2rem, 16vh, 9rem);
+}
+.budget-desk .budget-receipt {
+  width: min(100%, 24rem);
+  background: linear-gradient(180deg, #fff9ee 0%, #f5e8cf 100%);
+  color: #292543;
+  border: 2px solid #d8a85b;
+  border-radius: .9rem;
+  padding: 1rem 1.15rem;
+  box-shadow: 0 14px 30px rgba(15, 11, 30, .55);
+}
+.budget-ledger-header {
+  display: flex;
+  flex-direction: column;
+  gap: .2rem;
+  border-bottom: 1.5px dashed rgba(41, 37, 67, .28);
+  padding-bottom: .5rem;
+  margin-bottom: .6rem;
+}
+.budget-ledger-badge {
+  font-size: .74rem;
+  font-weight: 700;
+  color: #7c5c26;
+  letter-spacing: .04em;
+}
+.budget-desk .budget-receipt strong { color: #292543; }
+.budget-ledger-active { margin: .25rem 0; font-weight: 700; color: #3a2d66; }
+.budget-ledger-note { display: block; color: #5b4c78; font-size: .82rem; }
+
+/* ==========================================================================
+   M12 Mobile-First Painted Visuals & Portrait Smartphone Ergonomics
+   ========================================================================== */
+.dream-screen {
+  min-height: 100dvh;
+  padding-bottom: max(1.25rem, env(safe-area-inset-bottom));
+}
+
+/* Painted Beverage Vessels on Seamless Floating Bar Tray */
+.beverage-counter.beverage-counter-painted {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  padding: .35rem .5rem;
+}
+.beverage-counter-painted .beverage-vessel {
+  width: clamp(92px, 22vw, 152px);
+}
+.beverage-counter-painted .beverage-vessel-art img {
+  display: block;
+  width: 100%;
+  height: clamp(110px, 24vw, 185px);
+  object-fit: contain;
+  filter: drop-shadow(0 10px 18px rgba(14, 10, 28, .58));
+}
+.beverage-counter-painted .beverage-vessel figcaption {
+  margin-top: .25rem;
+  padding: .2rem .55rem;
+  border-radius: 999px;
+  background: rgba(29, 24, 52, .84);
+  border: 1px solid rgba(244, 202, 131, .45);
+  color: #fff0d9;
+  font-size: .78rem;
+  white-space: nowrap;
+}
+.beverage-empty-note {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .35rem;
+  padding: 1.25rem 1.5rem;
+  border-radius: 1rem;
+  background: rgba(29, 24, 52, .74);
+  border: 1px dashed rgba(244, 202, 131, .55);
+  color: #f6e8d4;
+}
+
+/* Painted Catering Vignettes (Scene 4 catering) */
+.catering-format-preview {
+  padding: .65rem;
+  background: rgba(29, 24, 52, .78);
+  border: 1.5px solid rgba(244, 202, 131, .55);
+}
+.catering-photo-wrap {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  border-radius: .8rem;
+  overflow: hidden;
+  border: 1.5px solid rgba(244, 202, 131, .45);
+  box-shadow: 0 12px 26px rgba(12, 9, 26, .55);
+}
+.catering-photo-wrap img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.catering-neutral-stage {
+  display: grid;
+  place-items: center;
+  height: 120px;
+  font-size: 2rem;
+  color: #f4ca83;
+  border-radius: .8rem;
+  background: rgba(41, 35, 72, .5);
+  border: 1px dashed rgba(244, 202, 131, .45);
+}
+
+/* Painted Open Treasurer Accounting Ledger Notebook */
+.budget-desk.budget-desk-painted {
+  padding-top: clamp(.75rem, 12vh, 6.5rem);
+  background: transparent;
+}
+.budget-desk.budget-desk-painted .budget-receipt {
+  position: relative;
+  width: min(100%, 29rem);
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  padding: 0;
+}
+.budget-ledger-art {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 16px 32px rgba(12, 9, 26, .62));
+}
+.budget-ledger-pages {
+  position: absolute;
+  inset: 10% 10% 18% 10%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8%;
+  align-items: start;
+  color: #292543;
+  font-size: clamp(.72rem, 1.8vw, .86rem);
+  line-height: 1.38;
+}
+.budget-ledger-left, .budget-ledger-right {
+  display: flex;
+  flex-direction: column;
+  gap: .28rem;
+  overflow: hidden;
+}
+.budget-ledger-pages strong { color: #292543; font-size: 1.02em; }
+.budget-ledger-pages .budget-confirmed-receipt {
+  background: transparent;
+  border: none;
+  padding: 0;
+  color: #292543;
+}
+.budget-ledger-hint { margin: 0; color: #5b4c78; font-size: .92em; }
+
+/* Painted Golden-Foil EN66 Energy Ticket Stub */
+.energy-wallet .energy-ticket,
+.energy-wallet .energy-ticket.allocated {
+  background: url(/images/m12/energy-ticket.png) center / 100% 100% no-repeat;
+  border: none;
+  color: #292543;
+  padding: .6rem 1.05rem .6rem 3.1rem;
+  min-height: 76px;
+  box-shadow: none;
+  filter: drop-shadow(0 8px 14px rgba(14, 10, 28, .48));
+}
+.energy-wallet .energy-ticket.empty {
+  opacity: .72;
+  filter: saturate(.55) drop-shadow(0 6px 10px rgba(14, 10, 28, .35));
+}
+.energy-wallet .energy-ticket small { color: #6a4c1d; font-weight: 700; }
+.energy-wallet .energy-ticket span { color: #292543; font-weight: 700; }
+
+/* Clean Ambient Concert Stage (no duplicate box or fake stage over painted art) */
+.concert-environment.concert-environment-ambient {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+/* Portrait Mobile-First Compact Ergonomics (360x800, 375x667, 390x844, 430x932) */
+@media(max-width: 700px) {
+  .dream-layout[data-scene-layout="split"] {
+    gap: .65rem;
+  }
+  .dream-card[data-layer="question-card"] {
+    padding: .85rem .95rem;
+    border-radius: 1rem;
+  }
+  .dream-card[data-layer="question-card"] h2 {
+    font-size: 1.18rem;
+    margin: .25rem 0 .55rem;
+  }
+  .scene-narrative-layer .character-speech,
+  .scene-narrative-layer .encounter-resolution {
+    padding: .55rem .75rem;
+    font-size: .88rem;
+  }
+  .budget-desk.budget-desk-painted { padding-top: .25rem; }
+}
+.farewell-polaroid-photo {
+  background: #fff8ec;
+  color: #292543;
+  padding: .45rem .45rem .7rem;
+  border-radius: .5rem;
+  border: 2px solid #f4ca83;
+  box-shadow: 0 10px 22px rgba(14, 10, 28, .48);
+}
+.farewell-photo-frame {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: .25rem;
+  height: 112px;
+  padding: .25rem .4rem 0;
+  border-radius: .35rem;
+  background: url(/images/phase3/m9b-v2/photobooth-backdrop-clean.png) center / cover no-repeat;
+  overflow: hidden;
+}
+.farewell-photo-frame .avatar-render { width: 54px; height: 84px; }
+.farewell-photo-npc { height: 92px; width: auto; object-fit: contain; }
+.farewell-polaroid-photo figcaption { color: #292543; font-weight: 700; margin-top: .35rem; }
+
+/* ==========================================================================
+   M12.1 Mobile Composition, Grounded Props & Visual Feedback Polish
+   ========================================================================== */
+/* Clean Scene 1–3 mobile vertical staging without scattered corner chips */
+.scene-stage:has(.scene-narrative-layer) .dream-character-meta {
+  display: none;
+}
+@media (max-width: 899px) {
+  .dream-layout-staged .scene-stage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    gap: .55rem;
+  }
+  .scene-narrative-layer {
+    width: 100%;
+    max-width: 32rem;
+    display: flex;
+    flex-direction: column;
+    gap: .5rem;
+  }
+}
+
+/* Food transfer animation stays clean at end of flight */
+.food-transfer {
+  animation-fill-mode: forwards;
+}
+
+/* Grounded Perspective Wood/Brass Beverage Counter with Adaptive Vessel Scale */
+.beverage-stage-deck {
+  position: relative;
+  width: min(100%, 34rem);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: .25rem;
+}
+.beverage-counter-painted .beverage-tray {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: flex-end;
+  justify-content: center;
+  gap: clamp(.35rem, 2vw, 1.15rem);
+  width: 100%;
+  padding: 0 .35rem;
+}
+.beverage-counter-painted .beverage-vessel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 0 1 auto;
+  min-width: 0;
+  transition: width 220ms ease;
+}
+.beverage-stage-deck[data-vessel-count="1"] .beverage-vessel { width: clamp(146px, 42vw, 198px); }
+.beverage-stage-deck[data-vessel-count="2"] .beverage-vessel { width: clamp(122px, 34vw, 174px); }
+.beverage-stage-deck[data-vessel-count="3"] .beverage-vessel { width: clamp(94px, 27vw, 146px); }
+.beverage-stage-deck[data-vessel-count="4"] .beverage-vessel { width: clamp(74px, 21vw, 122px); }
+
+.beverage-counter-painted .beverage-vessel-art {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 100%;
+  padding-bottom: 4px;
+}
+.beverage-stage-deck[data-vessel-count="1"] .beverage-vessel-art img { height: clamp(156px, 42vw, 216px); }
+.beverage-stage-deck[data-vessel-count="2"] .beverage-vessel-art img { height: clamp(134px, 34vw, 188px); }
+.beverage-stage-deck[data-vessel-count="3"] .beverage-vessel-art img { height: clamp(112px, 28vw, 162px); }
+.beverage-stage-deck[data-vessel-count="4"] .beverage-vessel-art img { height: clamp(92px, 23vw, 138px); }
+
+.beverage-counter-painted .beverage-vessel-art img {
+  position: relative;
+  z-index: 2;
+  display: block;
+  width: 100%;
+  object-fit: contain;
+  object-position: bottom center;
+  filter: drop-shadow(0 8px 14px rgba(14, 10, 28, .48));
+}
+.beverage-contact-shadow {
+  position: absolute;
+  left: 14%;
+  right: 14%;
+  bottom: 0;
+  height: 11px;
+  z-index: 1;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(16, 10, 28, .78) 0%, rgba(16, 10, 28, .32) 55%, transparent 80%);
+  pointer-events: none;
+}
+.beverage-counter-surface {
+  position: absolute;
+  left: 2%;
+  right: 2%;
+  bottom: 2.15rem;
+  z-index: 1;
+  height: 22px;
+  margin-top: 0;
+  border-radius: 12px 12px 6px 6px;
+  background:
+    linear-gradient(180deg, rgba(255, 224, 174, .32) 0%, rgba(168, 122, 82, .94) 24%, rgba(92, 62, 48, .98) 100%);
+  border-top: 2px solid rgba(244, 202, 131, .82);
+  box-shadow:
+    inset 0 2px 6px rgba(255, 240, 217, .28),
+    0 12px 24px rgba(12, 9, 26, .62);
+}
+.beverage-stage-deck[data-vessel-count="0"] .beverage-counter-surface {
+  display: none;
+}
+.beverage-counter-edge {
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  bottom: 0;
+  height: 5px;
+  border-radius: 0 0 6px 6px;
+  background: linear-gradient(90deg, rgba(46, 30, 28, .8), rgba(244, 202, 131, .35) 50%, rgba(46, 30, 28, .8));
+}
+.beverage-counter-painted .beverage-vessel figcaption {
+  position: relative;
+  z-index: 3;
+  margin-top: 14px;
+  min-height: 1.55rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: .16rem .48rem;
+  font-size: clamp(.66rem, 2.3vw, .78rem);
+  white-space: normal;
+  text-align: center;
+  line-height: 1.22;
+}
+.party-choices-drinks .drink-icon-svg {
+  width: 22px;
+  height: 22px;
+  flex: none;
+}
+
+/* Concert Stage Grounded Performers & Mode Differentiation */
+.concert-environment.concert-environment-ambient {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  min-height: clamp(195px, 30vh, 275px);
+  padding: .35rem .5rem 0;
+  overflow: visible;
+}
+.concert-environment-ambient .concert-screen {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .25rem;
+}
+.concert-mode-badge {
+  display: inline-block;
+  padding: .16rem .65rem;
+  border-radius: 999px;
+  background: rgba(244, 202, 131, .18);
+  border: 1px solid rgba(244, 202, 131, .52);
+  color: #f4ca83;
+  font-size: .74rem;
+  font-weight: 700;
+  letter-spacing: .03em;
+}
+.concert-performers {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: clamp(.6rem, 4vw, 2.4rem);
+  width: 100%;
+  margin-top: .25rem;
+  pointer-events: none;
+}
+.concert-performer {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: clamp(92px, 24vw, 138px);
+}
+.concert-performer img {
+  position: relative;
+  z-index: 2;
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: clamp(118px, 24vh, 178px);
+  object-fit: contain;
+  object-position: bottom center;
+  filter: drop-shadow(0 8px 14px rgba(12, 9, 26, .62));
+}
+.concert-performer-shadow {
+  position: relative;
+  z-index: 1;
+  width: 74%;
+  height: 12px;
+  margin-top: -8px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(12, 9, 26, .75) 0%, transparent 75%);
+}
+.concert-mode-quiet .concert-screen {
+  border-color: rgba(169, 155, 213, .55);
+  background: rgba(24, 20, 46, .84);
+}
+
+/* Seamless Treasurer Ledger Notebook (zero outer container border box) */
+.budget-display.budget-desk.budget-desk-painted {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  padding-inline: 0;
+  grid-template-columns: 1fr;
+}
+.budget-desk.budget-desk-painted .budget-ledger-pages {
+  inset: 14% 9% 16% 10%;
+  gap: 7%;
+  font-size: clamp(.66rem, 2.65vw, .84rem);
+  line-height: 1.34;
+}
+.budget-desk.budget-desk-painted .budget-ledger-pages p {
+  margin: 0;
+}
+
+/* Clean Mobile Energy Ticket Wallet */
+@media (max-width: 700px) {
+  .energy-wallet {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: .5rem;
+    width: min(100%, 20.5rem);
+    margin: 0 auto;
+  }
+  .energy-wallet .energy-ticket,
+  .energy-wallet .energy-ticket.allocated {
+    min-height: 64px;
+    padding: .5rem .9rem .5rem 2.85rem;
+  }
+}
+
+/* ==========================================================================
+   M12.2–M12.5 Mobile-First Visual Hierarchy, Grounding & Collectible Polish
+   ========================================================================== */
+/* M12.2: Sleek, non-intrusive narrative bubbles & compact reaction strip */
+.scene-narrative-layer .character-speech {
+  background: rgba(26, 21, 48, .78);
+  border: 1px solid rgba(244, 202, 131, .35);
+  border-radius: .85rem;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 8px 18px rgba(10, 8, 24, .34);
+}
+.scene-narrative-layer .encounter-resolution.is-compact {
+  margin-bottom: 0;
+  padding: .38rem .68rem;
+  border-radius: .75rem;
+  background: rgba(34, 28, 61, .72);
+  border: 1px solid rgba(188, 169, 219, .34);
+  font-size: .82rem;
+  align-items: center;
+}
+.scene-narrative-layer .encounter-resolution.is-compact .character-response {
+  padding: 0;
+  border: none;
+  background: transparent;
+  font-size: .82rem;
+}
+.dream-card[data-question-id="drinks"] .interaction-label {
+  display: none;
+}
+
+/* M12.3: Scene 1 compact illustrated planner & Scene 3 stronger theme wash */
+.calendar-summary-visual.calendar-summary-period {
+  padding: .75rem .9rem;
+  background: rgba(29, 24, 52, .76);
+  backdrop-filter: blur(8px);
+}
+.calendar-summary-visual.calendar-summary-period .calendar-summary-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .4rem;
+}
+.calendar-summary-visual.calendar-summary-period .calendar-summary-grid li {
+  padding: .45rem .5rem;
+  font-size: .78rem;
+  justify-content: center;
+  text-align: center;
+  gap: .25rem;
+}
+.theme-stage-overlay {
+  top: 0;
+  width: 100%;
+  max-width: 720px;
+}
+.theme-stage-overlay .theme-decor-svg {
+  max-height: 92px;
+}
+.theme-stage-overlay .theme-room-decor {
+  width: 100%;
+  height: auto;
+  max-height: 148px;
+  margin-top: -1.1rem;
+  opacity: .92;
+}
+
+/* M12.4: Food Plate grounded on warm banquet placemat + border-light catering */
+.food-builder-stage-only .food-table {
+  position: relative;
+  padding: .65rem .75rem .85rem;
+  border-radius: 1.5rem;
+  background:
+    radial-gradient(ellipse at 50% 56%, rgba(244, 202, 131, .2) 0%, rgba(59, 46, 88, .52) 60%, rgba(34, 26, 58, .35) 100%);
+  box-shadow: inset 0 1px 0 rgba(244, 202, 131, .28);
+}
+.catering-format-preview {
+  padding: .35rem;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+.catering-format-preview figcaption {
+  margin-top: .45rem;
+  padding: .4rem .75rem;
+  border-radius: .75rem;
+  background: rgba(26, 21, 48, .78);
+  border: 1px solid rgba(244, 202, 131, .35);
+}
+
+/* M12.4: Grounded full-width wood & draped-apron banquet bar counter */
+.beverage-stage-deck {
+  overflow: hidden;
+  border-radius: 1rem;
+  padding-bottom: .35rem;
+}
+.beverage-counter-surface {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3.65rem;
+  border-radius: 14px 14px 10px 10px;
+  background:
+    linear-gradient(180deg, rgba(255, 224, 174, .34) 0%, rgba(164, 118, 78, .96) 18%, rgba(102, 68, 50, .98) 38%, rgba(44, 34, 68, .96) 42%, rgba(29, 23, 50, .98) 100%);
+  border-top: 2px solid rgba(244, 202, 131, .84);
+  box-shadow:
+    inset 0 2px 6px rgba(255, 240, 217, .28),
+    0 12px 24px rgba(12, 9, 26, .6);
+}
+.beverage-counter-painted .beverage-vessel figcaption {
+  margin-top: 10px;
+  background: rgba(24, 19, 44, .88);
+  border: 1px solid rgba(244, 202, 131, .52);
+}
+
+/* M12.3/M12.4: Crisp ledger ink (zero inherited text-shadow) */
+.budget-desk.budget-desk-painted .budget-ledger-pages,
+.budget-desk.budget-desk-painted .budget-ledger-pages * {
+  text-shadow: none;
+}
+
+/* M12.4: Concert performers physically grounded on the painted stage + DJ/Karaoke gear */
+.concert-environment.concert-environment-ambient {
+  min-height: clamp(185px, 27vh, 250px);
+  padding: .25rem .5rem 0;
+}
+.concert-environment.concert-mode-quiet {
+  min-height: 112px;
+  justify-content: center;
+}
+.concert-performers {
+  margin-top: -.35rem;
+  align-items: flex-end;
+  padding-bottom: .15rem;
+  background: radial-gradient(ellipse 68% 28% at 50% 94%, rgba(244, 202, 131, .24) 0%, transparent 74%);
+}
+.concert-performer-dj {
+  width: clamp(136px, 38vw, 196px);
+}
+.concert-dj-console {
+  position: relative;
+  z-index: 3;
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: -34px;
+  filter: drop-shadow(0 8px 14px rgba(12, 9, 26, .7));
+}
+.concert-karaoke-stand {
+  position: relative;
+  z-index: 2;
+  width: clamp(64px, 17vw, 92px);
+  height: auto;
+  filter: drop-shadow(0 6px 10px rgba(12, 9, 26, .6));
+}
+
+/* M12.4: Scene 5 Exploration Zones portrait mobile framing */
+@media (max-width: 700px) {
+  .zone-experience .zone-stage-frame {
+    min-height: clamp(205px, 34vh, 268px);
+    background-size: cover;
+    background-position: center;
+  }
+  .zone-experience .zone-cast-layer {
+    gap: .4rem;
+    padding: 0 .4rem;
+  }
+  .zone-experience .zone-cast-bear,
+  .zone-experience .zone-cast-npc {
+    max-height: clamp(150px, 28vh, 210px);
+  }
+  .zone-experience .zone-beat-content {
+    padding: .8rem .9rem;
+  }
+}
+
+/* M12.5: Collectible neutral crest & Scene 9/10 mobile hierarchy */
+.persona-hero-fallback {
+  width: clamp(5.8rem, 24vw, 7.2rem);
+  height: clamp(5.8rem, 24vw, 7.2rem);
+  display: grid;
+  place-items: center;
+  border: none;
+  background: transparent;
+  padding: 0;
+}
+.persona-neutral-crest-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 8px 18px rgba(14, 10, 28, .55));
+}
+
+/* ==========================================================================
+   M12.6 Final Mobile Scene Composition Pass
+   ========================================================================== */
+/* P0 #1: Full-Viewport Immersive Exploration Zones (Zero Unused Purple Void) */
+.dream-zone-active .dream-layout,
+.dream-zone-active .scene-stage,
+.dream-zone-active .scene-world-objects {
+  width: 100%;
+  max-width: 960px;
+  margin-inline: auto;
+  padding-bottom: 0;
+}
+.zone-experience {
+  position: relative;
+  width: 100%;
+  min-height: clamp(540px, calc(100dvh - 58px), 820px);
+  border-radius: 1.15rem;
+  overflow: hidden;
+  box-shadow: 0 18px 42px rgba(10, 8, 24, .65);
+  border: 1.5px solid rgba(244, 202, 131, .45);
+}
+.zone-experience .zone-stage-frame {
+  position: relative;
+  width: 100%;
+  height: clamp(540px, calc(100dvh - 58px), 820px);
+  min-height: 540px;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  background-size: cover;
+  background-position: 50% 44%;
+}
+.zone-experience .zone-stage-frame[data-scene-environment="Photobooth"] { background-position: 50% 40%; }
+.zone-experience .zone-stage-frame[data-scene-environment="Karaoke"] { background-position: 42% 42%; }
+.zone-experience .zone-stage-frame[data-scene-environment="Food Zone"] { background-position: 36% 45%; }
+.zone-experience .zone-stage-frame[data-scene-environment="Dance Floor"] { background-position: 48% 45%; }
+
+.zone-experience .zone-registered-stage {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.zone-experience .zone-cast-layer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 29%;
+  top: auto;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: clamp(.35rem, 3vw, 1.4rem);
+  padding: 0 .6rem;
+  z-index: 4;
+  pointer-events: none;
+}
+.zone-experience .zone-cast-bear,
+.zone-experience .zone-cast-npc {
+  height: clamp(195px, 34dvh, 290px);
+  max-height: 36dvh;
+  width: auto;
+  object-fit: contain;
+  object-position: bottom center;
+  filter: drop-shadow(0 10px 16px rgba(12, 9, 26, .65));
+}
+.zone-experience[data-zone-kind="Photobooth"][data-zone-beat="resolution"] .zone-stage-frame {
+  background-image:
+    linear-gradient(180deg, rgba(24, 18, 46, .28), rgba(24, 18, 46, .62)),
+    url(/images/phase3/zone-photo.png) !important;
+  background-position: center 42%;
+}
+.zone-experience[data-zone-kind="Photobooth"][data-zone-beat="resolution"] .zone-visual.zone-camera {
+  inset: 4% 6% 32% 6%;
+  background: transparent;
+}
+.zone-experience[data-zone-kind="Photobooth"][data-zone-beat="resolution"] .zone-photo-strip {
+  width: min(86%, 320px);
+  transform: rotate(-1.5deg);
+  border-radius: .85rem;
+  box-shadow: 0 20px 42px rgba(10, 8, 24, .78);
+}
+.scene-world-objects .zone-experience .zone-beat-content {
+  position: absolute;
+  left: .7rem;
+  right: .7rem;
+  bottom: .7rem;
+  z-index: 12;
+  padding: .85rem 1rem;
+  border-radius: 1rem;
+  background: linear-gradient(180deg, rgba(24, 19, 46, .84), rgba(18, 14, 36, .94));
+  border: 1px solid rgba(244, 202, 131, .48);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 14px 32px rgba(8, 6, 20, .65);
+}
+.scene-world-objects .zone-experience .zone-beat-content h3 {
+  margin: 0 0 .25rem;
+  color: #f4ca83;
+  font-size: 1.05rem;
+}
+.scene-world-objects .zone-experience .zone-beat-content p {
+  margin: .2rem 0 .5rem;
+  font-size: .92rem;
+  line-height: 1.45;
+}
+
+/* P0 #2: Unified Concert Stage Scene (Performers Physically Grounded on Wood Stage Floor) */
+.concert-environment.concert-stage-viewport {
+  position: relative;
+  width: 100%;
+  min-height: clamp(238px, 34dvh, 305px);
+  border-radius: 1.1rem;
+  overflow: hidden;
+  background:
+    linear-gradient(180deg, rgba(20, 16, 40, .28) 0%, rgba(20, 16, 40, .06) 52%, rgba(20, 16, 40, .52) 100%),
+    url(/images/phase3/scene-stage-floor-v1.png) center 78% / cover no-repeat;
+  border: 1.5px solid rgba(244, 202, 131, .42);
+  box-shadow: 0 14px 32px rgba(10, 8, 24, .58);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: .55rem .65rem .75rem;
+}
+.concert-environment.concert-stage-viewport.concert-mode-quiet {
+  min-height: 136px;
+  justify-content: center;
+  background:
+    linear-gradient(180deg, rgba(20, 16, 40, .62) 0%, rgba(20, 16, 40, .74) 100%),
+    url(/images/phase3/scene-stage-floor-v1.png) center 78% / cover no-repeat;
+}
+.concert-stage-viewport .concert-header-compact {
+  align-self: center;
+  padding: .35rem .75rem;
+  border-radius: .75rem;
+  background: rgba(24, 19, 46, .76);
+  border: 1px solid rgba(244, 202, 131, .42);
+  backdrop-filter: blur(6px);
+  max-width: 96%;
+}
+.concert-header-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: .35rem;
+}
+.concert-stage-viewport .concert-header-compact strong {
+  font-size: .84rem;
+}
+.concert-stage-viewport .concert-header-compact small {
+  font-size: .7rem;
+  opacity: .85;
+}
+.concert-stage-viewport .concert-stage-deck {
+  margin-top: auto;
+  padding-bottom: 4px;
+  align-items: flex-end;
+  justify-content: center;
+  gap: clamp(.5rem, 4vw, 2rem);
+}
+.concert-stage-viewport .concert-performer img {
+  max-height: clamp(136px, 24dvh, 185px);
+}
+.concert-stage-viewport .concert-performer-dj {
+  width: clamp(210px, 66vw, 275px);
+}
+.concert-stage-viewport .concert-performer-dj img {
+  max-height: clamp(118px, 20dvh, 156px);
+}
+.concert-stage-viewport .concert-dj-console {
+  width: 100%;
+  margin-top: -42px;
+}
+
+/* P1: Scene 1 Warm Cream-Paper Illustrated Desk Planner (Distinct from Dark Answer Buttons) */
+.calendar-summary-visual {
+  position: relative;
+  background: linear-gradient(180deg, #fff9ee 0%, #f5e6cc 100%);
+  color: #292543;
+  border: 2px solid #d8a85b;
+  border-top: 10px solid #4b4275;
+  border-radius: .95rem;
+  box-shadow: 0 14px 28px rgba(12, 9, 26, .52);
+  text-shadow: none;
+}
+.calendar-summary-visual.calendar-summary-period {
+  background: linear-gradient(180deg, #fff9ee 0%, #f5e6cc 100%);
+}
+.calendar-summary-visual header strong {
+  color: #292543;
+  font-size: .98rem;
+}
+.calendar-summary-visual header small {
+  color: #6a5682;
+  font-size: .78rem;
+}
+.calendar-summary-visual .calendar-summary-grid li {
+  background: rgba(130, 114, 179, .12);
+  border: 1px dashed rgba(75, 66, 117, .34);
+  color: #3a3159;
+  font-weight: 600;
+}
+.calendar-summary-visual .calendar-summary-grid li[data-selected="true"] {
+  background: #f4ca83;
+  border: 1.5px solid #b8842e;
+  color: #231d3b;
+  font-weight: 700;
+  box-shadow: 0 3px 8px rgba(184, 132, 46, .28);
+}
+.calendar-summary-visual .planning-confirmed {
+  color: #2f5c3e;
+  font-weight: 700;
+}
+
+/* P1: Scene 4 Banquet Tabletop & Full-Width Draped Beverage Bar Surface */
+.food-builder-stage-only .food-table {
+  width: 100%;
+  padding: .8rem .75rem 1rem;
+  border-radius: 1.35rem;
+  background:
+    radial-gradient(ellipse 76% 62% at 50% 52%, rgba(255, 240, 217, .14) 0%, rgba(75, 58, 98, .72) 68%, rgba(44, 34, 68, .88) 100%);
+  border: 1px solid rgba(244, 202, 131, .35);
+  box-shadow: inset 0 2px 12px rgba(244, 202, 131, .16), 0 12px 26px rgba(10, 8, 24, .5);
+}
+.beverage-stage-deck {
+  width: 100%;
+  border-radius: 1.1rem;
+  padding-bottom: .45rem;
+  background: linear-gradient(180deg, transparent 0%, transparent 56%, rgba(36, 26, 56, .68) 100%);
+}
+.beverage-counter-surface {
+  height: 4.1rem;
+  border-radius: 10px 10px 0 0;
+  background:
+    linear-gradient(180deg, rgba(255, 224, 174, .38) 0%, rgba(164, 118, 78, .98) 16%, rgba(98, 64, 46, .98) 36%, rgba(48, 36, 74, .98) 40%, rgba(28, 22, 48, .99) 100%);
+}
+
+/* P1: Scene 8 Ledger Small-Phone Legibility */
+.budget-desk.budget-desk-painted .budget-ledger-pages {
+  inset: 13% 8.5% 15% 9.5%;
+  gap: 6.5%;
+  font-size: clamp(.72rem, 2.85vw, .88rem);
+  line-height: 1.36;
+}
+
+/* P1: Scene 9 Compact Farewell Scrapbook Filmstrip & Collectible Ribbons */
+.farewell-scrapbook {
+  padding: .65rem .75rem;
+}
+.farewell-scrapbook h2 {
+  margin: 0 0 .45rem;
+  font-size: 1rem;
+}
+.farewell-scrapbook-layout {
+  display: flex;
+  flex-direction: column;
+  gap: .5rem;
+}
+.farewell-scrapbook-polaroids {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  gap: .5rem;
+  padding-bottom: .25rem;
+  scroll-snap-type: x proximity;
+  -webkit-overflow-scrolling: touch;
+}
+.farewell-scrapbook-polaroids > figure {
+  flex: 0 0 116px;
+  margin: 0;
+  scroll-snap-align: start;
+}
+.farewell-scrapbook-polaroids .farewell-photo-frame {
+  height: 76px;
+}
+.farewell-scrapbook-polaroids .farewell-photo-frame .avatar-render {
+  width: 40px;
+  height: 62px;
+}
+.farewell-scrapbook-polaroids .farewell-photo-npc {
+  height: 66px;
+}
+.farewell-scrapbook-polaroids .farewell-polaroid-zone img {
+  height: 72px;
+  width: 100%;
+  object-fit: cover;
+  border-radius: .25rem;
+}
+.farewell-scrapbook-polaroids figcaption {
+  font-size: .7rem;
+  line-height: 1.25;
+  margin-top: .25rem;
+}
+.farewell-keepsake-ribbons {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  gap: .35rem;
+  padding-bottom: .15rem;
+}
+.farewell-ribbon-pill {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+  padding: .22rem .58rem;
+  border-radius: 999px;
+  background: rgba(34, 28, 61, .88);
+  border: 1px solid rgba(244, 202, 131, .58);
+  color: #f4ca83;
+  font-size: .72rem;
+  font-weight: 700;
+  box-shadow: 0 4px 10px rgba(10, 8, 24, .35);
+}
+
+/* P1: Scene 10 Enlarged Collectible Dream Party Poster */
+.dream-poster {
+  padding: 1.25rem 1.15rem;
+  gap: 1rem;
+  background:
+    radial-gradient(circle at 22% 35%, rgba(244, 202, 131, .26), transparent 54%),
+    linear-gradient(140deg, #524682, #251f42 72%);
+  border: 2px solid #f4ca83;
+  box-shadow: inset 0 0 0 4px rgba(244, 202, 131, .22), 0 16px 34px rgba(10, 8, 24, .62);
+}
+.dream-poster-avatar {
+  width: clamp(6.4rem, 26vw, 8.8rem);
+}
+
+/* Crisp vertical centering inside painted golden-foil Energy Tickets */
+.energy-wallet .energy-ticket,
+.energy-wallet .energy-ticket.allocated {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: .06rem;
+  line-height: 1.18;
+  font-size: .86rem;
+}
+.energy-wallet .energy-ticket small {
+  font-size: .68rem;
+  line-height: 1.1;
+}
+
+/* ==========================================================================
+   M13.5A Mobile Optional Story Question Visuals & Mood Lighting
+   ========================================================================== */
+.travel-needs-strip {
+  position: absolute;
+  left: .45rem;
+  right: .45rem;
+  bottom: .45rem;
+  z-index: 6;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .35rem;
+}
+.travel-need-prop {
+  padding: .24rem .62rem;
+  border-radius: 999px;
+  background: rgba(24, 19, 46, .84);
+  border: 1px solid rgba(244, 202, 131, .52);
+  color: #f4ca83;
+  font-size: .76rem;
+  font-weight: 700;
+}
+.theme-mood-wash-lively {
+  background: radial-gradient(circle at 50% 24%, rgba(243, 166, 189, .38), rgba(244, 202, 131, .2) 52%, transparent 78%);
+  opacity: .78;
+}
+.theme-mood-wash-cozy {
+  background: radial-gradient(circle at 50% 28%, rgba(244, 202, 131, .28), rgba(71, 61, 116, .18) 58%, transparent 80%);
+  opacity: .68;
+}
+.theme-mood-wash-balanced {
+  background: radial-gradient(circle at 50% 24%, rgba(169, 155, 213, .32), rgba(244, 202, 131, .18) 56%, transparent 78%);
+  opacity: .72;
+}
+.optional-stage-card {
+  width: min(100%, 30rem);
+  margin: 0 auto;
+  padding: .85rem .95rem;
+  border-radius: 1rem;
+  background: rgba(26, 21, 48, .82);
+  border: 1px solid rgba(244, 202, 131, .45);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 12px 26px rgba(10, 8, 24, .48);
+  text-align: center;
+}
+.optional-stage-header {
+  display: flex;
+  flex-direction: column;
+  gap: .15rem;
+  margin-bottom: .6rem;
+}
+.optional-stage-header strong { color: #f4ca83; font-size: .96rem; }
+.optional-stage-header small { color: #d8cce8; font-size: .78rem; }
+.optional-stage-empty { margin: .2rem 0 0; color: #d8cce8; font-size: .84rem; }
+.facilities-prop-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
+  gap: .5rem;
+}
+.facilities-prop-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .3rem;
+  padding: .55rem .45rem;
+  border-radius: .75rem;
+  background: rgba(52, 43, 88, .72);
+  border: 1px solid rgba(244, 202, 131, .45);
+  color: #fff0d9;
+  font-size: .8rem;
+  font-weight: 600;
+}
+.optional-visual-svg { width: 36px; height: 36px; display: block; }
+.partner-vibe-art { width: min(100%, 240px); height: auto; display: block; margin: 0 auto .35rem; }
+.partner-stage-visual figcaption { display: flex; flex-direction: column; gap: .18rem; }
+.partner-stage-visual figcaption strong { color: #f4ca83; font-size: .96rem; }
+.partner-stage-visual figcaption span { color: #e4d8f2; font-size: .82rem; }
+.closing-finale-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .4rem;
+}
+.closing-finale-chip,
+.farewell-closing-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: .28rem;
+  padding: .24rem .62rem;
+  border-radius: 999px;
+  background: rgba(244, 202, 131, .16);
+  border: 1px solid rgba(244, 202, 131, .55);
+  color: #f4ca83;
+  font-size: .76rem;
+  font-weight: 700;
+}
+.farewell-closing-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .35rem;
+  margin-bottom: .45rem;
+}
+.concert-artist-wishlist {
+  list-style: none;
+  margin: .3rem 0 .15rem;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .32rem;
+}
+.concert-artist-wishlist li {
+  display: inline-flex;
+  align-items: center;
+  gap: .28rem;
+  padding: .16rem .52rem;
+  border-radius: 999px;
+  background: rgba(244, 202, 131, .18);
+  border: 1px solid rgba(244, 202, 131, .55);
+  color: #fff0d9;
+  font-size: .76rem;
+  font-weight: 600;
+}
+.artist-rank-pill {
+  color: #f4ca83;
+  font-weight: 800;
+}
+.energy-capacity-bar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .35rem;
+  margin-bottom: .45rem;
+  padding: .25rem .72rem;
+  border-radius: 999px;
+  background: rgba(26, 21, 48, .82);
+  border: 1px solid rgba(244, 202, 131, .45);
+  color: #fff0d9;
+}
+.energy-pip {
+  font-size: .9rem;
+  color: rgba(244, 202, 131, .34);
+}
+.energy-pip.used {
+  color: #f4ca83;
+  text-shadow: 0 0 8px rgba(244, 202, 131, .65);
+}
+.budget-ledger-sub {
+  font-size: .88em;
+  color: #4b3d70;
+}
+
+/* ==========================================================================
+   M13.6A Confirmed Visual Fixes (430x932 Farewell Clipping, Duplicate Closing, Partner Headroom)
+   ========================================================================== */
+/* Eliminate duplicate closing card when FarewellGallery already renders the closing strip */
+.farewell-scrapbook + .closing-stage-visual {
+  display: none;
+}
+
+/* Fix 430x932 fractional-pixel Farewell playback button clipping (932.296px > 932px) */
+.dream-screen {
+  padding-bottom: max(2rem, env(safe-area-inset-bottom));
+}
+.dream-playback button {
+  scroll-margin-bottom: 1.5rem;
+}
+@media (max-width: 700px) {
+  .dream-layout-intro .scene-stage[data-composition="farewell"] .scene-narration {
+    max-height: min(22.5rem, calc(100dvh - 23.5rem));
+  }
+}
+
+/* Give Scene 7 Partner bear/NPC cast crisp headroom below PartnerStageVisual */
+.partner-stage-visual {
+  margin-bottom: .4rem;
+  padding: .65rem .85rem;
+}
+.partner-vibe-art {
+  max-height: 66px;
+}
+
+
+/* ==========================================================================
+   M13.7A — Story-First Narrative & Physical-iPhone UX Corrections
+   ========================================================================== */
+
+/* 1. Physical-iPhone safe areas (status bar + Safari bottom chrome) */
+.dream-screen {
+  padding-top: max(0.75rem, env(safe-area-inset-top));
+  padding-bottom: max(2.25rem, calc(env(safe-area-inset-bottom) + 1.25rem));
+}
+
+.dream-header {
+  padding-top: max(0.25rem, env(safe-area-inset-top));
+  gap: 0.5rem;
+}
+
+.dream-header-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-shrink: 0;
+}
+
+.dream-header .dream-progress-pill {
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+  background: rgba(34, 29, 59, 0.82);
+  border: 1px solid rgba(244, 202, 131, 0.48);
+  color: #f4ca83;
+  font-weight: 700;
+  font-size: 0.82rem;
+  white-space: nowrap;
+}
+
+.dream-card .dream-next {
+  scroll-margin-bottom: max(2rem, calc(env(safe-area-inset-bottom) + 1rem));
+}
+
+/* 2. Remove cramped fixed heights so Scene Intros, Departure, Farewell & Dream Poster grow naturally */
+.dream-layout-intro .scene-narration,
+.dream-layout-intro .scene-stage[data-composition="bedroom"] .scene-narration,
+.dream-layout-intro .scene-stage[data-composition="journey"] .scene-narration,
+.dream-layout-intro .scene-stage[data-composition="concert"] .scene-narration,
+.dream-layout-intro .scene-stage[data-composition="treasurer"] .scene-narration,
+.dream-layout-intro .scene-stage[data-composition="farewell"] .scene-narration,
+.dream-layout-intro .scene-stage[data-composition="reveal"] .scene-narration,
+.dream-poster-scene .scene-narration {
+  max-height: none;
+  height: auto;
+  overflow: visible;
+}
+
+.dream-layout-intro .scene-copy {
+  max-height: none;
+  overflow: visible;
+  padding-right: 0;
+}
+
+.dream-poster-scene .dream-poster {
+  max-height: none;
+  overflow: visible;
+  margin: 0.6rem 0 0.85rem;
+}
+
+.dream-layout-intro .scene-narration .dream-playback {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  margin-top: 0.85rem;
+  padding-top: 0.65rem;
+  border-top: 1px solid rgba(244, 202, 131, 0.22);
+}
+
+.dream-layout-intro .scene-narration .dream-playback .dream-next {
+  flex: 1;
+  max-width: 240px;
+  margin: 0;
+}
+
+/* 3. Separated environmental narration & spoken character dialogue beats */
+.story-beats-list {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0.55rem 0 0.35rem;
+}
+
+.story-beat-narration {
+  margin: 0;
+  color: #efe3fa;
+  line-height: 1.65;
+  font-size: 0.96rem;
+}
+
+.story-beat-dialogue {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  padding: 0.55rem 0.75rem;
+  border-radius: 0.9rem;
+  background: rgba(54, 46, 88, 0.72);
+  border: 1px solid rgba(244, 202, 131, 0.32);
+}
+
+.story-beat-dialogue > div {
+  min-width: 0;
+  flex: 1;
+}
+
+.story-beat-speaker {
+  display: block;
+  color: #f4ca83;
+  font-size: 0.8rem;
+  font-weight: 700;
+  margin-bottom: 0.15rem;
+}
+
+.story-beat-dialogue p {
+  margin: 0;
+  color: #fff6e8;
+  line-height: 1.55;
+  font-size: 0.95rem;
+}
+
+.story-beat-callback {
+  margin: 0.45rem 0 0;
+  padding: 0.45rem 0.7rem;
+  border-left: 3px solid #f4ca83;
+  border-radius: 0 0.55rem 0.55rem 0;
+  background: rgba(34, 29, 59, 0.56);
+  color: #f4e6cf;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+/* 4. Selected venue preview card above the Question Card on mobile */
+.venue-preview-showcase {
+  width: 100%;
+  margin: 0;
+  border-radius: 1rem;
+  overflow: hidden;
+  border: 1.5px solid rgba(244, 202, 131, 0.62);
+  background: rgba(31, 26, 56, 0.88);
+  box-shadow: 0 12px 28px rgba(14, 10, 28, 0.55);
+}
+
+.venue-preview-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: #231d3d;
+}
+
+.venue-preview-frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.venue-preview-showcase.is-neutral {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 0.9rem;
+}
+
+.venue-preview-placeholder {
+  width: 44px;
+  height: 44px;
+  border-radius: 0.75rem;
+  display: grid;
+  place-items: center;
+  background: rgba(244, 202, 131, 0.16);
+  border: 1px solid rgba(244, 202, 131, 0.42);
+  color: #f4ca83;
+  font-size: 1.2rem;
+  flex: none;
+}
+
+.venue-preview-showcase figcaption {
+  display: grid;
+  gap: 0.15rem;
+  padding: 0.6rem 0.85rem 0.7rem;
+}
+
+.venue-preview-showcase.is-neutral figcaption {
+  padding: 0;
+}
+
+.venue-preview-showcase figcaption strong {
+  color: #f4ca83;
+  font-size: 0.95rem;
+}
+
+.venue-preview-showcase figcaption span {
+  color: #e9dcf5;
+  font-size: 0.82rem;
+  line-height: 1.4;
+}
+
+/* 5. Unified transport frame — eliminates the empty purple gap & layout jump across transport modes */
+.dream-screen:has(.travel-environment-friends) {
+  background-image: linear-gradient(180deg, #272145 0%, #1c1733 100%);
+  background-size: auto;
+}
+
+.dream-screen.m3-travel:has(.travel-environment-friends) .dream-layout {
+  padding-top: 0;
+}
+
+.travel-environment,
+.dream-screen.m3-travel:has(.travel-environment-friends) .travel-environment-friends {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  min-height: clamp(11.5rem, 48vw, 20rem);
+  max-height: 22rem;
+  border-radius: 1rem;
+  border: 1.5px solid rgba(244, 202, 131, 0.55);
+  box-shadow: 0 12px 28px rgba(14, 10, 28, 0.5);
+  overflow: hidden;
+  position: relative;
+}
+
+.travel-environment-friends {
+  background: linear-gradient(#29254318, #29254348), url('/images/phase3/friends-carpool-arrival-m9a.jpg') center / cover no-repeat;
+}
+
+.travel-cabin-scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* 6. Balanced responsive theme option grid — eliminates orphan wrapping */
+.theme-suggestions-block .theme-option-grid,
+.m4-theme .ranking-suggestions ol.theme-option-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  padding: 0;
+  margin: 0.55rem 0 0.75rem;
+  list-style: none;
+}
+
+.theme-suggestions-block .theme-option-grid li {
+  margin: 0;
+  min-width: 0;
+}
+
+.theme-suggestions-block .theme-option-grid li.theme-option-full {
+  grid-column: 1 / -1;
+}
+
+.theme-suggestions-block .theme-option-grid button {
+  width: 100%;
+  min-height: 44px;
+  justify-content: center;
+  text-align: center;
+}
+
+/* 7. Simplified Energy Tickets header ("คืนนี้อยากทำอะไรที่สุด?") */
+.energy-simple-header {
+  display: grid;
+  gap: 0.2rem;
+  text-align: center;
+  margin-bottom: 0.45rem;
+}
+
+.energy-simple-title {
+  color: #f4ca83;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.energy-simple-hint {
+  margin: 0;
+  color: #e8dbf4;
+  font-size: 0.82rem;
+  line-height: 1.4;
+}
+
+@media (max-width: 700px) {
+  .dream-header {
+    font-size: 0.82rem;
+  }
+  .dream-layout-intro .scene-narration {
+    max-height: none;
+  }
+  .dream-zone-active .dream-header {
+    top: max(0.75rem, env(safe-area-inset-top));
+  }
+}
+
+
+/* ==========================================================================
+   M13.9 — Spatial Cinematic Storytelling, Mood Board & Character Grounding
+   ========================================================================== */
+
+/* 1. Spatial borderless storytelling canvas (replaces repetitive bottom cards) */
+.cinematic-spatial-stage {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1.1rem;
+  width: 100%;
+  min-height: clamp(22rem, 62dvh, 38rem);
+  padding: 0.75rem 0.25rem 0.5rem;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+.cinematic-spatial-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  width: 100%;
+}
+
+.cinematic-spatial-stage[data-spatial-anchor="upper-left"] .cinematic-spatial-copy,
+.cinematic-spatial-stage[data-spatial-anchor="upper-right"] .cinematic-spatial-copy,
+.cinematic-spatial-stage[data-spatial-anchor="upper-center"] .cinematic-spatial-copy,
+.cinematic-spatial-stage[data-spatial-anchor="mid-center"] .cinematic-spatial-copy {
+  align-items: center;
+  text-align: center;
+  margin-block: auto;
+}
+
+.cinematic-scene-heading {
+  display: grid;
+  gap: 0.2rem;
+  max-width: 34rem;
+  text-shadow: 0 2px 16px rgba(14, 10, 28, 0.92), 0 1px 4px rgba(14, 10, 28, 0.95);
+}
+
+.cinematic-scene-heading h1 {
+  margin: 0;
+  font-size: clamp(1.35rem, 4.8vw, 2rem);
+  color: #fff6e6;
+  letter-spacing: 0.01em;
+}
+
+.cinematic-extra-content {
+  width: min(100%, 34rem);
+}
+
+.cinematic-beat-frame {
+  max-width: min(100%, 32rem);
+  animation: cinematic-beat-in 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+  cursor: pointer;
+}
+
+@keyframes cinematic-beat-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.spatial-narration-text {
+  margin: 0;
+  padding: 0.6rem 0.9rem;
+  border-radius: 1rem;
+  background: radial-gradient(ellipse at center, rgba(24, 19, 44, 0.62) 0%, rgba(24, 19, 44, 0.28) 72%, transparent 100%);
+  color: #fff7eb;
+  font-size: clamp(1.08rem, 3.8vw, 1.32rem);
+  font-weight: 600;
+  line-height: 1.62;
+  text-shadow: 0 2px 14px rgba(12, 9, 24, 0.96), 0 1px 3px rgba(12, 9, 24, 0.98);
+}
+
+.spatial-dialogue-bubble {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  text-align: left;
+  padding: 0.72rem 0.95rem;
+  border-radius: 1.15rem;
+  background: rgba(31, 25, 56, 0.84);
+  border: 1px solid rgba(244, 202, 131, 0.52);
+  box-shadow: 0 10px 28px rgba(12, 9, 24, 0.56);
+  backdrop-filter: blur(10px);
+}
+
+.spatial-dialogue-body {
+  min-width: 0;
+  flex: 1;
+}
+
+.spatial-speaker-name {
+  display: block;
+  color: #f4ca83;
+  font-size: 0.82rem;
+  font-weight: 700;
+  margin-bottom: 0.15rem;
+}
+
+.spatial-dialogue-body p {
+  margin: 0;
+  color: #fff6e8;
+  font-size: clamp(0.98rem, 3.4vw, 1.1rem);
+  line-height: 1.55;
+}
+
+/* Compact horizontal control bar (no oversized empty card) */
+.cinematic-control-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  width: min(100%, 26rem);
+  margin: auto auto 0;
+  padding: 0.45rem 0.6rem;
+  border-radius: 999px;
+  background: rgba(29, 24, 52, 0.82);
+  border: 1px solid rgba(244, 202, 131, 0.42);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 10px 26px rgba(12, 9, 24, 0.52);
+}
+
+.cinematic-control-bar .dream-next {
+  min-width: 112px;
+  margin: 0;
+  border-radius: 999px;
+}
+
+.cinematic-beat-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.cinematic-beat-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgba(255, 240, 217, 0.28);
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.cinematic-beat-dot.is-done {
+  background: rgba(244, 202, 131, 0.55);
+}
+
+.cinematic-beat-dot.is-active {
+  background: #f4ca83;
+  transform: scale(1.3);
+}
+
+.dream-card.dream-card-compact-bar {
+  padding: 0.55rem 0.7rem;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+/* 2. Interactive Theme Mood-Board Cards & Popular Results Card */
+.theme-mood-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.28rem;
+  padding: 0.65rem 0.75rem;
+  text-align: left !important;
+}
+
+.theme-mood-swatches {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.theme-mood-icon {
+  color: #f4ca83;
+  font-size: 0.9rem;
+  margin-right: 0.1rem;
+}
+
+.theme-mood-swatches i {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 240, 217, 0.55);
+}
+
+.theme-mood-name {
+  font-size: 0.96rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.theme-mood-sub {
+  font-size: 0.74rem;
+  opacity: 0.85;
+  line-height: 1.25;
+}
+
+.popular-results-card {
+  margin-top: 0.75rem;
+  padding: 0.75rem 0.85rem;
+  border-radius: 0.9rem;
+  background: rgba(31, 25, 56, 0.78);
+  border: 1px solid rgba(244, 202, 131, 0.35);
+}
+
+.popular-results-card header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.35rem;
+  margin-bottom: 0.5rem;
+}
+
+.popular-results-badge {
+  font-size: 0.74rem;
+  color: #f4ca83;
+}
+
+.popular-results-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 0.35rem;
+}
+
+.popular-results-list li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.88rem;
+}
+
+.popular-rank {
+  color: #f4ca83;
+  font-weight: 700;
+}
+
+.popular-pct {
+  margin-left: auto;
+  color: #f4ca83;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 3. Character floor grounding & realistic contact shadows across zones */
+.zone-cast-layer {
+  align-items: flex-end;
+  padding-bottom: 4px;
+}
+
+.zone-cast-bear,
+.zone-cast-npc {
+  position: relative;
+  filter: drop-shadow(0 8px 10px rgba(14, 10, 28, 0.52));
+}
+
+.zone-cast-layer::after {
+  content: "";
+  position: absolute;
+  bottom: 2px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(86%, 340px);
+  height: 18px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(16, 12, 32, 0.64) 0%, rgba(16, 12, 32, 0.22) 55%, transparent 78%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.zone-inline-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.zone-spatial-line {
+  animation: cinematic-beat-in 0.35s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cinematic-beat-frame,
+  .zone-spatial-line {
+    animation: none;
+  }
+}
+
+
+/* ==========================================================================
+   M13.10 — Three Presentation Modes, Exact Centered Narrative Controls & Floating Reaction
+   ========================================================================== */
+
+/* 1. Narrative Mode: 20–25px borderless Thai typography + grouped beats + exact centered 3-column control row */
+.cinematic-beat-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  width: 100%;
+  max-width: 34rem;
+}
+
+.spatial-narration-text {
+  font-size: clamp(1.25rem, 5.2vw, 1.56rem);
+  line-height: 1.58;
+  font-weight: 700;
+  padding: 0.5rem 0.75rem;
+  border: 0;
+  background: radial-gradient(ellipse at center, rgba(22, 17, 42, 0.58) 0%, rgba(22, 17, 42, 0.22) 70%, transparent 100%);
+  text-shadow: 0 3px 18px rgba(10, 8, 22, 0.96), 0 1px 4px rgba(10, 8, 22, 0.98);
+}
+
+.dream-layout-intro .scene-narration .dream-playback.narrative-control-bar,
+.scene-narration .dream-playback.narrative-control-bar,
+.narrative-control-bar {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  margin-top: auto;
+  padding: 0.35rem 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+.narrative-control-slot {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.narrative-control-slot.is-left {
+  justify-self: start;
+}
+
+.narrative-control-slot.is-center {
+  justify-self: center;
+}
+
+.narrative-control-slot.is-right {
+  justify-self: end;
+}
+
+.narrative-compact-btn {
+  width: auto !important;
+  flex: none !important;
+  min-height: 44px;
+  padding: 0.45rem 0.85rem;
+  border-radius: 999px;
+  font-size: 0.86rem;
+  font-weight: 700;
+  white-space: nowrap;
+  background: rgba(31, 25, 56, 0.76);
+  border: 1px solid rgba(244, 202, 131, 0.45);
+  color: #fff0d9;
+  backdrop-filter: blur(8px);
+}
+
+.narrative-compact-btn.narrative-next-btn {
+  border-color: rgba(244, 202, 131, 0.72);
+  color: #f4ca83;
+}
+
+.narrative-control-bar .playback-icon-btn {
+  background: rgba(31, 25, 56, 0.82);
+  border: 1px solid rgba(244, 202, 131, 0.6);
+  color: #f4ca83;
+  backdrop-filter: blur(8px);
+}
+
+/* 2. Reaction Transition Mode: transient floating animated overlay (no card, no buttons) */
+.reaction-floating-overlay {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  max-width: min(100%, 30rem);
+  margin: 0.75rem auto 0;
+  padding: 0.8rem 1.05rem;
+  border-radius: 1.15rem;
+  background: rgba(31, 25, 56, 0.86);
+  border: 1px solid rgba(244, 202, 131, 0.62);
+  box-shadow: 0 14px 32px rgba(12, 9, 24, 0.58);
+  backdrop-filter: blur(10px);
+  animation: cinematic-beat-in 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.reaction-speaker {
+  display: block;
+  color: #f4ca83;
+  font-size: 0.82rem;
+  font-weight: 700;
+  margin-bottom: 0.15rem;
+}
+
+.reaction-floating-overlay .character-response {
+  margin: 0;
+  color: #fff7eb;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reaction-floating-overlay {
+    animation: none;
+  }
+}
+
+
+/* ==========================================================================
+   M13.11 — Frame Separation, Dialogue Centering, Full-Viewport Backgrounds,
+   Character Grounding, Compact Controls & Editable Dress Code
+   ========================================================================== */
+
+/* Full-viewport continuous background coverage across all 10 scenes */
+.dream-screen {
+  min-height: 100svh;
+  min-height: 100dvh;
+  background-size: 100% 100%, cover;
+  background-repeat: no-repeat;
+  background-attachment: scroll;
+}
+
+.dream-screen.dream-scene-0,
+.dream-screen.dream-scene-1,
+.dream-screen.dream-scene-2,
+.dream-screen.dream-scene-3,
+.dream-screen.dream-scene-4,
+.dream-screen.dream-scene-5,
+.dream-screen.dream-scene-6,
+.dream-screen.dream-scene-7,
+.dream-screen.dream-scene-8,
+.dream-screen.dream-scene-9 {
+  background-size: 100% 100%, cover;
+}
+
+/* Separate Narration Frames vs Dialogue Frames: center within usable viewport */
+.dream-layout-intro .cinematic-spatial-stage {
+  min-height: calc(100dvh - 5.6rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+  padding: 0.4rem 0.25rem calc(0.35rem + env(safe-area-inset-bottom));
+}
+
+.dream-layout-intro .cinematic-spatial-copy {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  width: 100%;
+  max-height: none;
+  overflow-y: visible;
+  gap: 0.75rem;
+}
+
+.cinematic-spatial-stage[data-frame-kind="narration"] .cinematic-scene-heading {
+  text-align: center;
+  margin-bottom: 0.25rem;
+}
+
+.cinematic-spatial-stage[data-frame-kind="narration"] .spatial-narration-text {
+  text-align: center;
+  font-weight: 500;
+  margin: 0 auto;
+}
+
+.cinematic-beat-group.is-frame-dialogue {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  width: 100%;
+}
+
+/* Center Dialogue / Reaction within available scene area */
+.dream-screen[data-presentation-mode="reaction"] .dream-layout-staged {
+  min-height: calc(100dvh - 5.2rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.dream-screen[data-presentation-mode="reaction"] .scene-narrative-layer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  margin: auto 0;
+  padding: 0.75rem 0.25rem;
+}
+
+.dream-screen[data-presentation-mode="question"] .scene-narrative-layer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  margin: auto 0;
+  padding: 0.35rem 0.25rem;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+/* Confirmation card icon-only previous-answer row (preserves Confirm button design) */
+.question-prev-row {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  margin-top: 0.55rem;
+}
+
+/* Compact narrative control bar: icon-only left arrow, exact center pause/play, compact Next */
+.narrative-control-bar .previous-answer-icon-btn,
+.narrative-control-bar .playback-icon-btn {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  flex: none;
+}
+
+.narrative-control-bar .narrative-next-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+}
+
+/* Character grounding on visible floor plane across scenes */
+.scene-stage .scene-cast {
+  align-items: flex-end;
+  padding-bottom: 0.15rem;
+}
+
+.scene-stage .scene-actor {
+  align-self: flex-end;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.scene-stage .scene-npc {
+  align-self: flex-end;
+}
+
+.scene-stage .scene-ground {
+  bottom: 2.5%;
+  height: 11px;
+  opacity: 0.75;
+}
+
+/* Editable dress-code controls matching ThemeControls */
+.dress-controls-block {
+  display: grid;
+  gap: 0.65rem;
+}
+
+.dress-controls-block textarea {
+  width: 100%;
+  min-height: 52px;
+  padding: 0.6rem 0.8rem;
+  border-radius: 0.85rem;
+  border: 1.5px solid rgba(169, 155, 213, 0.78);
+  background: #fff4e4;
+  color: #292543;
+  font: inherit;
+  resize: vertical;
+}
+
+
+/* ==========================================================================
+   M13.12 — Viewport-Fixed Backdrop Layer, Coordinated Floor-Anchor Grounding,
+   Horizontal Cast Centering & Frame-Type Vertical Balance
+   ========================================================================== */
+
+/* 1. Dedicated viewport-locked artwork layer (never magnified by tall scrollable content) */
+.scene-backdrop-layer {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100svh;
+  height: 100dvh;
+  background-size: 100% 100%, cover;
+  background-repeat: no-repeat;
+  background-color: #1f1b38;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.dream-header,
+.dream-layout {
+  position: relative;
+  z-index: 1;
+}
+
+/* Remove legacy border-top divider above narrative control bar */
+.dream-layout-intro .scene-narration .dream-playback.narrative-control-bar {
+  border-top: 0;
+  margin-top: auto;
+  padding-top: 0.35rem;
+}
+
+/* 2. Dialogue-only & narration-only frames: zero empty character-stage reservation */
+.dream-layout-intro .scene-stage[data-has-actors="false"] {
+  min-height: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+.dream-layout-intro .scene-stage[data-has-actors="false"] .scene-caption {
+  margin-top: 0;
+  width: 100%;
+}
+
+/* 3. Character-bearing scenes: horizontally centered cast grounded on visible floor plane */
+.dream-layout-staged .scene-stage[data-has-actors="true"] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.65rem;
+  min-height: clamp(230px, calc(var(--scene-floor-vh, 58) * 1dvh - 4.2rem), 430px);
+  padding: 0.5rem 0.5rem 0.25rem;
+}
+
+.dream-screen[data-presentation-mode="question"] .scene-stage[data-has-actors="true"] {
+  min-height: clamp(200px, 34dvh, 300px);
+}
+
+.dream-layout-staged .scene-stage[data-cast-centered="true"] .scene-cast {
+  width: 100%;
+  display: flex;
+  flex-direction: row;
+  align-items: flex-end;
+  justify-content: center;
+  gap: clamp(0.65rem, 3vw, 1.4rem);
+  margin: auto auto 0;
+  padding: 0;
+}
+
+.dream-layout-staged .scene-stage[data-has-actors="true"] .scene-actor .avatar-render {
+  width: clamp(118px, 31vw, 152px);
+}
+
+/* Grounded character-bearing intro frames keep narrative close below the cast without giant gap */
+.dream-layout-intro .scene-stage[data-has-actors="true"] .cinematic-spatial-stage {
+  min-height: 0;
+  flex: 0 0 auto;
+  gap: 0.75rem;
+}
+
+.dream-layout-intro .scene-stage[data-has-actors="true"] .cinematic-spatial-copy {
+  flex: 0 0 auto;
+  justify-content: flex-start;
+}
+
+/* 4. Preview-and-reaction frames: group preview + reaction bubble coherently */
+.dream-screen[data-presentation-mode="reaction"] .scene-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.9rem;
+  min-height: calc(100dvh - 5.4rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+}
+
+.dream-screen[data-presentation-mode="reaction"] .scene-narrative-layer {
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 0.25rem;
+}
+
+/* Keep decorative foreground stars contained and away from speaker names */
+.scene-stage .scene-foreground {
+  pointer-events: none;
+  z-index: 0;
+}
+
+.scene-stage .scene-narrative-layer,
+.scene-stage .scene-caption,
+.scene-stage .scene-world-objects {
+  position: relative;
+  z-index: 2;
+}
+
+
+/* ==========================================================================
+   M13.13 — Single-Viewport Short-Frame Fit, Paused Recovery Bar &
+   Artwork-Aware Character Grounding
+   ========================================================================== */
+
+/* 1. Single-viewport flex stack for Narrative & Reaction frames (eliminates hidden bottom controls) */
+.dream-screen[data-presentation-mode="narrative"],
+.dream-screen[data-presentation-mode="reaction"] {
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+  min-height: 100dvh;
+  padding-top: max(0.65rem, env(safe-area-inset-top));
+  padding-bottom: max(0.65rem, env(safe-area-inset-bottom));
+}
+
+.dream-screen[data-presentation-mode="narrative"] .dream-layout,
+.dream-screen[data-presentation-mode="reaction"] .dream-layout {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  margin: 0.35rem auto 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.dream-screen[data-presentation-mode="narrative"] .scene-stage,
+.dream-screen[data-presentation-mode="reaction"] .scene-stage {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.dream-screen[data-presentation-mode="narrative"] .scene-caption {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.dream-screen[data-presentation-mode="narrative"] .cinematic-spatial-stage {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 0.25rem 0.15rem 0.15rem;
+  gap: 0.65rem;
+}
+
+/* 2. Artwork-aware character grounding on transformed floor coordinate (--computed-floor-y) */
+.dream-screen[data-presentation-mode="narrative"] .scene-stage[data-has-actors="true"] .scene-cast {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: calc(100dvh - var(--computed-floor-y, 72%));
+  z-index: 1;
+  pointer-events: none;
+  display: flex;
+  flex-direction: row;
+  align-items: flex-end;
+  justify-content: center;
+  gap: clamp(0.85rem, 4.5vw, 2.2rem);
+  margin: 0 auto;
+  padding: 0 0.75rem;
+}
+
+.dream-screen[data-presentation-mode="narrative"] .scene-stage[data-has-actors="true"] .scene-actor .avatar-render {
+  width: clamp(114px, 30vw, 152px);
+}
+
+/* Compensate NpcSprite SVG 4.9% bottom padding so NPC shoes sit flush with bear feet */
+.scene-stage .scene-npc:not(.scene-npc-illustrated) .npc-sprite-svg {
+  transform: translateY(4.9%);
+}
+
+/* Hide disconnected floating meta badge in narrative frames (HUD + scene heading already show it) */
+.dream-screen[data-presentation-mode="narrative"] .dream-character-meta {
+  display: none;
+}
+
+/* Keep narrative/dialogue readable in upper-middle zone without pushing grounded actors upward */
+.dream-screen[data-presentation-mode="narrative"] .scene-stage[data-has-actors="true"] .cinematic-spatial-copy {
+  flex: 0 0 auto;
+  justify-content: flex-start;
+  padding-top: clamp(0.45rem, 2.5dvh, 1.35rem);
+  margin-block: 0;
+  position: relative;
+  z-index: 2;
+}
+
+.dream-screen[data-presentation-mode="narrative"] .scene-stage[data-has-actors="true"] .narrative-control-bar {
+  margin-top: auto;
+  position: relative;
+  z-index: 3;
+}
+
+/* 3. Paused-autoplay recovery control bar on reaction/autoContinue frames */
+.reaction-recovery-controls {
+  width: min(100%, 34rem);
+  margin: 0.75rem auto 0;
+}
+
+
+/* ==========================================================================
+   M13.14 — Flat Unnested Surfaces, Shared Bottom Nav, NPC Proportions,
+   Single Narrative Paragraph Surface, Full-Bleed Concert, Vintage Golden
+   Tickets & Centered Memory Book
+   ========================================================================== */
+
+/* 1. Shared bottom navigation anchored ~22px above bottom safe area on short frames */
+.dream-screen[data-presentation-mode="narrative"] .narrative-control-bar,
+.dream-screen[data-presentation-mode="reaction"] .reaction-recovery-controls {
+  margin-top: auto;
+  padding-bottom: calc(22px + env(safe-area-inset-bottom));
+  position: relative;
+  z-index: 4;
+}
+
+.dream-screen[data-presentation-mode="question"] {
+  padding-bottom: calc(22px + env(safe-area-inset-bottom));
+}
+
+/* 2. Human NPC scale: 100–110% of bear visible height at matching floor depth */
+.scene-stage .scene-npc {
+  height: clamp(182px, 48vw, 242px);
+  width: auto;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.scene-stage .scene-npc .npc-sprite,
+.scene-stage .scene-npc .npc-sprite-svg {
+  height: 100%;
+  width: auto;
+  display: block;
+}
+
+.scene-stage .scene-npc-illustrated .scene-npc-art {
+  height: clamp(182px, 48vw, 242px);
+  width: auto;
+  max-width: none;
+  object-fit: contain;
+}
+
+/* 3. Narrative typographic hierarchy & single continuous translucent paragraph surface */
+.cinematic-scene-heading {
+  margin-bottom: 22px;
+  gap: 0.3rem;
+}
+
+.cinematic-scene-heading .dream-kicker {
+  font-size: clamp(0.8125rem, 3.4vw, 0.875rem);
+  line-height: 1.3;
+  letter-spacing: 0.06em;
+  margin: 0;
+}
+
+.cinematic-scene-heading h1 {
+  font-size: clamp(1.125rem, 4.8vw, 1.25rem);
+  line-height: 1.35;
+  margin: 0;
+}
+
+.cinematic-spatial-stage .spatial-narration-text,
+.spatial-narration-text.narration-sentence {
+  display: block;
+  width: min(100%, 34rem);
+  margin: 0 auto;
+  padding: 0.85rem 1.15rem;
+  border-radius: 1rem;
+  background: rgba(24, 19, 44, 0.56);
+  border: 0;
+  box-shadow: none;
+  font-size: clamp(1.25rem, 5.2vw, 1.56rem);
+  line-height: 1.58;
+  font-weight: 500;
+  color: #fff6e8;
+  text-align: center;
+  text-shadow: 0 1px 6px rgba(10, 8, 22, 0.78);
+  word-break: normal;
+  overflow-wrap: break-word;
+  line-break: normal;
+  hyphens: none;
+}
+
+/* 4. Scene 6 Concert Preview — immersive full-bleed overlay without outer metadata box */
+.concert-environment.concert-fullbleed {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+  width: 100%;
+  padding: 0.35rem 0.25rem;
+}
+
+.concert-environment.concert-fullbleed .concert-screen {
+  position: relative;
+  top: auto;
+  left: auto;
+  transform: none;
+  max-width: min(100%, 34rem);
+  margin: 0 auto 0.5rem;
+  padding: 0.25rem 0.5rem;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  text-align: center;
+  text-shadow: 0 2px 14px rgba(10, 8, 22, 0.94);
+}
+
+.concert-environment.concert-fullbleed .concert-header-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.concert-environment.concert-fullbleed .concert-artist-wishlist {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.4rem 0.75rem;
+  list-style: none;
+  padding: 0;
+  margin: 0.4rem auto 0.25rem;
+}
+
+/* 5. Scene 7 Energy Tickets — unboxed Vintage Golden Admission Tickets (~3:1 ratio) */
+.scene-world-objects .energy-game.golden-tickets-stage,
+.energy-game.golden-tickets-stage {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+  padding: 0.25rem 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.golden-tickets-header {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  text-shadow: 0 2px 12px rgba(10, 8, 22, 0.9);
+}
+
+.golden-star-counter {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  background: transparent;
+  border: 0;
+  padding: 0.15rem 0;
+}
+
+.golden-stars {
+  display: inline-flex;
+  gap: 0.25rem;
+  font-size: 1.15rem;
+  color: #f4ca83;
+}
+
+.energy-wallet.golden-ticket-list {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  background: transparent;
+  border: 0;
+  padding: 0;
+}
+
+.scene-world-objects .energy-game .energy-ticket.golden-ticket-card,
+.energy-wallet .energy-ticket.golden-ticket-card,
+.golden-ticket-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 12px 72px;
+  align-items: stretch;
+  width: min(100%, 336px);
+  min-height: 92px;
+  padding: 0;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #fdf7ea 0%, #f4e6c8 100%);
+  border: 1.5px solid #c99b4a;
+  box-shadow: 0 8px 22px rgba(14, 10, 28, 0.44), inset 0 0 0 3px rgba(201, 155, 74, 0.22);
+  color: #2b2140;
+  overflow: hidden;
+  text-align: left;
+}
+
+.golden-ticket-card.empty {
+  opacity: 0.94;
+}
+
+.golden-ticket-main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.75rem 0.9rem 0.75rem 1.05rem;
+  min-width: 0;
+}
+
+.golden-ticket-activity {
+  font-size: 1.02rem;
+  font-weight: 700;
+  line-height: 1.38;
+  color: #2b2140;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.golden-ticket-placeholder {
+  font-size: 0.96rem;
+  font-weight: 600;
+  color: #7c678a;
+  white-space: normal;
+}
+
+.golden-ticket-remove {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  background: rgba(53, 35, 75, 0.12);
+  color: #35234b;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.golden-ticket-perf {
+  position: relative;
+  display: block;
+  border-left: 1.5px dashed rgba(138, 102, 42, 0.65);
+  margin: 10px 0;
+}
+
+.golden-ticket-perf::before,
+.golden-ticket-perf::after {
+  content: "";
+  position: absolute;
+  left: -8px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #241d3f;
+  border: 1.5px solid #c99b4a;
+}
+
+.golden-ticket-perf::before { top: -18px; }
+.golden-ticket-perf::after { bottom: -18px; }
+
+.golden-ticket-stub {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem;
+  background: linear-gradient(180deg, #3c2754 0%, #2a1b3d 100%);
+  color: #f4ca83;
+  padding: 0.5rem 0.25rem;
+}
+
+.golden-ticket-star {
+  font-size: 0.95rem;
+  line-height: 1;
+}
+
+.golden-ticket-serial {
+  font-size: 0.92rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 6. Scene 9 Memory Book — unboxed, centered polaroids & wrapping achievement badges */
+.farewell-gallery.farewell-scrapbook {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+  padding: 0.25rem 0;
+  text-align: center;
+}
+
+.farewell-gallery.farewell-scrapbook h2 {
+  text-align: center;
+  margin: 0 0 0.75rem;
+  text-shadow: 0 2px 12px rgba(10, 8, 22, 0.9);
+}
+
+.farewell-scrapbook-polaroids {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 0.85rem;
+  width: 100%;
+}
+
+.farewell-keepsake-ribbons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+  margin-top: 0.75rem;
+}
+
+.farewell-ribbon-pill {
+  white-space: normal;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  text-align: center;
+  line-height: 1.4;
+}
+
+/* ==========================================================================
+   M13.15 — Corrective Visual Acceptance & Regression Fixes
+   (Preserves approved Scene 2 layout, VenuePreviewShowcase & TravelEnvironment)
+   ========================================================================== */
+
+/* 1. Shared scene-shell footer: identical bottom-safe-area nav position across all short frames */
+.dream-shell-footer {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 20;
+  padding: 0.45rem 0.9rem calc(22px + env(safe-area-inset-bottom));
+  pointer-events: none;
+}
+
+.dream-shell-footer .dream-playback.narrative-control-bar {
+  width: min(100%, 34rem);
+  margin: 0 auto;
+  padding: 0;
+  border-top: 0;
+  pointer-events: auto;
+}
+
+.dream-screen[data-presentation-mode="narrative"] .dream-layout,
+.dream-screen[data-presentation-mode="reaction"] .dream-layout {
+  padding-bottom: calc(82px + env(safe-area-inset-bottom));
+}
+
+/* 2. Remove residual full-screen translucent rounded wrapper panels */
+.scene-atmosphere,
+.theme-stage-wash {
+  display: none;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.dream-layout-staged .scene-stage,
+.dream-layout-staged .scene-stage .scene-caption,
+.dream-layout-staged .scene-stage .cinematic-spatial-stage,
+.dream-layout-staged .scene-stage .cinematic-spatial-copy {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+/* 3. Scene 1 planner: crisp typography, clean wrapping for 'หลังจบโปรเจกต์', dedicated stamp space */
+.calendar-summary-visual,
+.calendar-summary-visual * {
+  text-shadow: none;
+}
+
+.calendar-summary-visual.calendar-summary-period .calendar-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.calendar-summary-visual.calendar-summary-period .calendar-summary-grid li {
+  white-space: normal;
+  word-break: normal;
+  overflow-wrap: break-word;
+  line-break: normal;
+  hyphens: none;
+  padding: 0.5rem 0.65rem;
+  line-height: 1.38;
+}
+
+.calendar-summary-visual.calendar-summary-period .calendar-summary-grid li:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
+.calendar-summary-visual .planning-confirmed {
+  display: inline-block;
+  margin-top: 0.85rem;
+  padding: 0.35rem 0.85rem;
+  transform: none;
+  text-shadow: none;
+  background: rgba(255, 249, 238, 0.92);
+}
+
+/* 4. Scene 3 theme marquee: independent upper slot above speech bubble with zero overlap */
+.m4-theme .theme-stage-marquee {
+  position: absolute;
+  top: 0.4rem;
+  left: 50%;
+  transform: translateX(-50%);
+  margin-top: 0;
+  padding: 0.3rem 0.95rem;
+  border-radius: 999px;
+  background: rgba(31, 25, 56, 0.88);
+  border: 1px solid rgba(244, 202, 131, 0.55);
+  box-shadow: 0 4px 14px rgba(10, 8, 24, 0.45);
+  z-index: 3;
+}
+
+.m4-theme .scene-narrative-layer {
+  padding-top: 3.15rem;
+}
+
+/* 5. Stylized human NPC proportions matching visible bear height (~100–110%) */
+.scene-stage .scene-npc:not(.scene-npc-illustrated) {
+  height: clamp(190px, 50vw, 250px);
+  width: auto;
+}
+
+/* 6. Scene 6 concert stage: unboxed full-bleed stage, subtle atmospheric glow, no duplicate box */
+.concert-environment.concert-stage-viewport,
+.concert-environment.concert-stage-viewport.concert-mode-quiet {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+  overflow: visible;
+  min-height: clamp(200px, 30dvh, 270px);
+}
+
+.concert-environment.concert-stage-viewport .concert-header-compact {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+  padding: 0.15rem 0.5rem;
+}
+
+.concert-beams {
+  background: radial-gradient(ellipse 75% 48% at 50% 0%, rgba(244, 202, 131, 0.16), transparent 72%);
+  pointer-events: none;
+}
+
+/* 7. Scene 7 Vintage Golden Tickets: high-specificity Safari fix for gold star, serials 01–03, perforation & notches */
+.scene-world-objects .energy-game .energy-wallet.golden-ticket-list .energy-ticket.golden-ticket-card,
+.energy-wallet.golden-ticket-list .energy-ticket.golden-ticket-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 16px 76px;
+  flex-direction: initial;
+  align-items: stretch;
+  width: min(100%, 340px);
+  min-height: 92px;
+  padding: 0;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #fdf7ea 0%, #f4e6c8 100%);
+  border: 1.5px solid #c99b4a;
+  box-shadow: 0 8px 22px rgba(14, 10, 28, 0.44), inset 0 0 0 3px rgba(201, 155, 74, 0.22);
+  color: #2b2140;
+  overflow: visible;
+  text-align: left;
+}
+
+.scene-world-objects .energy-game .energy-wallet.golden-ticket-list .energy-ticket.golden-ticket-card .golden-ticket-perf,
+.energy-wallet.golden-ticket-list .energy-ticket.golden-ticket-card .golden-ticket-perf {
+  position: relative;
+  display: block;
+  align-self: stretch;
+  margin: 0;
+  border-left: 0;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    rgba(138, 102, 42, 0.72) 0 5px,
+    transparent 5px 10px
+  );
+  background-position: center;
+  background-size: 2px calc(100% - 22px);
+  background-repeat: no-repeat;
+}
+
+.scene-world-objects .energy-game .energy-wallet.golden-ticket-list .energy-ticket.golden-ticket-card .golden-ticket-perf::before,
+.scene-world-objects .energy-game .energy-wallet.golden-ticket-list .energy-ticket.golden-ticket-card .golden-ticket-perf::after,
+.energy-wallet.golden-ticket-list .energy-ticket.golden-ticket-card .golden-ticket-perf::before,
+.energy-wallet.golden-ticket-list .energy-ticket.golden-ticket-card .golden-ticket-perf::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #241d3f;
+  border: 1.5px solid #c99b4a;
+  z-index: 2;
+}
+
+.scene-world-objects .energy-game .energy-wallet.golden-ticket-list .energy-ticket.golden-ticket-card .golden-ticket-perf::before,
+.energy-wallet.golden-ticket-list .energy-ticket.golden-ticket-card .golden-ticket-perf::before {
+  top: -8px;
+}
+
+.scene-world-objects .energy-game .energy-wallet.golden-ticket-list .energy-ticket.golden-ticket-card .golden-ticket-perf::after,
+.energy-wallet.golden-ticket-list .energy-ticket.golden-ticket-card .golden-ticket-perf::after {
+  bottom: -8px;
+}
+
+.scene-world-objects .energy-game .energy-wallet.golden-ticket-list .energy-ticket.golden-ticket-card .golden-ticket-stub,
+.energy-wallet.golden-ticket-list .energy-ticket.golden-ticket-card .golden-ticket-stub {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  border-radius: 0 10px 10px 0;
+  background: linear-gradient(180deg, #3c2754 0%, #2a1b3d 100%);
+  color: #f4ca83;
+  padding: 0.5rem 0.25rem;
+}
+
+.scene-world-objects .energy-game .energy-wallet.golden-ticket-list .energy-ticket.golden-ticket-card .golden-ticket-stub span,
+.energy-wallet.golden-ticket-list .energy-ticket.golden-ticket-card .golden-ticket-stub span,
+.golden-ticket-serial {
+  color: #f4ca83;
+  font-weight: 700;
+}
+
+.golden-ticket-star-svg {
+  width: 18px;
+  height: 18px;
+  display: block;
+  flex: none;
+  filter: drop-shadow(0 1px 4px rgba(244, 202, 131, 0.45));
+}
+
+/* ==========================================================================
+   M13.16 — Selective Narrative Character Enlargement, Thai Word Wrapping &
+   Vintage Prom Admission Pass (Scene 7 Energy Tickets)
+   ========================================================================== */
+
+/* 1. Language-aware Thai word wrapping across all story surfaces (eliminates mid-word breaks) */
+.spatial-narration-text,
+.speech-bubble-text,
+.dream-card h2,
+.dream-options button,
+.interaction-label,
+.golden-ticket-activity,
+.golden-ticket-placeholder,
+.farewell-ribbon-pill,
+.farewell-memory figcaption,
+.m4-theme .theme-stage-marquee,
+.concert-screen,
+.dream-poster figcaption,
+.calendar-summary-visual .calendar-summary-grid li {
+  word-break: normal;
+  overflow-wrap: break-word;
+  line-break: normal;
+  hyphens: none;
+}
+
+/* 2. Selective character enlargement & balanced bottom-anchored text on spacious
+      character-bearing narrative/dialogue frames ONLY (question screens untouched) */
+.dream-screen[data-presentation-mode="narrative"] .scene-stage[data-has-actors="true"] .scene-cast {
+  gap: clamp(0.45rem, 2.5vw, 1.45rem);
+  padding: 0 0.5rem;
+  max-width: 100%;
+}
+
+.dream-screen[data-presentation-mode="narrative"] .scene-stage[data-has-actors="true"] .scene-actor .avatar-render {
+  width: clamp(148px, 39vw, 198px);
+}
+
+.dream-screen[data-presentation-mode="narrative"] .scene-stage[data-has-actors="true"] .scene-npc-illustrated .scene-npc-art {
+  height: clamp(236px, 62vw, 312px);
+  width: auto;
+}
+
+.dream-screen[data-presentation-mode="narrative"] .scene-stage[data-has-actors="true"] .scene-npc:not(.scene-npc-illustrated) {
+  height: clamp(244px, 64vw, 322px);
+  width: auto;
+}
+
+/* Keep compact scene header near top; anchor narration/dialogue cleanly near bottom above shared footer */
+.dream-screen[data-presentation-mode="narrative"] .scene-stage[data-has-actors="true"] .cinematic-spatial-stage {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.dream-screen[data-presentation-mode="narrative"] .scene-stage[data-has-actors="true"] .cinematic-spatial-copy {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 0;
+  padding-top: clamp(0.35rem, 1.8dvh, 0.9rem);
+  padding-bottom: 0.45rem;
+  gap: 0.75rem;
+}
+
+.dream-screen[data-presentation-mode="narrative"] .scene-stage[data-has-actors="true"] .cinematic-scene-heading {
+  margin-bottom: 0;
+  flex: 0 0 auto;
+}
+
+.dream-screen[data-presentation-mode="narrative"] .scene-stage[data-has-actors="true"] .cinematic-beat-group {
+  margin-top: auto;
+  width: 100%;
+  position: relative;
+  z-index: 3;
+}
+
+/* 3. Scene 7 Vintage Prom Admission Pass (~3.5:1–4:1 proportion, authentic cut-out seam notches, gold filigree) */
+.scene-world-objects .energy-game .energy-wallet.golden-ticket-list .energy-ticket.golden-ticket-card[data-ticket-style="vintage-prom"],
+.energy-wallet.golden-ticket-list .energy-ticket.golden-ticket-card[data-ticket-style="vintage-prom"] {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 10px 82px;
+  align-items: stretch;
+  width: min(100%, 356px);
+  min-height: 92px;
+  padding: 0;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #fef9ee 0%, #f7ebd2 56%, #efddb8 100%);
+  border: 1.5px solid #c99a49;
+  box-shadow: none;
+  filter: drop-shadow(0 6px 14px rgba(10, 7, 22, 0.34));
+  color: #2b2140;
+  overflow: hidden;
+  text-align: left;
+  -webkit-mask-image:
+    radial-gradient(circle 8px at calc(100% - 87px) 0, transparent 7.5px, #000 8px),
+    radial-gradient(circle 8px at calc(100% - 87px) 100%, transparent 7.5px, #000 8px);
+  -webkit-mask-position: top left, bottom left;
+  -webkit-mask-size: 100% 51%, 100% 51%;
+  -webkit-mask-repeat: no-repeat, no-repeat;
+  mask-image:
+    radial-gradient(circle 8px at calc(100% - 87px) 0, transparent 7.5px, #000 8px),
+    radial-gradient(circle 8px at calc(100% - 87px) 100%, transparent 7.5px, #000 8px);
+  mask-position: top left, bottom left;
+  mask-size: 100% 51%, 100% 51%;
+  mask-repeat: no-repeat, no-repeat;
+}
+
+.golden-ticket-card[data-ticket-style="vintage-prom"].empty {
+  background: linear-gradient(135deg, #fcf5e6 0%, #f1e3c4 100%);
+  border-color: rgba(201, 154, 73, 0.85);
+}
+
+.golden-ticket-card[data-ticket-style="vintage-prom"] .golden-ticket-main {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.55rem;
+  padding: 0.8rem 0.75rem 0.8rem 1.15rem;
+  min-width: 0;
+}
+
+.golden-ticket-filigree {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.golden-ticket-copy {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.16rem;
+  min-width: 0;
+}
+
+.golden-ticket-admit {
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #8c6830;
+  line-height: 1.2;
+}
+
+.golden-ticket-card[data-ticket-style="vintage-prom"] .golden-ticket-activity {
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.38;
+  color: #2b2140;
+}
+
+.golden-ticket-card[data-ticket-style="vintage-prom"] .golden-ticket-placeholder {
+  font-size: 0.94rem;
+  font-weight: 600;
+  line-height: 1.38;
+  color: #866e50;
+}
+
+.golden-ticket-card[data-ticket-style="vintage-prom"] .golden-ticket-remove {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  background: rgba(63, 38, 89, 0.08);
+  border: 1px solid rgba(182, 130, 45, 0.55);
+  color: #3a2352;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* Perforated tear-off seam between authentic top & bottom mask cutouts (no opaque circle patches) */
+.golden-ticket-card[data-ticket-style="vintage-prom"] .golden-ticket-perf {
+  position: relative;
+  display: block;
+  align-self: stretch;
+  margin: 0;
+  border-left: 0;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    rgba(162, 118, 44, 0.78) 0 4px,
+    transparent 4px 8px
+  );
+  background-position: center;
+  background-size: 1.5px calc(100% - 22px);
+  background-repeat: no-repeat;
+}
+
+.golden-ticket-card[data-ticket-style="vintage-prom"] .golden-ticket-perf::before,
+.golden-ticket-card[data-ticket-style="vintage-prom"] .golden-ticket-perf::after {
+  display: none;
+  content: none;
+}
+
+.scene-world-objects .energy-game .energy-wallet.golden-ticket-list .energy-ticket.golden-ticket-card[data-ticket-style="vintage-prom"] .golden-ticket-stub,
+.energy-wallet.golden-ticket-list .energy-ticket.golden-ticket-card[data-ticket-style="vintage-prom"] .golden-ticket-stub {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.28rem;
+  border-radius: 0 8px 8px 0;
+  background: linear-gradient(180deg, #43285e 0%, #27153c 100%);
+  box-shadow: inset 0 0 0 1px rgba(244, 202, 131, 0.26);
+  color: #f4ca83;
+  padding: 0.55rem 0.3rem;
+}
+
+.golden-ticket-card[data-ticket-style="vintage-prom"] .golden-ticket-star-svg {
+  width: 20px;
+  height: 20px;
+}
+
+.golden-ticket-card[data-ticket-style="vintage-prom"] .golden-ticket-serial {
+  font-size: 0.94rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #f4ca83;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ==========================================================================
+   M13.17 — Correct Narrative Character Composition, Scene 6 Concert Performers,
+   Scene 7 Per-State Grounding, Art Deco Energy Ticket Keepsakes & Centered
+   Scene 9 Farewell Selections
+   ========================================================================== */
+
+/* 1. Reverse M13.16 blanket bottom-anchoring on narration-only character frames:
+      compact header + full-size narration sit cleanly ABOVE characters' heads */
+.dream-screen[data-presentation-mode="narrative"] .scene-stage[data-has-actors="true"] .scene-actor .avatar-render {
+  width: clamp(134px, 35vw, 178px);
+}
+
+.dream-screen[data-presentation-mode="narrative"] .scene-stage[data-has-actors="true"] .scene-npc-illustrated .scene-npc-art {
+  height: clamp(210px, 55vw, 278px);
+  width: auto;
+}
+
+.dream-screen[data-presentation-mode="narrative"] .scene-stage[data-has-actors="true"] .scene-npc:not(.scene-npc-illustrated) {
+  height: clamp(218px, 57vw, 286px);
+  width: auto;
+}
+
+.dream-screen[data-presentation-mode="narrative"] .scene-stage[data-has-actors="true"] .cinematic-spatial-stage[data-frame-kind="narration"] .cinematic-spatial-copy {
+  flex: 0 0 auto;
+  justify-content: flex-start;
+  padding-top: clamp(0.35rem, 1.8dvh, 0.95rem);
+  padding-bottom: 0;
+  gap: 0.65rem;
+}
+
+.dream-screen[data-presentation-mode="narrative"] .scene-stage[data-has-actors="true"] .cinematic-spatial-stage[data-frame-kind="narration"] .cinematic-beat-group {
+  margin-top: 0;
+}
+
+/* Dialogue-only character frames keep comfortable top-middle breathing room above grounded actors */
+.dream-screen[data-presentation-mode="narrative"] .scene-stage[data-has-actors="true"] .cinematic-spatial-stage[data-frame-kind="dialogue"] .cinematic-spatial-copy {
+  flex: 0 0 auto;
+  justify-content: flex-start;
+  padding-top: clamp(0.65rem, 3.2dvh, 1.5rem);
+  gap: 0.65rem;
+}
+
+.dream-screen[data-presentation-mode="narrative"] .scene-stage[data-has-actors="true"] .cinematic-spatial-stage[data-frame-kind="dialogue"] .cinematic-beat-group {
+  margin-top: 0;
+}
+
+/* 2. Scene 6 Concert performer enlargement in spacious concert reaction compositions */
+.dream-screen[data-presentation-mode="reaction"] .concert-stage-viewport {
+  min-height: clamp(290px, 44dvh, 380px);
+  gap: 0.85rem;
+  justify-content: space-between;
+}
+
+.dream-screen[data-presentation-mode="reaction"] .concert-stage-viewport .concert-stage-deck {
+  padding-top: 0.5rem;
+  padding-bottom: 0.35rem;
+  gap: clamp(0.75rem, 4.5vw, 2.2rem);
+}
+
+.dream-screen[data-presentation-mode="reaction"] .concert-stage-viewport .concert-performer img {
+  max-height: clamp(204px, 34dvh, 268px);
+}
+
+.dream-screen[data-presentation-mode="reaction"] .concert-stage-viewport .concert-performer-dj {
+  width: clamp(244px, 74vw, 316px);
+}
+
+.dream-screen[data-presentation-mode="reaction"] .concert-stage-viewport .concert-performer-dj img {
+  max-height: clamp(174px, 29dvh, 228px);
+}
+
+.dream-screen[data-presentation-mode="reaction"] .concert-stage-viewport .concert-dj-console {
+  margin-top: -48px;
+}
+
+/* 3. Scene 7 (activities) independent grounding across reaction & question states */
+.dream-screen[data-presentation-mode="reaction"] .scene-stage[data-composition="activities"][data-has-actors="true"] {
+  justify-content: flex-start;
+  padding-top: clamp(0.75rem, 4dvh, 1.75rem);
+}
+
+.dream-screen[data-presentation-mode="reaction"] .scene-stage[data-composition="activities"][data-has-actors="true"] .scene-cast {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: calc(100dvh - 86%);
+  z-index: 1;
+  pointer-events: none;
+  margin: 0 auto;
+  padding: 0 0.5rem;
+}
+
+.dream-screen[data-presentation-mode="reaction"] .scene-stage[data-composition="activities"][data-has-actors="true"] .scene-narrative-layer {
+  position: relative;
+  z-index: 3;
+  margin: 0 auto;
+}
+
+/* Question state: preserve exact question-mode character scale, fix floor alignment below sofa */
+.dream-screen[data-presentation-mode="question"] .scene-stage[data-composition="activities"][data-has-actors="true"] {
+  justify-content: flex-end;
+  min-height: clamp(248px, 42dvh, 332px);
+  padding-top: 0.5rem;
+  padding-bottom: 0;
+}
+
+.dream-screen[data-presentation-mode="question"] .scene-stage[data-composition="activities"][data-has-actors="true"] .scene-cast {
+  margin: auto auto 0;
+  padding-bottom: 0;
+}
+
+/* 4. Scene 7 Art Deco Vintage Prom Energy Ticket Keepsakes (non-interactive visual summaries) */
+.energy-wallet.golden-ticket-list {
+  gap: 0.85rem;
+}
+
+.scene-world-objects .energy-game .energy-wallet.golden-ticket-list .energy-ticket.golden-ticket-card[data-ticket-style="art-deco-keepsake"],
+.energy-wallet.golden-ticket-list .energy-ticket.golden-ticket-card[data-ticket-style="art-deco-keepsake"] {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 10px 84px;
+  align-items: stretch;
+  width: min(100%, 358px);
+  min-height: 94px;
+  padding: 0;
+  border-radius: 12px;
+  background: radial-gradient(ellipse 90% 85% at 38% 35%, #fffcf4 0%, #f6e8ca 62%, #ebd3a2 100%);
+  border: 1.5px solid #c5933d;
+  box-shadow: none;
+  filter: drop-shadow(0 6px 14px rgba(10, 7, 22, 0.34));
+  color: #2b1e3f;
+  overflow: hidden;
+  text-align: left;
+  cursor: default;
+  -webkit-mask-image:
+    radial-gradient(circle 8.5px at calc(100% - 89px) 0, transparent 8px, #000 8.5px),
+    radial-gradient(circle 8.5px at calc(100% - 89px) 100%, transparent 8px, #000 8.5px);
+  -webkit-mask-position: top left, bottom left;
+  -webkit-mask-size: 100% 51%, 100% 51%;
+  -webkit-mask-repeat: no-repeat, no-repeat;
+  mask-image:
+    radial-gradient(circle 8.5px at calc(100% - 89px) 0, transparent 8px, #000 8.5px),
+    radial-gradient(circle 8.5px at calc(100% - 89px) 100%, transparent 8px, #000 8.5px);
+  mask-position: top left, bottom left;
+  mask-size: 100% 51%, 100% 51%;
+  mask-repeat: no-repeat, no-repeat;
+}
+
+.golden-ticket-card[data-ticket-style="art-deco-keepsake"].empty {
+  background: radial-gradient(ellipse 90% 85% at 38% 35%, #fcf6e8 0%, #f1e3c4 100%);
+  border-color: rgba(197, 147, 61, 0.78);
+}
+
+.golden-ticket-card[data-ticket-style="art-deco-keepsake"] .golden-ticket-main {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.9rem 1.25rem;
+  min-width: 0;
+  text-align: center;
+}
+
+.golden-ticket-artdeco-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.golden-ticket-card[data-ticket-style="art-deco-keepsake"] .golden-ticket-copy {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.18rem;
+  min-width: 0;
+}
+
+.golden-ticket-card[data-ticket-style="art-deco-keepsake"] .golden-ticket-admit {
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #8f6728;
+  line-height: 1.2;
+}
+
+.golden-ticket-card[data-ticket-style="art-deco-keepsake"] .golden-ticket-activity {
+  font-size: 1.02rem;
+  font-weight: 700;
+  line-height: 1.38;
+  color: #2b1e3f;
+  text-align: center;
+}
+
+.golden-ticket-card[data-ticket-style="art-deco-keepsake"] .golden-ticket-placeholder {
+  font-size: 0.92rem;
+  font-weight: 600;
+  line-height: 1.38;
+  color: #8b7254;
+  text-align: center;
+}
+
+.golden-ticket-card[data-ticket-style="art-deco-keepsake"] .golden-ticket-perf {
+  position: relative;
+  display: block;
+  align-self: stretch;
+  margin: 0;
+  border-left: 0;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    rgba(166, 120, 44, 0.82) 0 3.5px,
+    transparent 3.5px 7.5px
+  );
+  background-position: center;
+  background-size: 1.5px calc(100% - 24px);
+  background-repeat: no-repeat;
+}
+
+.golden-ticket-card[data-ticket-style="art-deco-keepsake"] .golden-ticket-perf::before,
+.golden-ticket-card[data-ticket-style="art-deco-keepsake"] .golden-ticket-perf::after {
+  display: none;
+  content: none;
+}
+
+.scene-world-objects .energy-game .energy-wallet.golden-ticket-list .energy-ticket.golden-ticket-card[data-ticket-style="art-deco-keepsake"] .golden-ticket-stub,
+.energy-wallet.golden-ticket-list .energy-ticket.golden-ticket-card[data-ticket-style="art-deco-keepsake"] .golden-ticket-stub {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem;
+  border-radius: 0 10px 10px 0;
+  background: linear-gradient(180deg, #472766 0%, #25123a 100%);
+  box-shadow: inset 0 0 0 1px rgba(244, 202, 131, 0.32);
+  color: #f4ca83;
+  padding: 0.45rem 0.25rem;
+}
+
+.golden-ticket-medallion {
+  width: 34px;
+  height: 34px;
+  display: block;
+  flex: none;
+  filter: drop-shadow(0 1px 4px rgba(244, 202, 131, 0.4));
+}
+
+.golden-ticket-card[data-ticket-style="art-deco-keepsake"] .golden-ticket-serial {
+  font-size: 0.94rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #f4ca83;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 5. Scene 9 Memory Book: center upper farewell-selection chips and every wrapped row */
+.farewell-closing-strip {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  gap: 0.45rem;
+  margin: 0 auto 0.75rem;
+}
+
+.farewell-closing-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  word-break: normal;
+  overflow-wrap: break-word;
+  line-break: normal;
+  hyphens: none;
+}
+
+/* ==========================================================================
+   M14.1 — Scene 7 Character Continuity (Shared Approved Larger Composition
+   Across Consecutive Scene 7 Narration & Dialogue Frames; Question Mode and
+   All Other Scenes Remain Frozen)
+   ========================================================================== */
+.dream-screen[data-presentation-mode="narrative"] .scene-stage[data-composition="activities"][data-has-actors="true"] .scene-cast {
+  bottom: calc(100dvh - 87%);
+  gap: clamp(0.35rem, 2vw, 1.15rem);
+  padding: 0 0.4rem;
+}
+
+.dream-screen[data-presentation-mode="narrative"] .scene-stage[data-composition="activities"][data-has-actors="true"] .scene-actor .avatar-render {
+  width: clamp(164px, 43vw, 218px);
+}
+
+.dream-screen[data-presentation-mode="narrative"] .scene-stage[data-composition="activities"][data-has-actors="true"] .scene-npc-illustrated .scene-npc-art {
+  height: clamp(256px, 67vw, 340px);
+  width: auto;
+}
+
+.dream-screen[data-presentation-mode="narrative"] .scene-stage[data-composition="activities"][data-has-actors="true"] .scene-npc:not(.scene-npc-illustrated) {
+  height: clamp(266px, 70vw, 350px);
+  width: auto;
+}
+
+.dream-screen[data-presentation-mode="narrative"] .scene-stage[data-composition="activities"][data-has-actors="true"] .cinematic-spatial-copy {
+  justify-content: flex-start;
+  padding-top: clamp(0.35rem, 1.8dvh, 0.95rem);
+}
+
+/* ==========================================================================
+   M14.3 — Collectible Final Persona Result Card & Curated Companion Section
+   (Scoped strictly to final persona result presentation; all 10 story scenes
+   remain frozen)
+   ========================================================================== */
+.persona-result-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  width: 100%;
+  margin: 0.75rem auto 1rem;
+}
+
+.persona-preview.persona-collectible.persona-result-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.95rem;
+  padding: clamp(1.2rem, 4vw, 1.85rem) clamp(1rem, 4vw, 1.55rem);
+  border-radius: 1.45rem;
+  background:
+    radial-gradient(ellipse 90% 55% at 50% 0%, rgba(244, 202, 131, 0.14), transparent 62%),
+    linear-gradient(180deg, rgba(46, 35, 79, 0.96) 0%, rgba(26, 20, 48, 0.98) 100%);
+  border: 1.5px solid rgba(244, 202, 131, 0.68);
+  box-shadow: 0 18px 40px rgba(10, 7, 24, 0.56), inset 0 0 0 4px rgba(244, 202, 131, 0.1);
+}
+
+.persona-card-top {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.persona-brand-mark {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: #f4ca83;
+  text-transform: uppercase;
+}
+
+.persona-reveal-heading {
+  margin: 0;
+  font-size: clamp(0.95rem, 3.8vw, 1.08rem);
+  font-weight: 600;
+  color: #e6d8f7;
+}
+
+.persona-result-card .persona-hero-stage {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  margin: 0.25rem auto;
+}
+
+.persona-result-card .persona-hero-medallion {
+  width: clamp(148px, 40vw, 188px);
+  height: clamp(148px, 40vw, 188px);
+  border-radius: 50%;
+  border: 2.5px solid #f4ca83;
+  background: radial-gradient(circle at 50% 42%, #4a3c78 0%, #241b42 100%);
+  box-shadow: 0 10px 26px rgba(10, 7, 24, 0.52), 0 0 0 6px rgba(244, 202, 131, 0.14);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.persona-result-card .persona-hero-medallion .persona-portrait {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.persona-result-card .persona-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.65rem;
+  width: 100%;
+  max-width: 34rem;
+}
+
+.persona-result-name {
+  margin: 0;
+  font-size: clamp(1.55rem, 6.2vw, 2.05rem);
+  line-height: 1.25;
+  color: #f4ca83;
+  letter-spacing: 0.01em;
+}
+
+.persona-tagline {
+  margin: 0;
+  font-size: clamp(1rem, 4.2vw, 1.15rem);
+  font-weight: 700;
+  color: #fff6e8;
+  line-height: 1.45;
+  word-break: normal;
+  overflow-wrap: break-word;
+}
+
+.persona-result-card .persona-desc {
+  margin: 0.15rem 0 0;
+  font-size: clamp(0.94rem, 3.8vw, 1.02rem);
+  line-height: 1.65;
+  color: #eae0f8;
+  word-break: normal;
+  overflow-wrap: break-word;
+}
+
+.persona-trait-chips {
+  list-style: none;
+  margin: 0.25rem 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.persona-trait-chip {
+  padding: 0.34rem 0.85rem;
+  border-radius: 999px;
+  background: rgba(244, 202, 131, 0.14);
+  border: 1px solid rgba(244, 202, 131, 0.58);
+  color: #ffe8bc;
+  font-size: 0.88rem;
+  font-weight: 600;
+  line-height: 1.3;
+  word-break: normal;
+  overflow-wrap: break-word;
+}
+
+.persona-quote-panel {
+  margin: 0.35rem 0 0.15rem;
+  padding: 0.85rem 1.15rem;
+  width: 100%;
+  border-radius: 1rem;
+  background: rgba(20, 15, 38, 0.72);
+  border: 1px solid rgba(244, 202, 131, 0.42);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+}
+
+.persona-quote-panel p {
+  margin: 0;
+  font-size: clamp(0.98rem, 4vw, 1.08rem);
+  font-weight: 600;
+  color: #fff3da;
+  line-height: 1.5;
+  word-break: normal;
+  overflow-wrap: break-word;
+}
+
+.persona-quote-mark {
+  font-size: 1.5rem;
+  line-height: 1;
+  color: #f4ca83;
+  font-family: Georgia, serif;
+}
+
+.persona-disclaimer {
+  margin-top: 0.25rem;
+  font-size: 0.76rem;
+  color: #bcaeD4;
+  opacity: 0.86;
+}
+
+/* Curated Companion Section below main result card */
+.persona-compat-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.85rem;
+  width: 100%;
+  padding: 1.05rem 0.95rem 1.15rem;
+  border-radius: 1.3rem;
+  background: rgba(29, 22, 54, 0.88);
+  border: 1px solid rgba(244, 202, 131, 0.42);
+}
+
+.persona-compat-heading {
+  margin: 0;
+  font-size: clamp(1.08rem, 4.4vw, 1.25rem);
+  color: #f4ca83;
+  text-align: center;
+}
+
+.persona-compat-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.8rem;
+  width: 100%;
+}
+
+@media (min-width: 680px) {
+  .persona-compat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.persona-compat-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.85rem;
+  padding: 0.9rem 0.95rem;
+  border-radius: 1rem;
+  background: rgba(45, 35, 77, 0.74);
+  border: 1px solid rgba(244, 202, 131, 0.36);
+  text-align: left;
+}
+
+.persona-compat-card.is-complementary {
+  background: rgba(52, 36, 82, 0.76);
+  border-color: rgba(188, 169, 219, 0.52);
+}
+
+.persona-compat-medallion {
+  flex: none;
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  border: 2px solid #f4ca83;
+  background: radial-gradient(circle at 50% 42%, #4a3c78 0%, #241b42 100%);
+  overflow: hidden;
+}
+
+.persona-compat-card.is-complementary .persona-compat-medallion {
+  border-color: #bca9db;
+}
+
+.persona-compat-medallion .persona-portrait {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.persona-compat-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.24rem;
+  min-width: 0;
+}
+
+.persona-compat-badge {
+  align-self: flex-start;
+  padding: 0.14rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  background: rgba(244, 202, 131, 0.18);
+  color: #f4ca83;
+}
+
+.persona-compat-card.is-complementary .persona-compat-badge {
+  background: rgba(188, 169, 219, 0.22);
+  color: #e4d8f8;
+}
+
+.persona-compat-name {
+  font-size: 1rem;
+  color: #fff6e8;
+  line-height: 1.35;
+}
+
+.persona-compat-reason {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.55;
+  color: #ded2f2;
+  word-break: normal;
+  overflow-wrap: break-word;
+}
+
+.persona-compat-closing {
+  margin: 0.2rem 0 0;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: #f4ca83;
+  text-align: center;
+}
+
+/* M16.2 minimal unobtrusive persistence status pill (shown only when local DB persistence is active) */
+.dream-sync-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  line-height: 1.2;
+  color: #fff0d9;
+  background: rgba(34, 29, 58, 0.78);
+  border: 1px solid rgba(244, 202, 131, 0.36);
+  white-space: nowrap;
+}
+.dream-sync-pill.is-error,
+.dream-sync-pill.is-conflict {
+  background: rgba(114, 38, 60, 0.88);
+  border-color: rgba(255, 196, 170, 0.65);
+}
+.dream-sync-action {
+  background: rgba(244, 202, 131, 0.22);
+  color: #fff0d9;
+  border: 1px solid rgba(244, 202, 131, 0.65);
+  border-radius: 999px;
+  padding: 0.1rem 0.45rem;
+  font-size: 0.7rem;
+  cursor: pointer;
+}

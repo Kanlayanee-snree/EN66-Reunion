@@ -233,7 +233,10 @@
   border-radius: 1.05rem 1.05rem 1.05rem 0.25rem;
   padding: 0.58rem 0.85rem;
   line-height: 1.5;
-  overflow-wrap: anywhere;
+  word-break: normal;
+  overflow-wrap: break-word;
+  line-break: normal;
+  hyphens: none;
   box-shadow: 0 3px 10px rgba(16, 12, 32, 0.35);
 }
 .chat-row.mine p {
@@ -277,14 +280,16 @@
 }
 
 @media (max-width: 700px) {
-  .cinema { padding: 0.75rem 0.75rem 1rem; }
+  .cinema {
+    padding: max(0.75rem, env(safe-area-inset-top)) 0.75rem max(1.25rem, env(safe-area-inset-bottom));
+  }
   .cinema-header { font-size: 0.8rem; }
-  .cinema-spacer { min-height: 220px; }
+  .cinema-spacer { min-height: 180px; }
   .story-panel { font-size: 0.95rem; }
   .art-phone { background-position: 18% top; }
   .art-bed { background-position: 18% top; }
   .chat-dock {
-    inset: auto 0.65rem 0.65rem;
+    inset: auto 0.65rem max(0.75rem, env(safe-area-inset-bottom));
     width: auto;
     max-height: 58svh;
     border-radius: 1.25rem;

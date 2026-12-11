@@ -84,18 +84,29 @@ function RoomDecor({kind}:{kind:ThemeVisualKind}) {
   </svg>;
 }
 
-/** Composable entrance-stage decoration overlay responding to the chosen theme. */
-export function ThemeStageOverlay({ theme }: { theme?: string }) {
+export type AtmosphereMood = "lively" | "cozy" | "balanced" | "neutral";
+
+export function resolveAtmosphereMood(atmosphere?: string): AtmosphereMood {
+  if (atmosphere === "คึกคัก") return "lively";
+  if (atmosphere === "สบาย ๆ") return "cozy";
+  if (atmosphere === "ผสมกัน") return "balanced";
+  return "neutral";
+}
+
+/** Composable entrance-stage decoration overlay responding to the chosen theme and atmosphere mood. */
+export function ThemeStageOverlay({ theme, atmosphere }: { theme?: string; atmosphere?: string }) {
   const kind = resolveThemeVisual(theme);
+  const mood = resolveAtmosphereMood(atmosphere);
   const label = theme?.trim();
   return (
     <div
-      className="theme-stage-overlay"
+      className={`theme-stage-overlay theme-mood-${mood}`}
       data-theme-visual={kind}
       data-theme-atmosphere={kind}
+      data-atmosphere-mood={mood}
       aria-hidden="true"
     >
-      <div className={`theme-stage-wash theme-wash-${kind}`} />
+      <div className={`theme-stage-wash theme-wash-${kind} theme-mood-wash-${mood}`} />
       <ThemeDecorSvg kind={kind} />
       <RoomDecor key={kind} kind={kind} />
       {label && label !== "ไม่เจาะจง" && (

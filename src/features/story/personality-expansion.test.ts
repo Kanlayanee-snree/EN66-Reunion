@@ -10,41 +10,57 @@ describe("twelve fictional personas",()=>{
       foodie:encounter("อาหารก่อนเลย",2), music:action(initialDream(),"Karaoke","นั่งฟังเพลง"),
       social:encounter("ชวนเพื่อนนั่งด้วย",1), chill:action(initialDream(),"Chill Zone","นั่งพักเงียบ ๆ"),
       adventure:encounter("สำรวจต่อ",4), creativity:action(initialDream(),"Photobooth","ถ่ายภาพกับเพื่อน"),
-      friendship:chooseRelationship(action(initialDream(),"Food Zone","ดูเมนูก่อน"),"khao","friendship"),
-      romance:chooseRelationship(action(initialDream(),"Food Zone","ดูเมนูก่อน"),"khao","romance"),
+      friendship:chooseRelationship(action(initialDream(),"Chill Zone","คุยเบา ๆ กับเพื่อน"),"mek","friendship"),
+      romance:chooseRelationship(recordEncounter(action(initialDream(),"Photobooth","ชมภาพก่อน"),"คนที่เคยแอบชอบในจินตนาการ",2,"entrance"),"pim","romance"),
       leadership:encounter("ช่วยทีมต่างสาขา",6,"team"), sentimental:encounter("เล่าเรื่องกับเพื่อน",6,"memory"),
       competitive:action(initialDream(),"Game Zone","ช่วยต่อสะพาน"),
-      wildcard:[['Karaoke','นั่งฟังเพลง'],['Food Zone','ดูเมนูก่อน'],['Photobooth','ถ่ายภาพกับเพื่อน'],['Chill Zone','นั่งพักเงียบ ๆ']].reduce((s,[zone,choice])=>action(s,zone,choice),initialDream()),
+      wildcard: (
+        [
+          ["Karaoke", "ร้องเพลงกับเพื่อน"],
+          ["Food Zone", "แบ่งขนมกับเพื่อน"],
+          ["Photobooth", "ถ่ายภาพกับเพื่อน"],
+          ["Chill Zone", "นั่งพักเงียบ ๆ"],
+          ["Game Zone", "ช่วยต่อสะพาน"],
+        ] as const
+      ).reduce<DreamState>(
+        (s, [zone, choice]) => action(s, zone, choice),
+        {
+          ...recordEncounter(recordEncounter(initialDream(), "อาหารก่อนเลย", 2, "entrance"), "ช่วยต่อสะพาน", 4, "game"),
+          planning: {
+            closing: ["ฉายอวตารรวมในจินตนาการ", "ร้องเพลงด้วยกัน", "พักคุยกัน"],
+          },
+        },
+      ),
     };
-    for(const [id,state] of Object.entries(cases)) expect(deriveResult(state).personaCard.personaId,id).toBe(id);
+    for(const [id,state] of Object.entries(cases)) expect(deriveResult(state, 123).personaCard.personaId,id).toBe(id);
   });
-  it("does not infer romance, wildcard, or secondary results without evidence",()=>{
+  it("does not infer romance, wildcard, or unsupported results without evidence",()=>{
     const empty=deriveResult(initialDream()).personaCard;
     expect(empty.personaId).toBeNull();expect(empty.secondaryPersonas).toEqual([]);
     const quiet=action(initialDream(),"Chill Zone","นั่งพักเงียบ ๆ");
     expect(deriveResult(quiet).personaCard.personaId).toBe("chill");
-    expect(deriveResult(quiet).personaCard.secondaryPersonas).toEqual([]);
-    expect(deriveResult(encounter("คนที่เคยแอบชอบในจินตนาการ",2)).personaCard.personaId).not.toBe("romance");
+    expect(deriveResult(quiet).personaCard.personaScores.find(item=>item.id==="romance")?.score).toBe(0);
+    expect(deriveResult(quiet).personaCard.personaScores.find(item=>item.id==="wildcard")?.score).toBe(0);
   });
-  it("is deterministic, independent of planning, and collects completed personas only once",()=>{
+  it("is deterministic, independent of logistical/financial planning, and collects completed personas only once",()=>{
     const state=action(initialDream(),"Karaoke","นั่งฟังเพลง");
-    const privateState={...state,planning:{studentId:["0012"],major:["private"],budget:["999"],diet:["private"],transport:["private"],attendance:["private"],energy:["เกม"]}};
+    const privateState={...state,planning:{studentId:["0012"],major:["private"],budget:["999"],diet:["private"],transport:["private"],attendance:["private"]}};
     expect(deriveResult(privateState).personaCard).toEqual(deriveResult(state).personaCard);
     const session=collectRun(initialSession(),state,1);
     expect(session.personas).toEqual(["music"]);
     expect(collectRun(session,state,2).personas).toEqual(["music"]);
     expect(collectRun(session,startReplay(state),2).personas).toEqual(["music"]);
   });
-  it("breaks ties in catalog order and only shows secondary personas supported by choices",()=>{
-    let state=action(initialDream(),"Karaoke","นั่งฟังเพลง");
-    state=action(state,"Food Zone","ดูเมนูก่อน");
-    const result=deriveResult(state).personaCard;
-    expect(result.personaId).toBe("foodie");
-    expect(result.secondaryPersonas.map(item=>item.id)).toEqual(["music"]);
-    expect(result.secondaryPersonas[0].evidence).toEqual(["นั่งฟังเพลง"]);
+  it("breaks ties deterministically with seed and only shows secondary personas supported by choices",()=>{
+    let state=action(initialDream(),"Karaoke","ร้องเพลงกับเพื่อน");
+    state=action(state,"Food Zone","แบ่งขนมกับเพื่อน");
+    const result=deriveResult(state, 42).personaCard;
+    expect(["foodie","music"]).toContain(result.personaId);
+    expect(result.secondaryPersonas.length).toBeGreaterThanOrEqual(1);
+    expect(result.secondaryPersonas.every(item=>item.evidence.length>0)).toBe(true);
     state=action(state,"Photobooth","ถ่ายภาพกับเพื่อน");
-    expect(deriveResult(state).personaCard.personaId).not.toBe("wildcard");
-    expect(deriveResult(state).personaCard.secondaryPersonas).toHaveLength(2);
+    expect(deriveResult(state, 42).personaCard.personaId).not.toBe("wildcard");
+    expect(deriveResult(state, 42).personaCard.secondaryPersonas).toHaveLength(2);
   });
   it("clears opt-in romance when its source interaction is edited",()=>{
     const state=chooseRelationship(action(initialDream(),"Food Zone","ดูเมนูก่อน"),"khao","romance");

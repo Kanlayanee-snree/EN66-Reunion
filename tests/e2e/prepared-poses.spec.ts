@@ -1,3 +1,4 @@
+import { captureVisual } from "./artifacts";
 import {test,expect} from '@playwright/test';
 test('prepared pose preview preserves choices and plays local frames',async({page},info)=>{
  await page.goto('/character-playground');
@@ -6,11 +7,11 @@ test('prepared pose preview preserves choices and plays local frames',async({pag
  for(const outfit of ['casual','formal','gown','handsome','glam']) {
   await page.getByRole('combobox',{name:/^ชุด/}).selectOption(outfit);
   await expect(section.locator('.prepared-stage svg > image').first()).toHaveAttribute('href',new RegExp(`/bear/${outfit}/stand.png`));
-  await section.screenshot({path:`screenshots/m9a3-${info.project.name}-${outfit}.png`});
+  await captureVisual(section, {path:`screenshots/m9a3-${info.project.name}-${outfit}.png`});
   for(const fur of ['light','cream','dark','gray']) {
    await page.getByLabel('สีขน').selectOption(fur);
    await section.getByLabel('พื้นหลัง').selectOption(fur==='dark'?'light':'dark');
-   await section.screenshot({path:`screenshots/m9a3-${info.project.name}-${outfit}-${fur}.png`});
+   await captureVisual(section, {path:`screenshots/m9a3-${info.project.name}-${outfit}-${fur}.png`});
   }
   await page.getByLabel('สีขน').selectOption('light');
  }
@@ -31,13 +32,16 @@ test('prepared pose preview preserves choices and plays local frames',async({pag
  await expect(section.locator('[data-layer=fur]')).toBeVisible();
  await page.getByLabel('เครื่องประดับ').selectOption('glasses');
  await expect(section.locator('[data-layer=accessory]')).toHaveAttribute('href',/glasses.svg/);
- await section.screenshot({path:`screenshots/m9a4-${info.project.name}-cream-glasses.png`});
+ await captureVisual(section, {path:`screenshots/m9a4-${info.project.name}-cream-glasses.png`});
  for(const accessory of ['crown','flower','bow']) {
   await page.getByLabel('เครื่องประดับ').selectOption(accessory);
-  await section.screenshot({path:`screenshots/m9a4-${info.project.name}-${accessory}.png`});
+  await captureVisual(section, {path:`screenshots/m9a4-${info.project.name}-${accessory}.png`});
  }
  await page.getByRole('combobox',{name:/^ชุด/}).selectOption('formal');
+ await expect(section.locator('[data-layer=accessory]')).toHaveAttribute('href',/bow-formal\.svg/);
+ await section.getByLabel('ท่า M9B').selectOption('drink');
  await expect(section.getByRole('status')).toContainText('ยังคงเดิม');
+ await section.getByLabel('ท่า M9B').selectOption('stand');
  await page.getByLabel('เครื่องประดับ').selectOption('glasses');
  await expect(section.locator('[data-layer=accessory]')).toHaveAttribute('href',/glasses.svg/);
  await page.getByRole('combobox',{name:/^ชุด/}).selectOption('casual');

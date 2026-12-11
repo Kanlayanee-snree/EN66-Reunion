@@ -174,3 +174,12 @@ M9D.4 preserves the illustrated buffet and Khao's existing cake-bearing cast art
 M9 V3 integrates selected NPC action illustrations in the existing zones; the casual singing/dancing frame sets are experimental pending motion and user review. Unsupported combinations retain existing resolution behavior. Cleanly layered seating and table occlusion remain artwork dependencies.
 
 M9E planning adds the registered room/desk artwork to the existing calendar; the desktop and mobile actual-game captures show the bear placed at the desk, but the panel repeats the surrounding room artwork and mobile requires considerable scrolling. These remain composition limitations for visual review. No generated artwork or new character motion was introduced.
+
+
+## M13.7A Story-First Mobile Presentation & Physical-iPhone Art Direction Rules (2026-12-07)
+
+- **Separated Narration & Dialogue Hierarchy:** Scene introductions render environmental narration (`.story-beat-narration`) distinctly from character dialogue bubbles (`.story-beat-dialogue` with `NpcAvatar` and gold speaker label) and story callbacks (`.story-beat-callback`).
+- **Natural Vertical Growth Over Internal Scroll Boxes:** Scene introductions, Departure, Farewell, and Final Dream Reveal (with `.dream-poster`) grow naturally with their content (`max-height: none`) rather than clipping inside fixed-height scroll boxes.
+- **Mobile Safe Areas & Compact Upper-Screen Speed Overlay:** `viewportFit: "cover"` + `env(safe-area-inset-top/bottom)` protect progress headers from the iOS status bar and confirmation buttons from Safari bottom chrome; playback speed lives in a compact upper-screen overlay pill outside narration/question cards, paired with 44×44px SVG Pause/Play icon buttons.
+- **Unified Illustrated Transport & Visible Venue Preview:** All transport modes (`public`, `private`, `friends`, `undecided`) share a consistent `16:9` illustrated frame (replacing the geometric private-car road map with an illustrated twilight right-hand-drive cabin and eliminating the `46vh` empty purple gap on `friends`); Scene 2 `venue` displays `VenuePreviewShowcase` above the Question Card on mobile.
+- **Balanced Theme Grid & Simplified Activity Tickets:** Scene 3 `theme` uses a balanced 2×2 + full-width grid (`.theme-option-grid`) with zero orphan wrapping; Scene 7 presents `'คืนนี้อยากทำอะไรที่สุด?'` with 3 visible reversible ticket slots and no stamina jargon.

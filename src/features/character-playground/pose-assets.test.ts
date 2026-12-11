@@ -42,7 +42,10 @@ it('resolves imported complete action poses without replacing unavailable select
   expect(resolvePreparedPose({...initialAvatar, outfit:'formal'}, 'dance').asset?.outfit).toBe('formal');
   expect(resolvePreparedPose({...initialAvatar, outfit:'glam'}, 'dance').status).toBe('MISSING');
   expect(resolvePreparedPose({...initialAvatar, fur:'gray'}, 'sit_chairfree').status).toBe('EXPERIMENTAL');
-  expect(resolvePreparedPose({...initialAvatar, expression:'sleepy'}, 'stand').status).toBe('MISSING');
+  expect(resolvePreparedPose({...initialAvatar, expression:'sleepy'}, 'stand').status).toBe('EXPERIMENTAL');
+  expect(resolvePreparedPose({...initialAvatar, outfit:'glam', expression:'sleepy', fur:'dark'}, 'stand').status).toBe('EXPERIMENTAL');
+  expect(resolvePreparedPose({...initialAvatar, outfit:'gown', expression:'smile', fur:'cream'}, 'stand').status).toBe('EXPERIMENTAL');
+  expect(resolvePreparedPose({...initialAvatar, outfit:'formal', expression:'fun', fur:'gray'}, 'stand').status).toBe('EXPERIMENTAL');
 });
 
 it('supports verified fur masks and calibrated accessories across compatible poses while rejecting conflicts', async () => {
@@ -55,11 +58,16 @@ it('supports verified fur masks and calibrated accessories across compatible pos
  }
  expect(resolvePreparedPose({...initialAvatar,fur:'gray'},'sit_chairfree').status).toBe('EXPERIMENTAL');
  expect(resolvePreparedPose({...initialAvatar,outfit:'formal',fur:'dark',accessory:'glasses'},'type_desk').status).toBe('EXPERIMENTAL');
- expect(resolvePreparedPose({...initialAvatar,outfit:'formal',accessory:'bow'},'stand').status).toBe('MISSING');
- expect(resolvePreparedPose({...initialAvatar,outfit:'handsome',accessory:'bow'},'stand').status).toBe('MISSING');
+ expect(resolvePreparedPose({...initialAvatar,outfit:'formal',accessory:'bow'},'stand').status).toBe('EXPERIMENTAL');
+ expect(resolvePreparedPose({...initialAvatar,outfit:'formal',accessory:'bow'},'stand').asset?.accessoryBoxes.bow.href).toContain('bow-formal.svg');
+ expect(resolvePreparedPose({...initialAvatar,outfit:'handsome',accessory:'bow'},'stand').status).toBe('EXPERIMENTAL');
  expect(resolvePreparedPose({...initialAvatar,outfit:'casual',accessory:'bow'},'drink').status).toBe('MISSING');
  expect(resolvePreparedPose({...initialAvatar,outfit:'casual',accessory:'bow'},'sit_chairfree').status).toBe('EXPERIMENTAL');
- expect(resolvePreparedPose({...initialAvatar,expression:'sleepy'},'stand').status).toBe('MISSING');
+ expect(resolvePreparedPose({...initialAvatar,expression:'sleepy'},'stand').status).toBe('EXPERIMENTAL');
+ expect(resolvePreparedPose({...initialAvatar,outfit:'gown'},'dance').status).toBe('EXPERIMENTAL');
+ expect(resolvePreparedPose({...initialAvatar,outfit:'gown',fur:'cream',accessory:'crown'},'mic_cheer').status).toBe('EXPERIMENTAL');
+ expect(resolvePreparedPose({...initialAvatar,outfit:'glam',fur:'dark',accessory:'glasses'},'wave_empty').status).toBe('EXPERIMENTAL');
+ expect(resolvePreparedPose({...initialAvatar,outfit:'handsome',fur:'gray',accessory:'flower'},'walk').status).toBe('EXPERIMENTAL');
  expect(resolvePreparedAnimation({...initialAvatar,fur:'dark',accessory:'glasses'},'wave').status).toBe('EXPERIMENTAL');
  expect(resolvePreparedAnimation({...initialAvatar,outfit:'formal'},'wave').status).toBe('MISSING');
  expect(resolvePreparedAnimation({...initialAvatar,expression:'smile'},'walk').status).toBe('MISSING');

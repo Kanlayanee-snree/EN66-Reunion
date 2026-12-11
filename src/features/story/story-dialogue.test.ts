@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { questions, encounters } from "./dream";
-import { questionDialogue, responseDialogue, encounterReply, zoneActionReply, sceneIntroductions } from "./story-dialogue";
+import { questions, encounters, initialDream, recordEncounter, recordGreeting } from "./dream";
+import { questionDialogue, questionLeadIn, responseDialogue, encounterReply, zoneActionReply, sceneIntroductions, sceneIntroBeats } from "./story-dialogue";
 
 describe("scene conversation", () => {
   it("keeps all ten scene introductions in the story model with the fixed schedule and dream reveal", () => {
@@ -53,4 +53,26 @@ it("provides a specific distinct reaction to every catalog choice",()=>{
 it("responds distinctly to each fictional entrance greeting",()=>{
   const greetings=["โบกมือทักทาย","เดินเข้าไปคุย","ยิ้มให้จากตรงนี้"];
   expect(new Set(greetings.map(choice=>encounterReply(choice,"entrance"))).size).toBe(3);
+});
+
+it("separates environmental narration and spoken dialogue into structured scene intro beats", () => {
+  expect(sceneIntroBeats).toHaveLength(10);
+  for (const [index, beats] of sceneIntroBeats.entries()) {
+    expect(beats.length, `scene ${index}`).toBeGreaterThanOrEqual(2);
+    expect(beats.some((beat) => beat.kind === "narration"), `scene ${index} narration`).toBe(true);
+    expect(beats.some((beat) => beat.kind === "dialogue" && Boolean(beat.speaker)), `scene ${index} dialogue`).toBe(true);
+    for (const beat of beats) {
+      expect(beat.text.trim().length, `scene ${index} empty beat`).toBeGreaterThan(0);
+    }
+  }
+});
+
+it("bridges Scene 3 entrance encounter smoothly into the theme question based on prior choice", () => {
+  const withFriend = recordGreeting(recordEncounter(initialDream(), "เพื่อนเก่า", 2, "entrance"), "formal", "โบกมือทักทาย");
+  const withFood = recordEncounter(initialDream(), "อาหารก่อนเลย", 2, "entrance");
+  const friendLead = questionLeadIn("theme", withFriend);
+  const foodLead = questionLeadIn("theme", withFood);
+  expect(friendLead.text).toContain("ป้าย");
+  expect(foodLead.text).toContain("ป้าย");
+  expect(friendLead.text).not.toEqual(foodLead.text);
 });

@@ -7,10 +7,10 @@ type VenuePlannerProps = {
 };
 
 export const venueCaptions: Record<string, string> = {
-  ห้องจัดเลี้ยงโรงแรม: "ห้องจัดเลี้ยงสมมติ มีพื้นที่โต๊ะและเวที",
-  ร้านอาหารเหมาทั้งร้าน: "ร้านอาหารสมมติ มีโต๊ะให้นั่งคุยกัน",
-  สถานที่แสดงดนตรี: "สถานที่ดนตรีสมมติ มีเวทีและพื้นที่ฟังเพลง",
-  พื้นที่จัดงานกลางแจ้ง: "พื้นที่กลางแจ้งสมมติ มีสวนและแสงไฟ",
+  ห้องจัดเลี้ยงโรงแรม: "ห้องจัดเลี้ยงบรรยากาศอบอุ่น มีพื้นที่โต๊ะและเวที",
+  ร้านอาหารเหมาทั้งร้าน: "ร้านอาหารเหมาทั้งร้าน มีโต๊ะให้นั่งคุยกันสบาย ๆ",
+  สถานที่แสดงดนตรี: "สถานที่แสดงดนตรี พร้อมเวทีและพื้นที่ฟังเพลง",
+  พื้นที่จัดงานกลางแจ้ง: "พื้นที่กลางแจ้งท่ามกลางสวนและแสงไฟ",
 };
 export const venueImages: Record<string, string> = {
   ห้องจัดเลี้ยงโรงแรม: "/images/phase3/venue-hotel-v1.png",
@@ -18,6 +18,59 @@ export const venueImages: Record<string, string> = {
   สถานที่แสดงดนตรี: "/images/phase3/venue-music-v1.png",
   พื้นที่จัดงานกลางแจ้ง: "/images/phase3/venue-outdoor-v1.png",
 };
+
+const AREA_PINS: Record<string, { x: number; y: number; label: string; district: string }> = {
+  "ปทุมธานี": { x: 145, y: 78, label: "ปทุมธานี", district: "ย่านมหาวิทยาลัย" },
+  "กรุงเทพฯ ชั้นใน": { x: 295, y: 148, label: "กรุงเทพฯ ชั้นใน", district: "ใจกลางเมือง" },
+  "พื้นที่ใกล้รถไฟฟ้า": { x: 445, y: 178, label: "ใกล้รถไฟฟ้า", district: "แนวรถไฟฟ้า" },
+  "กรุงเทพฯ รอบนอก": { x: 472, y: 82, label: "กรุงเทพฯ รอบนอก", district: "โซนสวนชานเมือง" },
+};
+
+/** Non-interactive supporting map illustration highlighting the selected area; answer buttons live in the Question Card. */
+export function AreaHighlightMap({ selected }: { selected: readonly string[] }) {
+  const active = selected[0] ?? "";
+  return (
+    <figure className="area-highlight-map" data-area-highlight={active || "none"} aria-label="แผนที่ภาพประกอบสมมติสำหรับพื้นที่จัดงาน">
+      <svg viewBox="0 0 600 260" role="img" aria-label={active ? `เน้นพื้นที่ ${active} บนแผนที่สมมติ` : "แผนที่สมมติแสดงย่านจัดงาน"}>
+        <defs>
+          <linearGradient id="en66-map-bg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#352d5c" />
+            <stop offset="55%" stopColor="#29234b" />
+            <stop offset="100%" stopColor="#1e1938" />
+          </linearGradient>
+          <radialGradient id="en66-map-glow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor="#f4ca83" stopOpacity="0.62" />
+            <stop offset="60%" stopColor="#f4ca83" stopOpacity="0.18" />
+            <stop offset="100%" stopColor="#f4ca83" stopOpacity="0" />
+          </radialGradient>
+        </defs>
+        <rect width="600" height="260" rx="18" fill="url(#en66-map-bg)" />
+        {/* Stylized twilight river, greenery, and elevated rail lines (illustrative only, not a real route) */}
+        <path d="M210 -10 C235 72 160 150 225 270" fill="none" stroke="#4f4987" strokeWidth="28" opacity="0.72" />
+        <path d="M210 -10 C235 72 160 150 225 270" fill="none" stroke="#8980c4" strokeWidth="3" opacity="0.35" />
+        <ellipse cx="472" cy="82" rx="56" ry="34" fill="#52756d" opacity="0.38" />
+        <ellipse cx="145" cy="78" rx="52" ry="32" fill="#5e5394" opacity="0.35" />
+        <path d="M20 206 C155 186 210 135 295 148 S430 198 585 112" fill="none" stroke="#a99bd5" strokeWidth="10" opacity="0.28" strokeLinecap="round" />
+        <path d="M20 206 C155 186 210 135 295 148 S430 198 585 112" fill="none" stroke="#f4ca83" strokeWidth="2.4" strokeDasharray="8 7" opacity="0.65" />
+        <path d="M145 78 Q220 112 295 148 T472 82" fill="none" stroke="#d8cce8" strokeWidth="1.8" strokeDasharray="4 6" opacity="0.38" />
+        {Object.entries(AREA_PINS).map(([key, pin]) => {
+          const isSelected = active === key;
+          return (
+            <g key={key} data-map-pin={key} data-selected={isSelected}>
+              {isSelected && <circle cx={pin.x} cy={pin.y} r="48" fill="url(#en66-map-glow)" />}
+              <circle cx={pin.x} cy={pin.y} r={isSelected ? 15 : 9} fill={isSelected ? "#f4ca83" : "#6c5f9b"} stroke="#fff0d9" strokeWidth={isSelected ? 3 : 2} />
+              <circle cx={pin.x} cy={pin.y} r={isSelected ? 5 : 3} fill="#292543" />
+              <text x={pin.x} y={pin.y + (isSelected ? 33 : 25)} textAnchor="middle" fill={isSelected ? "#fff0d9" : "#e3d8f2"} fontSize={isSelected ? "14" : "12"} fontWeight={isSelected ? "700" : "600"}>
+                {pin.label}
+              </text>
+            </g>
+          );
+        })}
+      </svg>
+      <figcaption>เลือกโซนเดินทางที่สะดวกสำหรับคุณ</figcaption>
+    </figure>
+  );
+}
 function OptionIcon({ option }: { option: string }) {
   if (option === "ห้องจัดเลี้ยงโรงแรม") {
     return (
@@ -95,10 +148,10 @@ export function VenuePlanner({ kind, options, selected, onSelect }: VenuePlanner
     <div className={`venue-planner venue-planner-${kind}`}>
       <p>
         {isMap
-          ? "แผนที่สมมติ ไม่ใช่เส้นทางจริง คุณเลือกพื้นที่ที่สะดวกได้"
+          ? "เลือกพื้นที่ที่เดินทางสะดวกสำหรับคุณ"
           : kind === "venue"
-            ? "สถานที่ทั้งหมดเป็นเพียงตัวอย่างสมมติ คุณเลือกบรรยากาศที่ชอบได้"
-            : "คุณเลือกวิธีเดินทางที่สะดวก โดยยังไม่มีเส้นทางหรือสถานที่จริง"}
+            ? "เลือกบรรยากาศสถานที่ที่อยากให้เป็นจุดนัดพบคืนนี้"
+            : "เลือกวิธีเดินทางที่คุณสะดวกที่สุด"}
       </p>
       <div
         className={`dream-options ${isMap ? "fictional-map" : "venue-choices"}`}

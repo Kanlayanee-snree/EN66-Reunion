@@ -47,9 +47,35 @@ it("renders reviewed NPC cast and personalized Photobooth photo strip for compat
   expect(photoHtml).toContain('data-layer="fur"');
   expect(photoHtml).toContain("glasses.svg");
 
-  const unsupportedHtml=renderToStaticMarkup(<ZoneConsequence zone="Photobooth" action="ถ่ายภาพกับเพื่อน" complete avatar={{...initialAvatar,expression:"sleepy"}} />);
-  expect(unsupportedHtml).toContain("ยังไม่มีภาพถ่ายที่ตรงกับตัวละครที่เลือก");
-  expect(unsupportedHtml).not.toContain('data-photo-strip="personalized"');
+  const sleepyPhotoHtml=renderToStaticMarkup(<ZoneConsequence zone="Photobooth" action="ถ่ายภาพกับเพื่อน" complete avatar={{...initialAvatar,expression:"sleepy"}} />);
+  expect(sleepyPhotoHtml).toContain('data-photo-strip="personalized"');
+  expect(sleepyPhotoHtml).toContain('data-expression="sleepy"');
+
+  const formalBowPhoto=renderToStaticMarkup(<ZoneConsequence zone="Photobooth" action="ถ่ายภาพกับเพื่อน" complete avatar={{...initialAvatar,outfit:"formal",accessory:"bow"}} />);
+  expect(formalBowPhoto).toContain('data-photo-strip="personalized"');
+  expect(formalBowPhoto).toContain("bow-formal.svg");
+
+  const previewOnly=renderToStaticMarkup(<ZoneConsequence zone="Photobooth" action="ลองจัดท่าดูก่อน" complete avatar={initialAvatar} />);
+  expect(previewOnly).toContain("ยังไม่ได้ถ่ายภาพ");
+  expect(previewOnly).not.toContain('data-photo-strip="personalized"');
+});
+
+it("keeps every valid avatar visible across all six exploration zones including Karaoke with formal/handsome bow", () => {
+  for (const outfit of ["formal", "handsome", "glam"] as const) {
+    for (const zone of ["Karaoke", "Dance Floor", "Game Zone", "Chill Zone", "Food Zone", "Photobooth"]) {
+      const html = renderToStaticMarkup(
+        <ExplorationMap {...props} active={zone} avatar={{ ...initialAvatar, outfit, accessory: "bow" }} />
+      );
+      expect(html).toMatch(/data-prepared-outfit=|data-avatar-renderer=/);
+    }
+  }
+});
+
+it("uses distinct beat poses across Food Zone, Game Zone, and Photobooth resolution backdrop", () => {
+  const foodHtml = renderToStaticMarkup(<ExplorationMap {...props} active="Food Zone" avatar={{ ...initialAvatar, outfit: "handsome" }} />);
+  expect(foodHtml).toContain("/images/poses/m9b/bear/handsome/stand.png");
+  const danceArrival = renderToStaticMarkup(<ExplorationMap {...props} active="Dance Floor" avatar={{ ...initialAvatar, outfit: "glam" }} />);
+  expect(danceArrival).toContain("/images/poses/m9b-v3/bear/glam/wave_empty.png");
 });
 
 it('uses one environmental scene and does not fabricate a photograph for preview-only choice',()=>{

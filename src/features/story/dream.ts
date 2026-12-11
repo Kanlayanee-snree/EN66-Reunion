@@ -1,5 +1,5 @@
-import { personas, scorePersonas, type PersonaId, type PersonaScore } from "./persona-catalog";
-export type { Persona } from "./persona-catalog";
+import { evaluatePersonalityV21, personas, type PersonaId, type PersonaScore, type ScoringV21Result } from "./persona-catalog";
+export type { Persona, ScoringV2Result, ScoringV21Result } from "./persona-catalog";
 export type Question = { id:string; scene:number; prompt:string; type:"single"|"multi"|"text"; options?:string[]; max?:number; optional?:boolean; conditional?:"artist" };
 /** Actual counts may only come from a future approved aggregate source. */
 export type PopularityRanking = { source:"sample"; items: readonly { value:string }[] } | { source:"respondents"; items: readonly { value:string; respondentCount:number }[]; respondentTotal:number; generatedAt:string };
@@ -8,40 +8,38 @@ export const sampleRankings: Record<"themes" | "artists", PopularityRanking> = {
   artists: { source:"sample", items:[{value:"ศิลปินตัวอย่าง A"},{value:"ศิลปินตัวอย่าง B"},{value:"ศิลปินตัวอย่าง C"}] },
 };
 const q = (id:string, scene:number, prompt:string, options:string[], type:Question["type"]="single", max?:number):Question => ({id,scene,prompt,options,type,max});
-export const sceneNames = ["สงครามหาวันว่าง", "ออกเดินทาง · 17:30", "เจอกันอีกครั้ง · 18:00", "โต๊ะอาหารมีเรื่อง · 18:30", "เดินเล่นรอบงาน · 19:00", "ไฟดับ ใครขึ้นเวที? · 20:00", "ภารกิจสามใบก่อนหมดแรง · 20:30", "เหรัญญิก Final Boss · 21:30", "อีกห้านาทีก่อนแยกย้าย · 21:55", "อ้าว ยังไม่ได้จัดจริงเหรอ · 22:00"] as const;
+export const sceneNames = ["สงครามหาวันว่าง", "ออกเดินทาง", "เจอกันอีกครั้ง", "โต๊ะอาหารมีเรื่อง", "เดินเล่นรอบงาน", "ไฟดับ ใครขึ้นเวที?", "ภารกิจสามใบก่อนหมดแรง", "เหรัญญิก Final Boss", "อีกห้านาทีก่อนแยกย้าย", "อ้าว ยังไม่ได้จัดจริงเหรอ"] as const;
 /** Fictional story time depends on scene, never wall-clock time or optional actions. */
-const sceneClocks = ["ก่อนวันงาน · วางแผน", "17:30 · เดินทางในจินตนาการ", "18:00 · งานจำลอง", "18:30 · งานจำลอง", "19:00 · งานจำลอง", "20:00 · งานจำลอง", "20:30 · งานจำลอง", "21:30 · งานจำลอง", "21:55 · งานจำลอง", "22:00 · กลับสู่ปัจจุบัน"] as const;
+const sceneClocks = ["ก่อนวันงาน · วางแผน", "17:30 · ออกเดินทาง", "18:00 · ทางเข้างาน", "18:30 · โต๊ะอาหาร", "19:00 · สำรวจงาน", "20:00 · เวทีคอนเสิร์ต", "20:30 · กิจกรรมรอบงาน", "21:30 · โต๊ะเหรัญญิก", "21:55 · ก่อนแยกย้าย", "22:00 · กลับสู่ความจริง"] as const;
 export function sceneClock(scene:number):string|null { return sceneClocks[scene] ?? null; }
+export const dressCodeSuggestions = ["กาลา","สมาร์ตแคชชวล","ย้อนยุค","แฟนซี","ตามสบาย"] as const;
 export const questions:Question[] = [
- q("period",0,"ช่วงไหนสะดวกที่สุดสำหรับคุณ?",["หลังสอบ","หลังจบโปรเจกต์","ได้ทั้งสองช่วง","ยังไม่แน่ใจ"]),
- q("days",0,"คุณสะดวกวันไหน?",["จันทร์–พฤหัสบดี","ศุกร์","เสาร์","อาทิตย์","ยังไม่แน่ใจ"],"multi",5),
- q("venue",1,"คุณชอบสถานที่แบบไหน?",["ห้องจัดเลี้ยงโรงแรม","ร้านอาหารเหมาทั้งร้าน","สถานที่แสดงดนตรี","พื้นที่จัดงานกลางแจ้ง","ยังไม่แน่ใจ"]),
- q("area",1,"พื้นที่ใดเดินทางสะดวกสำหรับคุณ?",["กรุงเทพฯ ชั้นใน","กรุงเทพฯ รอบนอก","ปทุมธานี","พื้นที่ใกล้รถไฟฟ้า","ยังไม่แน่ใจ"]),
- q("transport",1,"คุณอยากเดินทางแบบไหน?",["รถสาธารณะ","รถส่วนตัว","ไปกับเพื่อน","ยังไม่แน่ใจ"]),
- q("transport_needs",1,"คุณต้องการอะไรเป็นพิเศษสำหรับการเดินทาง?",["ใกล้ขนส่งสาธารณะ","ที่จอดรถ","รถรับส่ง","ทางเข้าเข้าถึงได้","ไม่มีเพิ่มเติม"],"multi",5),
- {id:"theme",scene:2,prompt:"คุณอยากให้งานมีธีมแบบไหน?",type:"text"},
- q("dress",2,"ถ้างานเกิดขึ้นจริง คุณอยากให้แต่งตัวแบบไหน?",["กาลา","สมาร์ตแคชชวล","ย้อนยุค","เสื้อช็อป","แฟนซี","ตามสบาย"]),
- q("atmosphere",2,"คุณอยากได้บรรยากาศแบบไหน?",["คึกคัก","สบาย ๆ","ผสมกัน","ยังไม่แน่ใจ"]),
- q("food",3,"คุณอยากให้มีอาหารแบบไหน?",["อาหารไทย","อาหารนานาชาติ","อาหารมังสวิรัติ","ของหวาน","อาหารว่าง"],"multi",5),
- q("drinks",3,"คุณชอบเครื่องดื่มแบบไหน?",["น้ำเปล่าและน้ำอัดลม","ชาและกาแฟ","ม็อกเทล","แอลกอฮอล์จ่ายแยกเมื่อกฎหมายอนุญาต","ไม่แน่ใจ"],"multi",5),
- q("catering",3,"คุณชอบรูปแบบอาหารแบบไหน?",["บุฟเฟต์","โต๊ะจีน","ค็อกเทล","ซุ้มอาหาร","ยังไม่แน่ใจ"]),
- q("diet",3,"คุณมีความต้องการด้านอาหารหรือไม่?",["มังสวิรัติ","ฮาลาล","แพ้อาหาร","อื่น ๆ","ไม่มี","ไม่สะดวกตอบ"],"multi",5),
- q("zones",4,"คุณอยากแวะโซนไหน?",["Photobooth","Karaoke","Game Zone","Chill Zone","Food Zone","Dance Floor"],"multi",6),
- q("facilities",4,"สิ่งอำนวยความสะดวกใดสำคัญสำหรับคุณ?",["ที่นั่งพัก","พื้นที่เงียบ","จุดชาร์จ","ห้องน้ำเข้าถึงได้","ไม่มีเพิ่มเติม"],"multi",5),
- q("genres",5,"คุณชอบดนตรีแนวไหน? เลือกได้สูงสุด 3",["ป๊อป","ร็อก","อินดี้","ฮิปฮอป","ลูกทุ่ง","อิเล็กทรอนิกส์","ไม่เจาะจง"],"multi",3),
- q("performance",5,"คุณชอบการแสดงแบบไหน?",["ศิลปินที่มีชื่อเสียง","วงคัฟเวอร์","ดีเจ","การแสดงนักศึกษา","ไม่มีคอนเสิร์ต","ไม่แน่ใจ"]),
- {id:"artists",scene:5,prompt:"ศิลปินในฝันของคุณสูงสุด 3 ชื่อ เรียงลำดับด้วยเครื่องหมายจุลภาค (ไม่บังคับ ไม่ใช่การจอง)",type:"text",optional:true},
- q("energy",6,"คุณอยากใช้ตั๋วพลังงานสูงสุด 3 ใบกับกิจกรรมใด?",["ภาพหมู่","เกมข้ามสาขา","คาราโอเกะ","ลุ้นรางวัล","เต้น","มินิเกม","พบเพื่อนใหม่","คุยกับเพื่อน","วิดีโอความทรงจำ","ภารกิจร่วมกัน","นั่งพัก"],"multi",3),
- q("partner",6,"คุณอยากร่วมกิจกรรมกับใคร?",["เพื่อนเก่า","เพื่อนใหม่","คนพิเศษในจินตนาการ","สุ่มคู่","ขอเชียร์อยู่ข้าง ๆ"]),
- q("budget_comfort",7,"งบบัตรที่คุณสบายใจ (บาท)",["300","500","700","1000","1500","2000","2001+","unsure"]),
- q("budget_max",7,"งบบัตรสูงสุดที่คุณรับได้ (บาท)",["300","500","700","1000","1500","2000","2001+","unsure"]),
- q("extras",7,"คุณยอมรับค่าใช้จ่ายแยกแบบใดได้?",["เครื่องดื่มเพิ่มเติม","ของที่ระลึก","เดินทาง","ไม่ต้องการจ่ายเพิ่ม","ไม่แน่ใจ"],"multi",5),
- q("priorities",7,"คุณอยากรักษาสิ่งใดไว้สูงสุด 3 อย่าง?",["อาหาร","สถานที่","ศิลปิน","กิจกรรม","ตกแต่ง","โฟโต้บูธ","ของที่ระลึก"],"multi",3),
- { ...q("artist_premium",7,"สำหรับศิลปินในฝันที่คุณระบุไว้ คุณยินดีจ่ายเพิ่มตามสมมติฐานหรือไม่?",["ไม่จ่ายเพิ่ม","ไม่เกิน 300 บาท","301–500 บาท","มากกว่า 500 บาท","ไม่แน่ใจ"]), conditional:"artist" },
- q("closing",8,"คุณอยากปิดท้ายแบบไหน?",["ถ่ายภาพหมู่","ร้องเพลงด้วยกัน","ฉายอวตารรวมในจินตนาการ","เต้นเพลงสุดท้าย","พักคุยกัน"],"multi",3),
- q("attendance",9,"ถ้ามีงานจริง คุณมีแนวโน้มจะเข้าร่วมหรือไม่?",["น่าจะมา","อาจมา ขึ้นกับเงื่อนไข","ไม่น่ามา","ยังไม่แน่ใจ"]),
- q("conditions",9,"อะไรมีผลต่อการตัดสินใจของคุณ? เลือกได้สูงสุด 3",["วันเวลา","ค่าใช้จ่าย","สถานที่","การเดินทาง","เพื่อนที่มา","อาหาร","กิจกรรม","การเข้าถึง"],"multi",3),
- {id:"suggestions",scene:9,prompt:"คุณมีข้อเสนอแนะเพิ่มเติมไหม? (ไม่บังคับ)",type:"text",optional:true},
+ q("period",0,"ช่วงไหนที่พ้นเดดไลน์แล้วหายใจโล่งสุด?",["หลังสอบ","หลังจบโปรเจกต์","ได้ทั้งสองช่วง"]),
+ q("days",0,"วันไหนในสัปดาห์ที่แวบมาเจอกันได้สะดวก?",["จันทร์–พฤหัสบดี","ศุกร์","เสาร์","อาทิตย์"],"multi",5),
+ q("venue",1,"อยากให้คืนรวมรุ่นจัดในสถานที่แบบไหนดี?",["ห้องจัดเลี้ยงโรงแรม","ร้านอาหารเหมาทั้งร้าน","สถานที่แสดงดนตรี","พื้นที่จัดงานกลางแจ้ง"]),
+ q("area",1,"โซนไหนที่คุณเดินทางมาเจอกันสะดวกสุด?",["กรุงเทพฯ ชั้นใน","กรุงเทพฯ รอบนอก","ปทุมธานี","พื้นที่ใกล้รถไฟฟ้า"]),
+ q("transport",1,"ปกติคุณถนัดเดินทางมางานแบบไหนที่สุด?",["รถสาธารณะ","รถส่วนตัว","ไปกับเพื่อน"]),
+ q("transport_needs",1,"มีเรื่องการเดินทางอะไรที่อยากให้เตรียมเผื่อไว้ไหม?",["ใกล้ขนส่งสาธารณะ","ที่จอดรถ","รถรับส่ง","ทางเข้าเข้าถึงได้","ไม่มีเพิ่มเติม"],"multi",5),
+ {id:"theme",scene:2,prompt:"ป้ายซุ้มหน้างานยังว่างอยู่เลย อยากให้คืนนี้มีธีมแบบไหน?",type:"text"},
+ {id:"dress",scene:2,prompt:"คืนนี้ถ้าได้นัดเพื่อน ๆ แต่งตัวมาในธีมเดียวกัน อยากให้ทุกคนมาในลุคไหน?",type:"text"},
+ q("food",3,"โต๊ะอาหารพร้อมแล้ว อยากเห็นอาหารแนวไหนบนโต๊ะบ้าง?",["อาหารไทย","อาหารนานาชาติ","ของหวาน","อาหารว่าง"],"multi",4),
+ q("drinks",3,"ส่วนเคาน์เตอร์เครื่องดื่ม อยากให้มีอะไรบ้าง?",["น้ำเปล่าและน้ำอัดลม","ชาและกาแฟ","ม็อกเทล","แอลกอฮอล์จ่ายแยกเมื่อกฎหมายอนุญาต"],"multi",5),
+ q("catering",3,"อยากให้จัดเสิร์ฟแบบไหนให้เดินเมาท์กับเพื่อนได้ถนัดที่สุด?",["บุฟเฟต์","โต๊ะจีน","ค็อกเทล","ซุ้มอาหาร"]),
+ q("zones",4,"เดินสำรวจแล้ว อยากให้มีโซนไหนในคืนนี้บ้าง?",["Photobooth","Karaoke","Game Zone","Chill Zone","Food Zone","Dance Floor"],"multi",6),
+ q("genres",5,"ไฟเวทีมาแล้ว! คืนนี้ขอแนวเพลงเปิดฟลอร์สูงสุด 3 แนว",["ป๊อป","ร็อก","อินดี้","ฮิปฮอป","ลูกทุ่ง","อิเล็กทรอนิกส์","ไม่เจาะจง"],"multi",3),
+ q("performance",5,"บนเวทีนี้อยากเห็นโชว์รูปแบบไหนที่สุด?",["ศิลปินที่มีชื่อเสียง","วงคัฟเวอร์","ดีเจ","การแสดงนักศึกษา","ไม่มีคอนเสิร์ต"]),
+ {id:"artists",scene:5,prompt:"ศิลปินในฝันสูงสุด 3 ชื่อ คั่นด้วยเครื่องหมายจุลภาค (ไม่บังคับ)",type:"text",optional:true},
+ q("energy",6,"คืนนี้อยากทำอะไรที่สุด? เลือกได้สูงสุด 3 อย่าง",["ภาพหมู่","เกมข้ามสาขา","คาราโอเกะ","ลุ้นรางวัล","เต้น","มินิเกม","พบเพื่อนใหม่","คุยกับเพื่อน","วิดีโอความทรงจำ","ภารกิจร่วมกัน","นั่งพัก"],"multi",3),
+ q("partner",6,"กิจกรรมสนุก ๆ แบบนี้ ปกติชอบลุยกับใครหรือเชียร์อยู่ข้าง ๆ?",["เพื่อนเก่า","เพื่อนใหม่","คนพิเศษในจินตนาการ","สุ่มคู่","ขอเชียร์อยู่ข้าง ๆ"]),
+ q("budget_comfort",7,"ช่วงงบบัตรที่คุณรู้สึกสบายใจที่สุด (บาท)",["300","500","700","1000","1500","2000","2001+","decline"]),
+ q("budget_max",7,"แล้วเพดานงบสูงสุดที่ยังรับไหวอยู่แถวไหน? (บาท)",["300","500","700","1000","1500","2000","2001+","decline"]),
+ q("extras",7,"ถ้ามีค่าใช้จ่ายแยกหน้างาน แบบไหนบ้างที่คุณยังโอเค?",["เครื่องดื่มเพิ่มเติม","ของที่ระลึก","เดินทาง","ไม่ต้องการจ่ายเพิ่ม"],"multi",5),
+ q("priorities",7,"ถ้าต้องเลือกเก็บไว้ก่อน อยากรักษาสิ่งใดไว้สูงสุด 3 อย่าง?",["อาหาร","สถานที่","ศิลปิน","กิจกรรม","ตกแต่ง","โฟโต้บูธ","ของที่ระลึก"],"multi",3),
+ { ...q("artist_premium",7,"สำหรับศิลปินในฝันที่เสนอไว้ ถ้าต้องลงขันเพิ่มอีกนิด คุณไหวแถวไหน?",["ไม่จ่ายเพิ่ม","ไม่เกิน 300 บาท","301–500 บาท","มากกว่า 500 บาท"]), conditional:"artist" },
+ q("closing",8,"เหลืออีกห้านาทีก่อนแยกย้าย อยากปิดคืนนี้ด้วยโมเมนต์แบบไหน?",["ถ่ายภาพหมู่","ร้องเพลงด้วยกัน","ฉายอวตารรวมในจินตนาการ","เต้นเพลงสุดท้าย","พักคุยกัน"],"multi",3),
+ q("attendance",9,"ตื่นแล้ว! ถ้ามีงานรวมรุ่นจริง ๆ คุณมีแนวโน้มจะมาร่วมไหม?",["น่าจะมา","อาจมา ขึ้นกับเงื่อนไข","ไม่น่ามา"]),
+ q("conditions",9,"อะไรที่มีผลต่อการตัดสินใจมากที่สุด? เลือกได้สูงสุด 3",["วันเวลา","ค่าใช้จ่าย","สถานที่","การเดินทาง","เพื่อนที่มา","อาหาร","กิจกรรม","การเข้าถึง"],"multi",3),
+ {id:"suggestions",scene:9,prompt:"มีไอเดียหรืออยากฝากอะไรถึงทีมจัดงานไหม? (ไม่บังคับ)",type:"text",optional:true},
 ];
 export type DreamState = { planning:Record<string,string[]>; story:{ encounter:string; outfit:string; greeting:string; moments:string[]; encounterChoices:Record<number,string>; encounterIds:Record<number,string>; visitedZones:string[]; zoneActions:Record<string,string>; relationship:StoryRelationship|null }; };
 export function initialDream():DreamState { return {planning:{},story:{encounter:"",outfit:"",greeting:"",moments:[],encounterChoices:{},encounterIds:{},visitedZones:[],zoneActions:{},relationship:null}}; }
@@ -87,7 +85,7 @@ export function deriveEnding(state:DreamState):FictionalEnding {
   const actions=state.story.zoneActions;
   const relationship=activeStoryRelationship(state);
   if (actions.Photobooth === "ชมภาพก่อน" && actions["Chill Zone"] === "นั่งพักเงียบ ๆ" && actions.Karaoke === "นั่งฟังเพลง") return {id:"secret",title:"มุมลับของคืนดาว",text:"คุณมองภาพเก่า พักฟังเพลง แล้วพบว่าคืนนี้มีมุมเล็ก ๆ ที่เป็นของคุณเอง"};
-  if (relationship?.kind === "romance") return {id:"connection",title:"บทสนทนาที่ไม่คาดคิด",text:`คุณกับ${relationship.name}แลกยิ้มให้กัน ก่อนตกลงว่าจะค่อย ๆ ทำความรู้จักกันต่อในเรื่องสมมตินี้`};
+  if (relationship?.kind === "romance") return {id:"connection",title:"บทสนทนาที่ไม่คาดคิด",text:`คุณกับ${relationship.name}แลกยิ้มให้กัน ก่อนตกลงว่าจะค่อย ๆ ทำความรู้จักกันต่อในคืนนี้`};
   if (relationship?.kind === "friendship") return {id:"friendship",title:"เพื่อนร่วมเรื่อง",text:`${relationship.name}ชวนคุณเก็บเรื่องเล็ก ๆ ของคืนนี้ไว้ แล้วโบกมือลาเหมือนเพิ่งเริ่มบทสนทนาบทใหม่`};
   if (actions.Photobooth === "ถ่ายภาพกับเพื่อน") return {id:"memory",title:"ภาพที่เก็บไว้",text:"ภาพจากโฟโต้บูธกลายเป็นความทรงจำเล็ก ๆ ของคืนนี้"};
   if (actions["Food Zone"] === "แบ่งขนมกับเพื่อน") return {id:"sweet",title:"ขนมชิ้นสุดท้าย",text:"ขนมที่แบ่งกันทำให้ช่วงท้ายของคืนหวานขึ้นอีกนิด"};
@@ -120,7 +118,7 @@ export function zoneFriendCallback(state:DreamState,beat:"concert"|"farewell"|"m
   const selectedZone=selected && zoneFriends.find(friend=>friend.id === selected.friendId)?.zone;
   const actionFor=(zone:string)=>!selectedZone || selectedZone === zone ? state.story.zoneActions[zone] : undefined;
   const photo=actionFor("Photobooth");
-  if (photo === "ถ่ายภาพกับเพื่อน") return beat === "concert" ? "พิม เพื่อนช่างภาพ ยกกล้องให้ดู: รูปเมื่อกี้มีใครถือป้ายกลับด้านด้วย" : "พิมโบกมือให้คุณ แล้วบอกว่าจะเก็บรูปสมมติของคืนนี้ไว้";
+  if (photo === "ถ่ายภาพกับเพื่อน") return beat === "concert" ? "พิม เพื่อนช่างภาพ ยกกล้องให้ดู: รูปเมื่อกี้มีใครถือป้ายกลับด้านด้วย" : "พิมโบกมือให้คุณ แล้วบอกว่าจะเก็บรูปของคืนนี้ไว้ให้ดี";
   if (photo === "ชมภาพก่อน") return beat === "concert" ? "พิม เพื่อนช่างภาพ ยิ้มให้จากข้างเวที: ถ้าอยากดูภาพอีก เราอยู่แถวนี้นะ" : "พิมยิ้มให้คุณจากข้างกล้อง โดยไม่เร่งให้ถ่ายรูป";
   const food=actionFor("Food Zone");
   if (food === "แบ่งขนมกับเพื่อน") return beat === "concert" ? "ข้าว เพื่อนรักของอร่อย ยื่นกระดาษเช็ดมือให้: ขนมเมื่อกี้อร่อยจนลืมฟังเสียงเพลงเลย" : "ข้าวโบกมือจากโต๊ะขนม แล้วขอบคุณที่แบ่งชิ้นสุดท้ายกัน";
@@ -141,7 +139,7 @@ export function zoneFriendCallback(state:DreamState,beat:"concert"|"farewell"|"m
 }
 export function farewellCallback(state:DreamState):string|null {
   const first=state.story.visitedZones[0];
-  return first ? `ก่อนแยกย้าย คุณนึกถึงช่วงเวลาที่แวะ ${first} ในงานสมมติ${state.story.zoneActions[first] ? ` และเลือก${state.story.zoneActions[first]}` : ""}` : null;
+  return first ? `ก่อนแยกย้าย คุณนึกถึงช่วงเวลาที่แวะ ${first} ในคืนนี้${state.story.zoneActions[first] ? ` และเลือก${state.story.zoneActions[first]}` : ""}` : null;
 }
 export function priorityCallback(state:DreamState):string|null {
   const priorities=state.planning.priorities ?? [];
@@ -165,15 +163,35 @@ export function partnerCallback(state:DreamState):string|null {
   const cooperation=deriveRelationship(state).cooperation;
   if (cooperation === "cheering") return "คุณนึกถึงเสียงเชียร์จากข้างสนามที่ช่วยให้ทุกคนยิ้มได้";
   if (cooperation === "imagined") return "คุณนึกถึงภารกิจที่ทำกับเพื่อนในเรื่องสมมติ";
-  if (cooperation === "old_friend" || cooperation === "new_friend") return `คุณนึกถึงภารกิจที่ทำกับ${cooperation === "old_friend" ? "เพื่อนเก่า" : "เพื่อนใหม่"}ในงานสมมติ`;
+  if (cooperation === "old_friend" || cooperation === "new_friend") return `คุณนึกถึงภารกิจที่ทำกับ${cooperation === "old_friend" ? "เพื่อนเก่า" : "เพื่อนใหม่"}ในคืนนี้`;
   return null;
 }
 export function eligible(question:Question, state:DreamState) { return question.conditional !== "artist" || Boolean(state.planning.artists?.[0]); }
 /** Provisional main-path classification; skipped optional questions are absent, not inferred answers. */
-const essentialQuestionIds = new Set(["period","days","venue","area","transport_needs","theme","dress","food","drinks","catering","diet","zones","genres","performance","budget_comfort","budget_max","attendance","conditions"]);
+const essentialQuestionIds = new Set(["period","days","venue","area","transport_needs","theme","dress","food","drinks","catering","zones","genres","performance","budget_comfort","budget_max","attendance","conditions"]);
 export function questionImportance(question:Question):"essential"|"optional" { return essentialQuestionIds.has(question.id) ? "essential" : "optional"; }
+export function hasActiveAnswer(question:Question,state:DreamState):boolean {
+  if (!(question.id in state.planning)) return false;
+  const values=state.planning[question.id];
+  if (!values.length) return true;
+  if (question.id === "dress" && values.includes("เสื้อช็อป")) return false;
+  if (question.options && values.some(value=>!question.options!.includes(value))) return false;
+  return true;
+}
 export function nextQuestion(scene:number,state:DreamState,skipped:ReadonlySet<string>):Question|undefined {
-  return questions.find(item=>item.scene===scene && questionImportance(item) === "essential" && eligible(item,state) && !(item.id in state.planning) && !skipped.has(item.id));
+  return questions.find(item=>item.scene===scene && item.id !== "suggestions" && eligible(item,state) && !hasActiveAnswer(item,state) && !skipped.has(item.id));
+}
+/** An explicit skip has no selected value; artist changes invalidate dependent pricing. */
+export function skipOptionalQuestion(state:DreamState,id:string):DreamState|null {
+  const question=questions.find(item=>item.id===id);
+  if (!question || questionImportance(question)!=="optional" || !eligible(question,state)) return null;
+  const planning={...state.planning,[id]:[]};
+  if (id === "artists") delete planning.artist_premium;
+  return {...state,planning};
+}
+/** A replay's ticket activity is independent of saved planning answers. */
+export function replayQuestion(scene:number, energyDone:boolean):Question|undefined {
+  return scene === 6 && !energyDone ? questions.find(question=>question.id === "energy") : undefined;
 }
 export function canAutoContinue(state:{intro:boolean; encounterPending:boolean; questionPending:boolean; finished:boolean}):boolean {
   return !state.intro && !state.encounterPending && !state.questionPending && !state.finished;
@@ -200,8 +218,7 @@ export function toggleEnergy(selected:readonly string[], option:string):string[]
   return active.length < 3 ? [...active,option] : [...active];
 }
 export const exclusiveOptions:Readonly<Record<string,readonly string[]>> = {
-  days:["ยังไม่แน่ใจ"], transport_needs:["ไม่มีเพิ่มเติม"], diet:["ไม่มี","ไม่สะดวกตอบ"],
-  facilities:["ไม่มีเพิ่มเติม"], drinks:["ไม่แน่ใจ"], genres:["ไม่เจาะจง"], extras:["ไม่ต้องการจ่ายเพิ่ม","ไม่แน่ใจ"], energy:["นั่งพัก"],
+  transport_needs:["ไม่มีเพิ่มเติม"], genres:["ไม่เจาะจง"], extras:["ไม่ต้องการจ่ายเพิ่ม"], energy:["นั่งพัก"],
 };
 export function toggleSelection(question:Question, selected:readonly string[], option:string):string[] {
   if (question.type === "single") return [option];
@@ -211,20 +228,36 @@ export function toggleSelection(question:Question, selected:readonly string[], o
   const rest=selected.filter(value=>!exclusive.includes(value));
   return rest.length < (question.max ?? Infinity) ? [...rest,option] : rest;
 }
-export function budgetValid(comfortable:string | undefined, maximum:string | undefined) { if (comfortable === "unsure" || maximum === "unsure" || !comfortable || !maximum) return true; return parseInt(maximum,10) >= parseInt(comfortable,10); }
+export function budgetValid(comfortable:string | undefined, maximum:string | undefined) { if (["unsure","decline"].includes(comfortable ?? "") || ["unsure","decline"].includes(maximum ?? "") || !comfortable || !maximum) return true; return parseInt(maximum,10) >= parseInt(comfortable,10); }
 export function answerQuestion(state:DreamState, question:Question, answer:string[]):DreamState|null {
-  if (state.planning[question.id] || !eligible(question,state)) return null;
+  if (hasActiveAnswer(question,state) || !eligible(question,state)) return null;
   const values = answer.map(x=>x.trim().replace(/\s+/gu," ")).filter(Boolean);
   if (new Set(values.map(value=>value.normalize("NFC").toLocaleLowerCase())).size !== values.length) return null;
   if (question.type === "text" && question.id !== "artists" && values.length > 1) return null;
-  if (question.type === "text" && values.some(value => value.length > (question.id === "theme" ? 120 : 300))) return null;
+  if (question.type === "text" && values.some(value => value.length > (question.id === "theme" || question.id === "dress" ? 120 : 300))) return null;
   if ((!question.optional && !values.length) || (question.type === "single" && values.length !== 1) || (question.max && values.length > question.max)) return null;
+  if (question.id === "dress" && values.includes("เสื้อช็อป")) return null;
   if (question.options && values.some(x=>!question.options!.includes(x))) return null;
   if (values.length > 1 && values.some(value=>(exclusiveOptions[question.id] ?? []).includes(value))) return null;
   if (question.id === "energy" && values.includes("นั่งพัก") && values.length > 1) return null;
   if (question.id === "artists" && values.length > 3) return null;
   if (question.id === "budget_max" && !budgetValid(state.planning.budget_comfort?.[0], values[0])) return null;
   return { ...state, planning:{...state.planning,[question.id]:values} };
+}
+/** Generates a positive 31-bit per-playthrough seed (replaces hardcoded 66 for fresh runs). */
+export function generatePlaythroughSeed(previousSeed?: number): number {
+  let next = 0;
+  if (typeof crypto !== "undefined" && typeof crypto.getRandomValues === "function") {
+    const buf = new Uint32Array(1);
+    crypto.getRandomValues(buf);
+    next = (buf[0] & 0x7fffffff) || 1;
+  } else {
+    next = (Math.floor(Math.random() * 0x7ffffffe) + 1) & 0x7fffffff;
+  }
+  if (previousSeed !== undefined && next === previousSeed) {
+    next = ((next + 1) & 0x7fffffff) || 1;
+  }
+  return next;
 }
 export function seededOrder(seed:number):number[] { let x=seed>>>0; const values=[0,1,2,3,4]; for(let i=values.length-1;i>0;i--){x=(1664525*x+1013904223)>>>0;const j=x%(i+1); [values[i],values[j]]=[values[j],values[i]];} return values; }
 export const dimensions = ["social","adventure","music","foodie","chill","teamwork","creativity","sentimental"] as const;
@@ -251,15 +284,42 @@ export function updatePlanningAnswer(state:DreamState,id:string,values:string[])
   }
   return result;
 }
-export type AggregateAnswer = {kind:"single"; value:string}|{kind:"multi"; values:string[]}|{kind:"ranked"; values:string[]}|{kind:"text"; value:string}|{kind:"numeric"; value:number}|{kind:"band"; value:string}|{kind:"no-preference"; value:string}|{kind:"skipped"};
+export type AggregateAnswer = {kind:"single"; value:string}|{kind:"multi"; values:string[]}|{kind:"ranked"; values:string[]}|{kind:"text"; value:string}|{kind:"numeric"; value:number}|{kind:"band"; value:string}|{kind:"no-preference"|"uncertain"|"declined"|"none"|"uncertain-or-declined"; value:string}|{kind:"skipped"|"not-applicable"};
+/** Decode legacy states only; this does not make retired options active or aggregate them. */
+export function legacyAnswerState(value:string):"uncertain"|"uncertain-or-declined"|"declined"|null {
+  if (value === "unsure") return "uncertain-or-declined";
+  if (value === "ยังไม่แน่ใจ" || value === "ไม่แน่ใจ") return "uncertain";
+  if (value === "ไม่สะดวกตอบ" || value === "decline") return "declined";
+  return null;
+}
 /** Local-only projection: raw free text needs review before any future sharing or aggregation. */
 export function planningSnapshot(state:DreamState):Record<string,AggregateAnswer> {
   const snapshot:Record<string,AggregateAnswer> = {};
   for (const question of questions) {
     const values=state.planning[question.id];
-    if (!values || !eligible(question,state)) continue;
+    if (!eligible(question,state)) {
+      if (question.conditional === "artist" && "artists" in state.planning) snapshot[question.id]={kind:"not-applicable"};
+      continue;
+    }
+    if (!values) continue;
     if (!values.length) { snapshot[question.id]={kind:"skipped"}; continue; }
-    if (values.length===1 && ["ไม่เจาะจง","ยังไม่แน่ใจ","ไม่แน่ใจ","ไม่สะดวกตอบ","unsure"].includes(values[0])) { snapshot[question.id]={kind:"no-preference",value:values[0]}; continue; }
+    // Retired option values are retained in legacy state but never projected as active votes.
+    if (question.id === "dress") {
+      if (values.includes("เสื้อช็อป")) continue;
+      snapshot[question.id] = (dressCodeSuggestions as readonly string[]).includes(values[0])
+        ? { kind: "single", value: values[0] }
+        : { kind: "text", value: values[0] };
+      continue;
+    }
+    if (question.options && values.some(value=>!question.options!.includes(value))) continue;
+    if (values.length === 1) {
+      const value = values[0];
+      if (value === "ไม่เจาะจง") { snapshot[question.id]={kind:"no-preference",value}; continue; }
+      if (["ยังไม่แน่ใจ"].includes(value)) { snapshot[question.id]={kind:"uncertain",value}; continue; }
+      if (value === "ไม่สะดวกตอบ" || value === "decline") { snapshot[question.id]={kind:"declined",value}; continue; }
+      if (value === "unsure") { snapshot[question.id]={kind:"uncertain-or-declined",value}; continue; }
+      if (["ไม่มี","ไม่มีเพิ่มเติม","ไม่ต้องการจ่ายเพิ่ม","ไม่มีคอนเสิร์ต"].includes(value)) { snapshot[question.id]={kind:"none",value}; continue; }
+    }
     if (question.id === "artists") snapshot[question.id]={kind:"ranked",values:[...values]};
     else if (question.id === "budget_comfort" || question.id === "budget_max") snapshot[question.id]={kind:"band",value:values[0]};
     else if (question.type === "text") snapshot[question.id]={kind:"text",value:values[0]};
@@ -347,15 +407,15 @@ export function deriveRelationship(state:DreamState):FictionalRelationship {
 }
 /** Future aggregates require genuine consenting respondents; no actual counts are produced here. */
 export type DreamPartyBoard = { questionId:string; respondentCount:number; optionCounts:Record<string,number>; rankedScores?:Record<string,number> };
-export type FutureResult = { personality:BehaviorScores; personaCard:{ signals:BehaviorScores; primary:Dimension|null; secondary:Dimension|null; persona:import("./persona-catalog").Persona|null; personaId:PersonaId|null; secondaryPersonas:PersonaScore[]; personaScores:PersonaScore[]; evidence:string[] }; dreamPartyPoster:{ theme:string|null; dress:string|null }; nightRecap:{ moments:string[]; visitedZones:string[]; zoneActions:Record<string,string>; relationship:FictionalRelationship }; achievements:{ id:string; eligible:boolean }[] };
-export function deriveResult(state:DreamState):FutureResult {
+export type FutureResult = { scoring:ScoringV21Result; personality:BehaviorScores; personaCard:{ signals:BehaviorScores; primary:Dimension|null; secondary:Dimension|null; persona:import("./persona-catalog").Persona|null; personaId:PersonaId|null; secondaryPersonas:PersonaScore[]; personaScores:PersonaScore[]; evidence:string[] }; dreamPartyPoster:{ theme:string|null; dress:string|null }; nightRecap:{ moments:string[]; visitedZones:string[]; zoneActions:Record<string,string>; relationship:FictionalRelationship }; achievements:{ id:string; eligible:boolean }[] };
+export function deriveResult(state:DreamState, seed = 66, authoritativeScoring?: ScoringV21Result | null):FutureResult {
   const scores=scoreBehavior(state);
   const ordered=[...dimensions].sort((a,b)=>scores[b]-scores[a] || dimensions.indexOf(a)-dimensions.indexOf(b));
   const nonzero=ordered.filter(key=>scores[key]>0);
-  const personaScores=scorePersonas(state,activeStoryRelationship(state)?.kind ?? null);
-  const ranked=personaScores.filter(item=>item.score>0).sort((a,b)=>b.score-a.score || personas.findIndex(item=>item.id===a.id)-personas.findIndex(item=>item.id===b.id));
-  const leading=ranked[0];
-  return { personality:scores, personaCard:{signals:{...scores},primary:nonzero[0] ?? null,secondary:nonzero[1] ?? null,persona:personas.find(item=>item.id===leading?.id)?.name ?? null,personaId:leading?.id ?? null,secondaryPersonas:ranked.slice(1,3),personaScores,evidence:leading ? [...new Set(leading.evidence)].slice(0,4) : []}, dreamPartyPoster:{theme:state.planning.theme?.[0] ?? null,dress:state.planning.dress?.[0] ?? null}, nightRecap:{moments:[...state.story.moments],visitedZones:[...state.story.visitedZones],zoneActions:{...state.story.zoneActions},relationship:deriveRelationship(state)}, achievements:[
+  const scoring=authoritativeScoring ?? evaluatePersonalityV21(state,activeStoryRelationship(state)?.kind ?? null,seed);
+  const leading=scoring.selectedPersonaId ? scoring.personaScores.find(item=>item.id === scoring.selectedPersonaId) : undefined;
+  const secondaryPersonas=scoring.secondaryPersonaIds.map(id=>scoring.personaScores.find(item=>item.id === id)!).filter(Boolean);
+  return { scoring, personality:scores, personaCard:{signals:{...scores},primary:nonzero[0] ?? null,secondary:nonzero[1] ?? null,persona:personas.find(item=>item.id===leading?.id)?.name ?? null,personaId:leading?.id ?? null,secondaryPersonas,personaScores:scoring.personaScores,evidence:leading ? [...new Set(leading.evidence)].slice(0,4) : []}, dreamPartyPoster:{theme:state.planning.theme?.[0] ?? null,dress:state.planning.dress?.[0] ?? null}, nightRecap:{moments:[...state.story.moments],visitedZones:[...state.story.visitedZones],zoneActions:{...state.story.zoneActions},relationship:deriveRelationship(state)}, achievements:[
     {id:"imagined_evening",eligible:state.story.moments.length>0},
     {id:"shared_moment",eligible:[...state.story.moments,...Object.values(state.story.zoneActions)].some(moment=>/เพื่อน|ร่วม/.test(moment))},
     {id:"photo_visit",eligible:state.story.visitedZones.includes("Photobooth")},
@@ -372,11 +432,11 @@ export function deriveResult(state:DreamState):FutureResult {
 }
 export type Encounter = { id:string; scene:number; prompt:string; choices:readonly string[] };
 export const encounters:readonly Encounter[] = [
-  {id:"ride",scene:1,prompt:"เพื่อนถามว่า ‘แกไปยังไงอะ ขอไปด้วยได้ไหม’",choices:["ชวนไปด้วยกัน","นัดเจอกันที่งาน","ยังไม่แน่ใจ"]},
+  {id:"ride",scene:1,prompt:"เพื่อนถามว่า ‘แกไปยังไงอะ ขอไปด้วยได้ไหม’",choices:["ชวนไปด้วยกัน","นัดเจอกันที่งาน"]},
   {id:"map",scene:1,prompt:"เพื่อน C ส่งแผนที่มา แต่หมุดแรกตกอยู่กลางแม่น้ำ",choices:["ช่วยดูเส้นทางใหม่","รอหมุดที่ถูกต้อง","นัดเจอกันใกล้รถไฟฟ้า"]},
-  {id:"shuttle",scene:1,prompt:"มีที่ว่างในรถสมมติหนึ่งที่ เพื่อน ๆ กำลังแบ่งที่นั่งกัน",choices:["ชวนเพื่อนนั่งด้วย","เลือกที่นั่งเงียบ ๆ","เจอกันที่งาน"]},
+  {id:"shuttle",scene:1,prompt:"มีที่ว่างในรถอีกหนึ่งที่ เพื่อน ๆ กำลังแบ่งที่นั่งกัน",choices:["ชวนเพื่อนนั่งด้วย","เลือกที่นั่งเงียบ ๆ","เจอกันที่งาน"]},
   {id:"rain",scene:1,prompt:"พยากรณ์อากาศในจินตนาการบอกว่าอาจมีฝน",choices:["ชวนเพื่อนเตรียมร่ม","ตรวจเส้นทางในร่ม","รอดูใกล้วัน"]},
-  {id:"entrance",scene:2,prompt:"เมื่อถึงงาน คุณอยากมองหาใครก่อน? ทุกคนเป็นตัวละครสมมติ",choices:["เพื่อนเก่า","เพื่อนร่วมโปรเจกต์","คนที่เคยแอบชอบในจินตนาการ","เพื่อนใหม่","อาหารก่อนเลย"]},
+  {id:"entrance",scene:2,prompt:"เมื่อถึงงาน คุณอยากมองหาใครก่อน?",choices:["เพื่อนเก่า","เพื่อนร่วมโปรเจกต์","คนที่เคยแอบชอบในจินตนาการ","เพื่อนใหม่","อาหารก่อนเลย"]},
   {id:"seat",scene:3,prompt:"เพื่อนใหม่ถามว่า ‘ตรงนี้มีคนนั่งไหม?’",choices:["ชวนมานั่งด้วยกัน","ยิ้มและชี้ที่นั่ง","ขอพักเงียบ ๆ ก่อน"]},
   {id:"dessert",scene:3,prompt:"เพื่อน B พบขนมหน้าตาคล้ายชิ้นงานโปรเจกต์",choices:["ชวนเพื่อนลองชิม","ถ่ายภาพขนม","เลือกของว่างอย่างอื่น"]},
   {id:"menu",scene:3,prompt:"เพื่อน C ช่วยอ่านป้ายส่วนผสมให้ทุกคน",choices:["ช่วยดูเมนูด้วย","ขอบคุณและเลือกอาหาร","พักรอที่โต๊ะ"]},

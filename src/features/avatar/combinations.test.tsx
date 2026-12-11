@@ -20,13 +20,22 @@ describe("avatar layer combinations", () => {
       }
     }
     expect(completeCount + fallbackCount).toBe(400);
-    // 5 outfits x 4 fur x (4 accessories on formal/handsome + 5 on casual/gown/glam) = 92 blank + 40 casual smile/fun = 132
-    expect(completeCount).toBe(132);
-    // Verify default & all 5 outfits in blank use complete-pose art, never pasted-on SVG garments
+    // All 5 outfits x 4 fur x 4 expressions x 5 accessories = 400/400 complete-pose M9B coverage
+    expect(completeCount).toBe(400);
+    expect(fallbackCount).toBe(0);
+    const formalBow = renderToStaticMarkup(<AvatarRenderer config={{ fur:"dark", outfit:"formal", expression:"smile", accessory:"bow" }} />);
+    expect(formalBow).toContain('data-avatar-renderer="prepared-complete-pose"');
+    expect(formalBow).toContain("bow-formal.svg");
+    const handsomeBow = renderToStaticMarkup(<AvatarRenderer config={{ fur:"cream", outfit:"handsome", expression:"sleepy", accessory:"bow" }} />);
+    expect(handsomeBow).toContain('data-avatar-renderer="prepared-complete-pose"');
+    expect(handsomeBow).toContain("bow.svg");
+    // Verify all 5 outfits x all 4 expressions render complete-pose art, never pasted-on SVG garments
     for (const outfit of outfitOptions) {
-      const html = renderToStaticMarkup(<AvatarRenderer config={{ fur:"cream", outfit:outfit.id, expression:"blank", accessory:"glasses" }} />);
-      expect(html).toContain('data-avatar-renderer="prepared-complete-pose"');
-      expect(html).not.toContain('data-layer="garment-front"');
+      for (const expression of expressionOptions) {
+        const html = renderToStaticMarkup(<AvatarRenderer config={{ fur:"cream", outfit:outfit.id, expression:expression.id, accessory:"glasses" }} />);
+        expect(html).toContain('data-avatar-renderer="prepared-complete-pose"');
+        expect(html).not.toContain('data-layer="garment-front"');
+      }
     }
   });
   it("uses a shared curved forearm contour for each legacy fallback outfit without rectangular crop edges", () => {

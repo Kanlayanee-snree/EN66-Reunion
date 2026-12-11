@@ -1,15 +1,41 @@
+"use client";
 import Image from "next/image";
-import type { ReactNode } from "react";
+import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { AvatarRenderer, type BearPose } from "../avatar/avatar-renderer";
 import type { AvatarConfig } from "../avatar/config";
+import { preparedNpcAssets } from "../character-playground/pose-assets";
+import { PreparedNpcCharacter } from "../character-playground/prepared-character";
 import { sceneClock } from "./dream";
 import { NpcSprite, type NpcId, type NpcMood } from "./npc-sprites";
 import { ThemeStageOverlay } from "./theme-stage";
+
+function resolveIllustratedNpc(npcId: NpcId, mood: NpcMood): { src: string; name: string } | null {
+  if (npcId === "pim") {
+    return { src: mood === "cheer" ? preparedNpcAssets.pim.capture : mood === "smile" ? preparedNpcAssets.pim.result : preparedNpcAssets.pim.cast, name: preparedNpcAssets.pim.name };
+  }
+  if (npcId === "note") {
+    return { src: mood === "cheer" ? "/images/npc/m9b-v3/note/sing_cheer.png" : mood === "talk" ? "/images/npc/m9b-v3/note/offer_mic.png" : preparedNpcAssets.note.cast, name: preparedNpcAssets.note.name };
+  }
+  if (npcId === "prae") {
+    return { src: mood === "cheer" ? "/images/npc/m9b-v3/prae/invite_dance.png" : mood === "smile" ? "/images/npc/m9b-v3/prae/quiet_listen.png" : preparedNpcAssets.prae.cast, name: preparedNpcAssets.prae.name };
+  }
+  if (npcId === "ton") {
+    return { src: mood === "cheer" ? "/images/npc/m9b-v3/ton/cheer_build.png" : mood === "talk" ? "/images/npc/m9b-v3/ton/paper_bridge.png" : preparedNpcAssets.ton.cast, name: preparedNpcAssets.ton.name };
+  }
+  if (npcId === "khao") {
+    return { src: mood === "cheer" || mood === "smile" ? "/images/npc/m9b-v3/khao/share_dessert.png" : preparedNpcAssets.khao.cast, name: preparedNpcAssets.khao.name };
+  }
+  if (npcId === "mek") {
+    return { src: preparedNpcAssets.mek.cast, name: preparedNpcAssets.mek.name };
+  }
+  return null;
+}
 
 export type SceneVisualState = {
   period?: string;
   days?: readonly string[];
   theme?: string;
+  atmosphere?: string;
   venue?: string;
   area?: string;
   transport?: string;
@@ -64,19 +90,62 @@ function resolveGenreBeam(genre?: string) {
   return "stage";
 }
 
-/** Composition describes the environment, not story state or a planning answer. */
-const compositions = [
-  { id: "bedroom", theme: "bedroom-desk", label: "ห้องนอน", actor: false },
-  { id: "journey", theme: "shuttle-window", label: "การเดินทาง", actor: false },
-  { id: "entrance", theme: "grand-entrance", label: "ทางเข้างาน", actor: true },
-  { id: "dining", theme: "banquet-hall", label: "โต๊ะอาหาร", actor: true },
-  { id: "exploration", theme: "festival-hall", label: "สำรวจงาน", actor: true },
-  { id: "concert", theme: "concert-stage", label: "เวทีคอนเสิร์ต", actor: false },
-  { id: "activities", theme: "craft-lounge", label: "ภารกิจร่วมกัน", actor: true },
-  { id: "treasurer", theme: "treasurer-desk", label: "โต๊ะเหรัญญิก", actor: false },
-  { id: "farewell", theme: "twilight-farewell", label: "ช่วงเวลาอำลา", actor: true },
-  { id: "reveal", theme: "poster-epilogue", label: "กลับสู่ห้องนอน", actor: false },
+export type SceneCompositionMeta = {
+  id: "bedroom" | "journey" | "entrance" | "dining" | "exploration" | "concert" | "activities" | "treasurer" | "farewell" | "reveal";
+  theme: string;
+  label: string;
+  actor: boolean;
+  backgroundImage: string;
+  imgWidth: number;
+  imgHeight: number;
+  focalPosition: string;
+  focalY: number;
+  floorY: number;
+  floorAnchorVh: number;
+  castCentered: boolean;
+};
+
+/** Coordinated per-scene artwork geometry, focal crop, and floor-plane anchor metadata (M13.13). */
+export const sceneCompositionConfig: readonly SceneCompositionMeta[] = [
+  { id: "bedroom", theme: "bedroom-desk", label: "ห้องนอน", actor: false, backgroundImage: "/images/opening/room.png", imgWidth: 1672, imgHeight: 941, focalPosition: "68% center", focalY: 0.5, floorY: 0.70, floorAnchorVh: 56, castCentered: false },
+  { id: "journey", theme: "shuttle-window", label: "การเดินทาง", actor: false, backgroundImage: "/images/phase3/travel.png", imgWidth: 1672, imgHeight: 941, focalPosition: "center center", focalY: 0.5, floorY: 0.70, floorAnchorVh: 58, castCentered: false },
+  { id: "entrance", theme: "grand-entrance", label: "ทางเข้างาน", actor: true, backgroundImage: "/images/phase3/entrance-v2.png", imgWidth: 1672, imgHeight: 941, focalPosition: "center 62%", focalY: 0.62, floorY: 0.72, floorAnchorVh: 72, castCentered: true },
+  { id: "dining", theme: "banquet-hall", label: "โต๊ะอาหาร", actor: true, backgroundImage: "/images/phase3/scene-food-floor-v1.png", imgWidth: 1672, imgHeight: 941, focalPosition: "center 66%", focalY: 0.66, floorY: 0.72, floorAnchorVh: 72, castCentered: true },
+  { id: "exploration", theme: "festival-hall", label: "สำรวจงาน", actor: true, backgroundImage: "/images/phase3/scene-exploration-floor-v1.png", imgWidth: 1672, imgHeight: 941, focalPosition: "center 64%", focalY: 0.64, floorY: 0.73, floorAnchorVh: 73, castCentered: true },
+  { id: "concert", theme: "concert-stage", label: "เวทีคอนเสิร์ต", actor: false, backgroundImage: "/images/phase3/scene-stage-floor-v1.png", imgWidth: 1672, imgHeight: 941, focalPosition: "center 42%", focalY: 0.42, floorY: 0.70, floorAnchorVh: 58, castCentered: false },
+  { id: "activities", theme: "craft-lounge", label: "ภารกิจร่วมกัน", actor: true, backgroundImage: "/images/phase3/scene-activity-floor-v1.png", imgWidth: 1672, imgHeight: 941, focalPosition: "center 64%", focalY: 0.64, floorY: 0.86, floorAnchorVh: 86, castCentered: true },
+  { id: "treasurer", theme: "treasurer-desk", label: "โต๊ะเหรัญญิก", actor: false, backgroundImage: "/images/phase3/treasurer-v2.png", imgWidth: 1672, imgHeight: 941, focalPosition: "center 42%", focalY: 0.42, floorY: 0.70, floorAnchorVh: 56, castCentered: false },
+  { id: "farewell", theme: "twilight-farewell", label: "ช่วงเวลาอำลา", actor: true, backgroundImage: "/images/phase3/farewell-v1.png", imgWidth: 1672, imgHeight: 941, focalPosition: "center 62%", focalY: 0.62, floorY: 0.74, floorAnchorVh: 74, castCentered: true },
+  { id: "reveal", theme: "poster-epilogue", label: "กลับสู่ห้องนอน", actor: false, backgroundImage: "/images/opening/room.png", imgWidth: 1672, imgHeight: 941, focalPosition: "34% center", focalY: 0.5, floorY: 0.70, floorAnchorVh: 56, castCentered: false },
 ] as const;
+
+/** Maps normalized artwork floorY (0..1) into viewport percentage after applying cover scale & focal crop. */
+export function computeArtworkFloorYPercent({
+  imgWidth,
+  imgHeight,
+  floorY,
+  focalY,
+  viewportWidth,
+  viewportHeight,
+}: {
+  imgWidth: number;
+  imgHeight: number;
+  floorY: number;
+  focalY: number;
+  viewportWidth: number;
+  viewportHeight: number;
+}): number {
+  if (imgWidth <= 0 || imgHeight <= 0 || viewportWidth <= 0 || viewportHeight <= 0) {
+    return Math.round(floorY * 1000) / 10;
+  }
+  const scale = Math.max(viewportWidth / imgWidth, viewportHeight / imgHeight);
+  const renderedHeight = imgHeight * scale;
+  const cropTop = (renderedHeight - viewportHeight) * focalY;
+  const screenY = floorY * renderedHeight - cropTop;
+  return Math.max(20, Math.min(95, (screenY / viewportHeight) * 100));
+}
+
+const compositions = sceneCompositionConfig;
 
 export function sceneTheme(scene: number) {
   return (compositions[scene] ?? compositions[0]).theme;
@@ -123,15 +192,6 @@ function ForegroundOcclusion({ compositionId }: { compositionId: (typeof composi
       <svg className="scene-fg-svg" viewBox="0 0 1200 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
         <polygon points="180,374 185,384 196,385 187,391 190,401 180,395 170,401 173,391 164,385 175,384" fill="#f4ca83" opacity=".62" />
         <polygon points="945,368 950,377 960,378 952,384 954,394 945,388 936,394 938,384 930,378 940,377" fill="#f4ca83" opacity=".55" />
-      </svg>
-    );
-  }
-  if (compositionId === "concert") {
-    return (
-      <svg className="scene-fg-svg" viewBox="0 0 1200 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-        <circle cx="190" cy="36" r="18" fill="#f4ca83" opacity=".2" />
-        <circle cx="1010" cy="36" r="18" fill="#f4ca83" opacity=".2" />
-        <circle cx="600" cy="24" r="22" fill="#fff0d9" opacity=".18" />
       </svg>
     );
   }
@@ -306,7 +366,9 @@ export function SceneStage({
   npcMood = "idle",
   visualState,
   world,
+  narrative,
   hideActors = false,
+  hideWorldProp = false,
   children,
 }: {
   scene: number;
@@ -317,20 +379,44 @@ export function SceneStage({
   npcMood?: NpcMood;
   visualState?: SceneVisualState;
   world?: ReactNode;
+  narrative?: ReactNode;
   hideActors?: boolean;
+  hideWorldProp?: boolean;
   children?: ReactNode;
 }) {
   const composition = compositions[scene] ?? compositions[0];
+  const showingActors = !hideActors && Boolean(composition.actor || npcId);
+  const [viewport, setViewport] = useState<{ w: number; h: number }>({ w: 0, h: 0 });
+  useEffect(() => {
+    const sync = () => setViewport({ w: window.innerWidth, h: window.innerHeight });
+    sync();
+    window.addEventListener("resize", sync);
+    return () => window.removeEventListener("resize", sync);
+  }, []);
+  const computedFloorY = computeArtworkFloorYPercent({
+    imgWidth: composition.imgWidth,
+    imgHeight: composition.imgHeight,
+    floorY: composition.floorY,
+    focalY: composition.focalY,
+    viewportWidth: viewport.w,
+    viewportHeight: viewport.h,
+  });
   return (
     <aside
       className="dream-character scene-stage"
       data-composition={composition.id}
       data-scene-theme={composition.theme}
+      data-layer="scene-elements"
+      data-has-actors={showingActors ? "true" : "false"}
+      data-cast-centered={composition.castCentered ? "true" : "false"}
+      data-floor-anchor-vh={composition.floorAnchorVh}
+      data-computed-floor-y={computedFloorY.toFixed(1)}
+      style={{ "--scene-floor-vh": composition.floorAnchorVh, "--computed-floor-y": `${computedFloorY.toFixed(2)}%` } as CSSProperties}
       aria-label={`ฉาก ${composition.label}`}
     >
       <div className="scene-atmosphere" data-layer="atmosphere" aria-hidden="true" />
-      {composition.id === "entrance" && <ThemeStageOverlay theme={visualState?.theme} />}
-      {!world && <WorldReactiveProps compositionId={composition.id} visualState={visualState} />}
+      {composition.id === "entrance" && <ThemeStageOverlay theme={visualState?.theme} atmosphere={visualState?.atmosphere} />}
+      {!world && !hideWorldProp && !(composition.id === "bedroom" && narrative) && <WorldReactiveProps compositionId={composition.id} visualState={visualState} />}
       {world && <div className="scene-world-objects" data-layer="world-objects">{world}</div>}
       {!hideActors && (composition.actor || npcId) && (
         <div className="scene-cast">
@@ -341,11 +427,23 @@ export function SceneStage({
               <AvatarRenderer config={avatar} pose={pose} />
             </div>
           )}
-          {npcId && (
-            <div className="scene-npc">
-              <NpcSprite id={npcId} mood={npcMood} />
-            </div>
-          )}
+          {npcId && (() => {
+            const illustrated = resolveIllustratedNpc(npcId, npcMood);
+            return (
+              <div
+                className={illustrated ? "scene-npc scene-npc-illustrated" : "scene-npc"}
+                data-npc-id={npcId}
+                data-npc-mood={npcMood}
+                data-npc-renderer={illustrated ? "prepared-illustrated" : "legacy-vector"}
+              >
+                {illustrated ? (
+                  <PreparedNpcCharacter src={illustrated.src} alt={`${illustrated.name} ในฉาก ${composition.label}`} className="scene-npc-art" />
+                ) : (
+                  <NpcSprite id={npcId} mood={npcMood} />
+                )}
+              </div>
+            );
+          })()}
         </div>
       )}
       <div className="scene-foreground" data-layer="foreground" aria-hidden="true">
@@ -355,8 +453,13 @@ export function SceneStage({
         <p>{name}</p>
         <small>{sceneClock(scene)}</small>
       </div>
+      {narrative && (
+        <div className="scene-narrative-layer" data-layer="narrative">
+          {narrative}
+        </div>
+      )}
       {children && (
-        <div className="scene-caption" data-scene-theme={composition.theme}>
+        <div className="scene-caption" data-scene-theme={composition.theme} data-layer="narrative">
           {children}
         </div>
       )}
