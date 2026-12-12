@@ -1,3 +1,4 @@
+import {isSupabaseHost} from './database-target';
 import { randomBytes, scrypt, timingSafeEqual, createHash } from 'node:crypto';
 import type { PrismaClient } from '@prisma/client';
 const derive=(password:string,salt:string)=>new Promise<Buffer>((resolve,reject)=>scrypt(password,salt,64,{N:32768,r:8,p:1,maxmem:64*1024*1024},(error,key)=>error?reject(error):resolve(key)));
@@ -34,7 +35,7 @@ export async function resolveOrganizer(db:PrismaClient,token:string,permission:O
 
 export function productionBootstrapAuthorized({url,confirmation,operator,approvalReference,explicitFlag}:{url:URL;confirmation?:string;operator?:string;approvalReference?:string;explicitFlag:boolean}){
  const name=url.pathname.slice(1);
- return explicitFlag&&/^en66_production_[a-z0-9_]+$/.test(name)&&confirmation===name&&
+ return !isSupabaseHost(url.hostname)&&explicitFlag&&/^en66_production_[a-z0-9_]+$/.test(name)&&confirmation===name&&
  /^en66_bootstrap_[a-z0-9_]+$/.test(url.username)&&url.username===operator&&url.password.length>0&&
  ['postgres:','postgresql:'].includes(url.protocol)&&url.searchParams.get('sslmode')==='require'&&url.searchParams.get('sslaccept')==='strict'&&(approvalReference?.trim().length??0)>=8;
 }

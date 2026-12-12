@@ -1,3 +1,4 @@
+import {supabaseTarget,isSupabaseHost} from './database-target';
 import {safeLocalDatabaseUrl} from './http-boundary';
 /** Collection remains synthetic until owner-approved notice and production authorization exist. */
 export function serverEnvironment(env:Record<string,string|undefined>){
@@ -5,6 +6,12 @@ export function serverEnvironment(env:Record<string,string|undefined>){
  try{
   const app=new URL(origin);const database=new URL(url);
   if(app.origin!==origin||app.username||app.password)return null;
+  if(env.EN66_DATABASE_PROVIDER==='supabase'||isSupabaseHost(database.hostname)){
+   const target=supabaseTarget(env,'runtime');
+   if(!target||app.protocol!=='https:'||['localhost','127.0.0.1','[::1]'].includes(app.hostname))return null;
+   return {url:target.url,origin,mode:'preview' as const,databaseTarget:target};
+  }
+  if(env.EN66_DATABASE_PROVIDER&&env.EN66_DATABASE_PROVIDER!=='postgresql')return null;
   const limit=database.searchParams.get('connection_limit');
   if(limit!==null&&(!/^\d+$/.test(limit)||Number(limit)<1||Number(limit)>16))return null;
   if(!limit)database.searchParams.set('connection_limit','4');

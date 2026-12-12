@@ -272,3 +272,14 @@ M19.2 closure (2026-12-11): PASS corrective migration013 preserving001–012 che
 - Implemented Thai draft/summary/full-notice access, supplied responsible contact, separate acknowledgement and voluntary draw consent. Legal controller/basis/provider/transfers/rights process and external erasure remain owner decisions.
 - Verified scoped effect3.22.1 override against Prisma6 config loading and CLI; remaining six audit findings are NOT cleared. Major tooling/Prisma remediation requires approval. No production activation.
 - Final exact test, browser, restoration and readiness evidence: current final-gate section in master-release-readiness.md and handoff. Earlier cancellation/postponement owner-decision placeholders are superseded; other unresolved legal/security gates remain.
+
+
+## Supabase PostgreSQL compatibility — 2026-12-12
+
+- PASS local provider/project/role/TLS/pooler/environment/marker guards; separate migration/runtime/bootstrap/retention contracts; synthetic preview only, no production bypass.
+- PASS unchanged14-migration replay and3/3 real database/in-process integration cases on each local17.11/16.15 fixture, including RLS/API-denial/withdrawal/retention rollback/idempotence/analytics. PASS57 affected unit cases, typecheck/lint/schema/generate/artifact2/build/diff; gated suites recorded separately.
+- Delivered scoped SQL/default privileges/RLS/function grants, safe env example and Thai manual runbook. Actual Supabase17.12/Vercel/pooler/browser/provider verification NOT RUN; existing6 unresolved audit findings and legal/operational gates remain. No production collection, cloud credentials/connections/migrations/roles or deployment.
+- Current verification commands, failures corrected and owner actions: first Supabase section of master-release-readiness.md. Stop after this compatibility scope.
+
+
+Supabase resume closure: final exact-project/UUID permission SQL applied through COMMIT on localPG17.11/16.15; PASS3 focused RLS/API/manual-SQL identity checks per engine. Full destructive journeys reused, not rerun on closed fixtures. Build current runtime/source comparison112 files PASS; typecheck/lint/diff PASS. Detailed evidence/runbook order and current handoff updated. Ready for owner manual synthetic setup; cloud/production remain unverified/disabled.
