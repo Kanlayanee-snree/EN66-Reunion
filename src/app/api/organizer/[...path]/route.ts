@@ -1,3 +1,4 @@
+import {assertConfiguredDatabase} from '../../../../features/server/database-target';
 import { PrismaClient } from '@prisma/client';
 import { randomBytes,randomUUID } from 'node:crypto';
 import { NextRequest,NextResponse } from 'next/server';
@@ -22,6 +23,7 @@ async function handle(req:NextRequest,context:{params:Promise<{path:string[]}>})
   const path=(await context.params).path.join('/');
   if(req.method!=='GET'&&!validateWriteRequest(req,cfg.origin))return reply({error:'forbidden'},403);
   if(req.headers.get('sec-fetch-site')==='cross-site')return reply({error:'forbidden'},403);
+  await assertConfiguredDatabase(db,cfg);
   let body:unknown={};
   if(req.method!=='GET'){
    if(Number(req.headers.get('content-length'))>32768)return reply({error:'invalid'},413);

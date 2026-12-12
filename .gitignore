@@ -6,6 +6,7 @@ screenshots/
 recordings/
 .env*
 !.env.example
+!.env.supabase.example
 *.tsbuildinfo
 
 # macOS Finder metadata

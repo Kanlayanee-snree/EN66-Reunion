@@ -1,3 +1,4 @@
+import {assertSupabaseIdentity,type SupabaseTarget} from './database-target';
 import type {PrismaClient} from '@prisma/client';
 import {loadAnonymousPlanning} from './anonymous-planning';
 import {collectionStopped,retentionDeadline} from './event-lifecycle';
@@ -18,11 +19,16 @@ export function retentionExecutionAuthorized(identity:{name:string;port:number;a
  return Boolean(approval&&/^en66_production_[a-z0-9_]+$/.test(identity.name)&&identity.name===approval.databaseName&&identity.port===5432&&
   /^en66_operator_[a-z0-9_]+$/.test(identity.username)&&identity.username===approval.operatorUser&&approval.approvalReference.trim().length>=8&&approval.acknowledgement==='DELETE_EN66_PERSONAL_DATA_AFTER_90_DAYS');
 }
+export type SupabaseOperatorAuthorization={target:SupabaseTarget;confirmation:string;approvalReference:string;explicitFlag:boolean};
+export function syntheticOperatorAuthorized(approval:SupabaseOperatorAuthorization){return approval.explicitFlag&&approval.target.provider==='supabase'&&approval.target.purpose==='retention'&&/^en66_operator_[a-z0-9_]+$/.test(approval.target.role)&&approval.confirmation===approval.target.targetId&&approval.approvalReference.trim().length>=8;}
 /** No participant-linked snapshots, strings, hashes, or free text survive this operation. */
-export async function runRetention(db:PrismaClient,{execute=false,now=new Date(),confirmDatabase,productionAuthorization}:{execute?:boolean;now?:Date;confirmDatabase?:string;productionAuthorization?:ProductionRetentionAuthorization}={}){
+export async function runRetention(db:PrismaClient,{execute=false,now=new Date(),confirmDatabase,productionAuthorization,supabaseAuthorization}:{execute?:boolean;now?:Date;confirmDatabase?:string;productionAuthorization?:ProductionRetentionAuthorization;supabaseAuthorization?:SupabaseOperatorAuthorization}={}){
  return db.$transaction(async tx=>{
   const identity=await tx.$queryRaw<{name:string;port:number;address:string;username:string}[]>`SELECT current_database() AS name, inet_server_port() AS port, host(inet_server_addr()) AS address,current_user AS username`;
-  if(execute&&!retentionExecutionAuthorized(identity[0],confirmDatabase,productionAuthorization))throw new Error('Explicit database/operator authorization required');
+  if(supabaseAuthorization){
+   if(confirmDatabase!=='postgres'||!syntheticOperatorAuthorized(supabaseAuthorization))throw new Error('Explicit synthetic target/operator authorization required');
+   await assertSupabaseIdentity(tx,supabaseAuthorization.target);
+  }else if(execute&&!retentionExecutionAuthorized(identity[0],confirmDatabase,productionAuthorization))throw new Error('Explicit database/operator authorization required');
   await tx.$executeRaw`LOCK TABLE "Participant", "DrawEntry" IN EXCLUSIVE MODE`;
   const policy=await tx.eventPolicy.findUnique({where:{id:'en66'}});
   const previous=await tx.retentionExecution.findUnique({where:{id:'en66'}});

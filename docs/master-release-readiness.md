@@ -1,8 +1,75 @@
 # M16.2–M19.0 consolidated implementation and operations
 
-Status: M19.2 privacy policy supersedes the earlier identity/row-export/retention contracts below. Local implementation and synthetic verification delivered. Public production is **NO-GO** pending owner privacy/hosting decisions and security review. Current evidence below supersedes earlier running checkpoints in `handoff.md`.
+Status: Supabase compatibility closure below is the current local implementation checkpoint; managed staging is unverified and production remains disabled for Supabase. M19.2 privacy policy supersedes the earlier identity/row-export/retention contracts below. Local implementation and synthetic verification delivered. Public production is **NO-GO** pending owner privacy/hosting decisions and security review. Current evidence below supersedes earlier running checkpoints in `handoff.md`.
 
 
+
+
+## Supabase PostgreSQL compatibility — local verification (2026-12-12)
+
+**Local compatibility implementation PASS. Managed Supabase/Vercel NOT RUN. Public production remains NO-GO.** Current branch `feat/supabase-compatibility`, HEAD `563b9cd`; this work does not reopen gameplay or clear the previous release/security gates. User reports target Supabase17.12/databasepostgres/public; no project or credentials were accessed. Local actual versions tested: PostgreSQL17.11 and16.15, Prisma6.19.3/Next16.5.1 unchanged.
+
+### Implemented contracts and design decisions
+
+- Explicit provider-aware synthetic-preview guard: exact project reference, direct or pinned shared pooler host/port/mode, schema=public, strong TLS, unique target UUID and four distinct purpose-specific custom roles. Duplicate/unknown query parameters, wrong project/host/database/user/schema/environment, transaction operators, missing TLS, mixed local/Supabase flags and Supabase production are denied. Existing generic PostgreSQL database-name/role/TLS authorization stays intact. Known Supabase hosts cannot fall through generic bootstrap, retention or runtime handling, including named-database production bootstrap.
+- URL shared-pooler `ROLE.PROJECT_REF` is distinguished from actual current_user/session_user `ROLE`. Runtime defaults pool1 (max4). Every relevant player GET/POST/PATCH, organizer and readiness path checks protected database marker and actual PostgreSQL role/schema/attributes/membership before application DB work, preserving existing Origin/Host guards. No caching of failed/different target identities and no topology/credentials returned to clients. One additional identity query per request; cloud latency/capacity not measured.
+- Owner provisions `en66_private.target_identity` outside Data API/public/migration history. Marker is read-only to runtime/bootstrap/retention and owned by the dedicated migration role. It attests project/UUID/preview/synthetic state; it is not independent proof of owner account or actual synthetic-only dataset. TLS routing, project-qualified login, exact role and database-side marker are checked together, not an environment label alone.
+- Separate migration/bootstrap/retention tools require direct/session5432, synthetic-only flag, explicit authorization/approval reference and target-ID confirmation. Retention additionally checks actual identity inside the original serializable snapshot/deletion transaction. Existing withdrawal/prize closure/earliest-deadline privacy boundaries, analytics, custom auth, replay and gameplay unchanged. Supabase production operations are intentionally unsupported in this scope.
+- All14 migrations were reviewed/applied as a non-superuser, non-CREATEDB migration owner on both local versions. No migration/schema/checksum change or corrective migration required. Initial migration001 failed without database CREATE (its CREATE SCHEMA IF NOT EXISTS still checks that privilege); the scoped setup grants database CREATE only to migration owner, not CREATEDB or any application/operator role. Initial failed fixture retained. SQL template syntax error during final hardening was corrected before fresh final runs; no assertions/migrations weakened.
+- Narrow setup/hardening scripts revoke PUBLIC/API access only on EN66 objects, enable backend-only RLS under existing table-specific grants, pin invoker-function search_path and helper EXECUTE grants, and protect migration metadata. service_role gets no table/function grants even when BYPASSRLS. Default privileges are changed for the dedicated migration owner, not broadly for Supabase internal owners. Owner must disable Data API/automatic exposure and verify real managed defaults/publications. No client-side Data API, Auth, Storage or Realtime integration added.
+- Prisma6 schema stays unchanged: build/runtime do not need a privileged DIRECT_URL. Authorized local operator processes use their own separately validated DATABASE_URL before invoking CLI; no migrate in Vercel build. Node22 native strip-types plus a small local extension resolver makes existing source imports usable by tools without dependencies or generated source changes. CLI import/denial tests run actual Node processes.
+
+### Verification and exact evidence
+
+| Check | Actual result |
+| --- | --- |
+| Focused security RED→GREEN | PASS: missing provider helper, wrong-provider operator approval, mixed local/Supabase flags and named-database bootstrap bypass reproduced by failing tests; corresponding final assertions pass. Negative tests cover project/host/role/environment/TLS/query ambiguity/marker/unsafe memberships and production operations. Mocked catalog rows are unit checks only. |
+| Affected unit/contracts/registration | PASS57;20 gated integration cases SKIP in this invocation (not claimed passed). `npx vitest run src/features/server src/features/contracts src/features/registration`; log `/private/tmp/en66-supabase-unit-release.log`. Actual required DB tests below ran separately. |
+| Actual PostgreSQL17.11 | PASS3/3:14 migrations/19tables, protected target, real custom-role persistence/scoring/finalization,0042 withdrawal, API-role/function denial, bootstrap restrictions, immutable dates, operator separation, injected rollback, atomic snapshot/deletion/idempotence, retained analytics, no post-delete records; RLS hides existing snapshot even under temporary anon SELECT grant; in-process route handlers reject wrong marker before any limiter/personal write. |
+| Actual PostgreSQL16.15 | PASS same3/3 against separate new fixture. API test injects only actual LOCAL Prisma clients into route globals; it never connects to its Supabase-looking config URL. This is actual database/in-process integration, NOT browser or managed-pooler evidence. |
+| Final configuration compatibility | PASS final marker/API1/1 on each preserved closed fixture after mixed-local-flag guard; no destructive full test repeated on closed fixtures. Existing generic environment/bootstrap/operator unit assertions retained. |
+| Node22 tools | PASS actual transitive TS import chain; migration/bootstrap/retention processes deny unapproved local/production configuration before DB use. Positive cloud tool executions NOT RUN. |
+| Prisma/tooling/build | PASS schema validate/generate, typecheck, lint, Node artifact policy2/2, isolated fresh production build, git diff --check. All14 original migration files, current pre-existing dirty next-env, package/lock and both untracked overnight prompts checksum-identical to task start. |
+| Security/deployment | Prior recorded6 audit findings remain unresolved (3high omit-dev); dependencies unchanged, fresh npm audit NOT RUN here. Actual Supabase17.12/TLS/pooler/Data API settings, Vercel/physical network/browser/load/remote migrations and human acceptance NOT RUN. No cloud or real-data operations performed. |
+
+Commands (synthetic fixture URLs only; no cloud secrets):
+
+```sh
+# New loopback containers from existing local images; no Supabase CLI, cloud or pull required.
+docker run --pull=never -d --name en66-supabase-compat-pg17-final --label en66.scope=supabase-compatibility-synthetic -p 127.0.0.1:55537:5432 -e POSTGRES_PASSWORD=synthetic-local-only -e POSTGRES_DB=postgres postgres:17
+docker run --pull=never -d --name en66-supabase-compat-pg16-final --label en66.scope=supabase-compatibility-synthetic -p 127.0.0.1:55536:5432 -e POSTGRES_PASSWORD=synthetic-local-only -e POSTGRES_DB=postgres postgres:16
+python3 /private/tmp/en66-supabase-prepare.py
+EN66_SUPABASE_COMPAT_TEST_URL=postgresql://postgres:synthetic-local-only@127.0.0.1:55537/postgres npx vitest run tests/operations/supabase-compatibility.test.ts
+EN66_SUPABASE_COMPAT_TEST_URL=postgresql://postgres:synthetic-local-only@127.0.0.1:55536/postgres npx vitest run tests/operations/supabase-compatibility.test.ts
+# After closure, repeat ONLY the read-only API checks, never reset/reopen fixture records:
+# same env + test path with -t 'API guards'
+DATABASE_URL=postgresql://postgres:synthetic-local-only@127.0.0.1:55527/postgres npx prisma validate
+DATABASE_URL=postgresql://postgres:synthetic-local-only@127.0.0.1:55527/postgres npx prisma generate
+npx vitest run src/features/server src/features/contracts src/features/registration
+npm run typecheck
+npm run lint
+node --test tests/tooling/artifact-policy.test.cjs
+# In the isolated source copy /private/tmp/en66-supabase-build-wiwe98d1:
+EN66_BUILD_DIST_DIR=.next-supabase npm run build
+# In repository:
+git diff --check
+```
+
+The retained `/private/tmp/en66-supabase-prepare.py` creates only synthetic local roles, verifies migrations as restricted owner and applies checked-in SQL templates on55537/55536; it is not a cloud installer. Fresh one-time fixtures are required: do not rerun full destructive tests on completed fixtures, delete markers, reset databases or reuse template cloud passwords. New names may bind those ports after stopping only owned fixtures; original Docker data remains preserved.
+
+Evidence logs `/private/tmp/en66-supabase-{red,operator-red,ambiguous-red,bootstrap-bypass-red,db-prepare,db-final-prepare,final17,final16,api-final17,api-final16,unit-release,types-release,lint-release,validate,generate,artifacts,build-release,loader}.log`. Earlier failed migration/hardening fixtures/logs retained. Final app source/test/config fingerprint `36a425795c7f42c5638d3f0db013497b946cdfb8f41587d244eeea342502fb72`; source in isolated artifact compared against final repository before delivery. No gameplay art or screenshots were regenerated; no UI browser acceptance claimed.
+
+### Resume closure — final SQL and artifact reconciled
+
+Final `scripts/supabase-permissions.sql` SHA256 `d93afd2eec222e80655fb77210779b3aa852a51720bd3f772608fbeeeb232223` includes exact project/UUID checks. The final file was applied successfully through COMMIT on both preserved PostgreSQL17.11 and16.15 fixtures (`en66-supabase-permissions-closed17.log`, `...closed16.log`). The subsequent missing negative-identity coverage was added to the existing integration test: wrong project and wrong UUID both reject before grants. Focused resume verification PASS3/3 per engine (manual SQL identity denial, RLS and API identity); the destructive completed-retention journey was explicitly skipped rather than rerun or reset. Earlier full3/3 per-engine evidence remains valid for unchanged persistence/retention code. Final SQL change is a stricter setup precondition; all final grants were also exercised after reapplication. No remaining known local defect was found.
+
+Only verification coverage/docs changed during resume. Typecheck/lint rerun PASS; git diff check PASS. Fresh build evidence `en66-supabase-build-release.log` reused after comparing all112 current runtime/schema/config files byte-for-byte to its source copy and verifying BUILD_ID; no stale runtime source. Prisma validate/generate, artifact2/2 and affected57-case unit evidence reused unchanged. Actual cloud/browser/load or fresh dependency audit NOT RUN. Final source/test/config fingerprint `36a425795c7f42c5638d3f0db013497b946cdfb8f41587d244eeea342502fb72`; evidence index `/private/tmp/en66-supabase-final-permissions-evidence.json`. All14 migration/package/next-env/overnight-prompt baseline hashes match. Exact follow-up command: same `EN66_SUPABASE_COMPAT_TEST_URL` as above + `npx vitest run tests/operations/supabase-compatibility.test.ts -t 'manual permission setup|RLS still denies|API guards'`; logs `/private/tmp/en66-supabase-resume{17,16,-typecheck,-lint}.log` (individual actual filenames: resume17, resume16, resume-typecheck, resume-lint). No cloud connection/migration/deployment performed. All six task-owned Docker containers stopped cleanly at delivery; containers/data/volumes and original services retained.
+
+### Delivery, risks and next owner steps
+
+Manual Thai runbook and source links: [Supabase→Vercel](supabase-vercel-runbook-th.md), [safe synthetic example](../.env.supabase.example). Owner must independently verify actual project/region/CA/role routing/catalog visibility/managed grants and Data API disable, then authorize manual setup/migrations/bootstrap and Vercel staging using only runtime credentials. Operators stay off Vercel. Supabase17.12 is user-reported, not queried. Real pooler prepared statements, connection budget, certificate packaging, provider logs/backups/erasure/transfers and managed-browser journeys remain unverified. Existing legal/security/public-release gates remain; do not describe this as production readiness.
+
+Changed files: `.gitignore`, `.env.supabase.example`; `src/features/server/database-target.ts`, `database-target.test.ts`, `environment.ts`, `organizer.ts`, `privacy-operations.ts`; player/organizer/health route handlers; `scripts/bootstrap-organizer.mjs`, `retention.mjs`, new `migrate-supabase.mjs`, `server-tool-loader.mjs`, `supabase-target.sql`, `supabase-permissions.sql`; `tests/operations/supabase-compatibility.test.ts`; architecture, privacy draft, mission checklist, README, this report, runbook and handoff. New files are limited to the shared identity boundary/tests, scoped manual deployment tooling/SQL and required safe example/runbook. Existing gameplay/state/models/auth/privacy operations reused. No dependency/migration/schema changes, commit/staging/branch switch/push/deploy or real database/role operations.
 
 ## Final release gate — privacy lifecycle and dependency security (2026-12-11)
 

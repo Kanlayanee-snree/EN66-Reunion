@@ -1,3 +1,4 @@
+import {assertConfiguredDatabase} from '../../../../features/server/database-target';
 import {collectionClosed,personalAccessClosed} from '../../../../features/server/privacy-operations';
 import { randomUUID } from 'node:crypto';
 import { allowRequest } from '../../../../features/server/organizer';
@@ -94,6 +95,7 @@ export async function GET(req: NextRequest, context: { params: Promise<{ path: s
   if (req.headers.get("sec-fetch-site") === "cross-site") {
     return json({ error: "forbidden" }, 403);
   }
+  try{await assertConfiguredDatabase(db(settings.dbUrl),settings);}catch{return json({error:'unavailable'},503);}
 
   const { path } = await context.params;
 
@@ -273,6 +275,7 @@ export async function POST(req: NextRequest, context: { params: Promise<{ path: 
   if (!validateWriteRequest(req, settings.origin)) {
     return json({ error: "forbidden" }, 403);
   }
+  try{await assertConfiguredDatabase(db(settings.dbUrl),settings);}catch{return json({error:'unavailable'},503);}
   const { path } = await context.params;
   try{
     if(await personalAccessClosed(db(settings.dbUrl)))return json({error:'event_closed'},410);
@@ -369,6 +372,7 @@ export async function PATCH(req: NextRequest, context: { params: Promise<{ path:
   if (!validateWriteRequest(req, settings.origin)) {
     return json({ error: "forbidden" }, 403);
   }
+  try{await assertConfiguredDatabase(db(settings.dbUrl),settings);}catch{return json({error:'unavailable'},503);}
   const { path } = await context.params;
   const length = req.headers.get("content-length");
   if (length && (!/^\d+$/.test(length) || Number(length) > maxBodyBytes)) {
