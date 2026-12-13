@@ -1,5 +1,7 @@
 # Overnight mission checklist
 
+Current deployment checkpoint: owner-verified December13 Supabase synthetic database setup below. Older setup blockers/actions are historical; latest code publication and Vercel application staging remain pending.
+
 ## Immersive visual redesign update — 2026-12-02 (`visual-polish` over `6b388a4`)
 
 - **Phase B (Unified UI & Guest Pass):** `COMPLETE` — scoped post-homepage typography/tokens, opening chat bubbles, gold-foil collectible Guest Pass with crest & filigree.
@@ -283,3 +285,22 @@ M19.2 closure (2026-12-11): PASS corrective migration013 preserving001–012 che
 
 
 Supabase resume closure: final exact-project/UUID permission SQL applied through COMMIT on localPG17.11/16.15; PASS3 focused RLS/API/manual-SQL identity checks per engine. Full destructive journeys reused, not rerun on closed fixtures. Build current runtime/source comparison112 files PASS; typecheck/lint/diff PASS. Detailed evidence/runbook order and current handoff updated. Ready for owner manual synthetic setup; cloud/production remain unverified/disabled.
+
+
+## Supabase execute recovery — 2026-12-12
+
+> Historical: cloud migration/permissions/bootstrap pending labels in this checkpoint are superseded by owner-provided December13 PASS evidence; retain original local test results.
+
+- FIXED confirmed Prisma6 root-export CLI resolution failure; focused RED/GREEN and phase-safe diagnostics, partial-history refusal and checksum verification implemented.
+- PASS63 affected regressions on macOS and Linux22.19 ARM64; actual new local PostgreSQL17 strict-TLS14-migration dry-run/execute/repeat and independent schema/ownership/constraints verification. PASS local permission preparation, typecheck/lint/schema/artifacts/build/diff;20 gated skips not claimed passed.
+- BLOCKED authorized cloud14-migration execution: no inherited DATABASE_URL, no secret/history search or remote connection. Exact owner command uses existing verified environment in Thai runbook section8. Cloud permissions/bootstrap/Vercel remain separately unauthorized, production NO-GO and previous security/legal/privacy/operational gates unchanged.
+
+
+## Owner-verified Supabase synthetic setup — 2026-12-13
+
+- PASS (OWNER-PROVIDED CLOUD EVIDENCE): managed PostgreSQL17.12 session pooler and strict TLS via Linux ARM64/Node22.19.0/Prisma6.19.3; migration exit0,14 complete/matching checksums,0 unresolved,19 correctly owned tables,9 EN66 functions.
+- PASS (OWNER-PROVIDED): permissions committed, RLS19/18 backend policies, tested API privileges denied, runtime Participant read allowed and migration-history read denied; Data API disabled and0 publication-table memberships in public/en66_private.
+- PASS (OWNER-PROVIDED): bootstrap exit0; independent SQL confirmed exactly1 synthetic-admin/admin account. Organizer login is NOT RUN.
+- SUPERSEDED: missing-agent-credential/empty-public/no-ledger blocker and next actions to migrate/apply permissions/bootstrap. Historical evidence retained; no new agent cloud test or application-test rerun.
+- NEXT: review and publish latest code via owner-authorized Git workflow; then configure Vercel SYNTHETIC staging and perform cloud verification. Transaction-pooler runtime behavior and Vercel deployment remain NOT RUN.
+- Production NO-GO unchanged: security/dependency findings, legal/privacy acceptance, backup/export erasure and retention scheduling remain open; production collection disabled. This task changes documentation only, with consistency/diff/preservation checks.
