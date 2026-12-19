@@ -7217,6 +7217,81 @@
 
 /* Desktop-only balanced alignment polish (mobile untouched) */
 @media (min-width: 1024px) {
+  .dream-screen {
+    padding-inline: clamp(1rem, 3vw, 2.25rem);
+  }
+
+  .dream-screen .dream-header {
+    width: min(100%, 1240px);
+    margin-inline: auto;
+  }
+
+  /* Compact, cohesive narrative footer aligned under narration box */
+  .dream-screen[data-presentation-mode="narrative"] .dream-shell-footer,
+  .dream-screen .dream-shell-footer {
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    width: min(calc(100% - 2rem), 680px);
+    padding-inline: 0.75rem;
+  }
+
+  /* Keep notification close to active content on Scene 1 */
+  .dream-scene-0 .planning-notification {
+    margin: 0.25rem auto 0.5rem;
+    max-width: 46rem;
+  }
+
+  /* Fit Scene 1 schedule planner + confirm CTA comfortably inside 1280x800 */
+  .dream-layout[data-scene-layout="centered"] > .dream-card[data-layer="question-card"] {
+    width: min(100%, 46rem);
+    padding: 1.15rem 1.65rem;
+    margin-inline: auto;
+  }
+
+  .dream-card .combined-schedule-planner,
+  .dream-card .combined-travel-planner {
+    gap: 0.65rem;
+  }
+
+  .dream-card .combined-schedule-planner h2,
+  .dream-card .combined-travel-planner h2 {
+    margin-bottom: 0.15rem;
+    font-size: 1.45rem;
+  }
+
+  .dream-card .combined-group-section {
+    gap: 0.42rem;
+    padding-top: 0.55rem;
+  }
+
+  .dream-card .combined-group-section .dream-options {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+    gap: 0.55rem;
+  }
+
+  /* Unified centered axis & balanced proportions for all split in-game scenes */
+  .dream-layout[data-scene-layout="split"] {
+    width: min(100%, 1240px);
+    margin-inline: auto;
+    gap: 1.5rem;
+    align-items: center;
+  }
+
+  .dream-card.is-party-designer {
+    width: min(100%, 1120px);
+    margin-inline: auto;
+    padding: 1.25rem 1.65rem;
+  }
+
+  .dream-scene-4 .dream-layout[data-scene-layout="split"],
+  .dream-scene-7 .dream-layout[data-scene-layout="split"] {
+    width: min(100%, 1240px);
+    margin-inline: auto;
+    align-items: start;
+  }
+
   .postgame-hub .persona-result-shell {
     align-items: start;
   }
