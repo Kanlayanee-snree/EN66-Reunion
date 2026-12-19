@@ -99,6 +99,7 @@ export default function OrganizerDashboard({ mode = "test" }: { mode?: string })
   const request = useCallback(async (path: string, body?: unknown) => {
     const response = await fetch("/api/organizer/" + path, {
       method: body ? "POST" : "GET",
+      credentials: "same-origin",
       headers: body ? { "Content-Type": "application/json" } : undefined,
       body: body ? JSON.stringify(body) : undefined,
       cache: "no-store",
@@ -174,7 +175,7 @@ export default function OrganizerDashboard({ mode = "test" }: { mode?: string })
 
   useEffect(() => {
     let active = true;
-    void fetch("/api/organizer/session", { cache: "no-store" })
+    void fetch("/api/organizer/session", { credentials: "same-origin", cache: "no-store" })
       .then((r) => (r.ok ? r.json() : Promise.reject()))
       .then((v) => {
         if (!active) return;
@@ -454,7 +455,7 @@ export default function OrganizerDashboard({ mode = "test" }: { mode?: string })
                 {stats ? (stats.totalRespondents !== null ? `${stats.totalRespondents} คน` : "< 5 คน") : "—"}
               </strong>
               <span className="org-kpi-hint">
-                {data?.source === "retained_snapshot" ? "สถิติถาวรหลังลบข้อมูลรายคน" : "ซ่อนจำนวนจริงหากต่ำกว่า 5 คน"}
+                {data?.source === "retained_snapshot" ? "สถิติถาวรหลังลบข้อมูลรายคน" : "แสดงทันทีตั้งแต่ผู้ตอบคนแรก"}
               </span>
             </div>
             <div className="org-kpi-card">

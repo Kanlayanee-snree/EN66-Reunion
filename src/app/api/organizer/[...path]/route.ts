@@ -43,7 +43,7 @@ async function handle(req:NextRequest,context:{params:Promise<{path:string[]}>})
    if(!user||user.disabled||!valid)return reply({error:'invalid_credentials'},401);
    const token=randomBytes(32).toString('hex');const expiresAt=new Date(Date.now()+8*3600000);
    await db.$transaction([db.organizerSession.create({data:{tokenHash:credentialHash(token),organizerId:user.id,expiresAt}}),db.organizerAudit.create({data:{actorId:user.id,action:'login'}})]);
-   const response=reply({role:user.role});response.cookies.set(cookie,token,{httpOnly:true,sameSite:'strict',secure:process.env.NODE_ENV==='production',path:'/',expires:expiresAt});return response;
+   const response=reply({role:user.role});response.cookies.set(cookie,token,{httpOnly:true,sameSite:'lax',secure:process.env.NODE_ENV==='production',path:'/',maxAge:8*3600,expires:expiresAt});return response;
   }
   const permission:OrganizerPermission=path==='draw'||path==='draw-export'||path==='draw-completion'?'draw':path==='export'?'export':path.startsWith('participants')?'participants':'analytics';
   const token=req.cookies.get(cookie)?.value??'';const actor=await resolveOrganizer(db,token,permission);
@@ -87,7 +87,7 @@ async function handle(req:NextRequest,context:{params:Promise<{path:string[]}>})
   const search=z.strictObject({page:z.coerce.number().int().min(1).max(100000).default(1),kind:z.literal('aggregate').optional()}).parse(Object.fromEntries(req.nextUrl.searchParams));
   if(path==='overview'||path==='export'){
    if(!await allowRequest(db,'organizer-query:'+actor.id,path==='export'?10:60))return reply({error:'try_later'},429);
-   const planning=await loadAnonymousPlanning(db);
+   const planning=await loadAnonymousPlanning(db,{minThreshold:1});
    const retained=Boolean(await db.anonymousSnapshot.findUnique({where:{id:'en66'},select:{id:true}}));
    if(path==='overview')return reply({...planning,source:retained?'retained_snapshot':'live_marginals'});
    await db.organizerAudit.create({data:{actorId:actor.id,action:'export:aggregate'}});

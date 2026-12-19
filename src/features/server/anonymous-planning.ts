@@ -14,7 +14,8 @@ const unsafe=(n:number,total:number)=>n>0&&(n<5||(total-n>0&&total-n<5));
  * Whole-table suppression also hides denominators: no primary/complementary residuals.
  * Custom categories require an explicit human privacy review; sample labels are not approval.
  */
-export function buildAnonymousPlanning(rows:readonly PlanningRow[],reviews:readonly ReviewedCategory[]=[]):AnonymousPlanning{
+export function buildAnonymousPlanning(rows:readonly PlanningRow[],reviews:readonly ReviewedCategory[]=[],options?:{minThreshold?:number}):AnonymousPlanning{
+ const minThreshold=options?.minThreshold??5;
  const labels=new Map(reviews.map(r=>[r.questionId+'\0'+r.original,r.label]));
  const unknown=new Set<string>();
  const normalized=rows.map(row=>Object.fromEntries(questions.map(q=>{
@@ -28,8 +29,9 @@ export function buildAnonymousPlanning(rows:readonly PlanningRow[],reviews:reado
  })) as Record<string,string[]>);
  const suppress=(t:AnonymousTable):AnonymousTable=>({...t,status:'suppressed',eligible:null,answered:null,missing:null,skipped:null,notApplicable:null,items:[]});
  const protect=(t:AnonymousTable,total:number,unreviewed=false)=>{
+  if(minThreshold<=1)return t;
   const n=t.answered??0;
-  if(total<5||unreviewed||[t.eligible!,n,t.missing!,t.skipped!,t.notApplicable!].some(v=>unsafe(v,total))||t.items.some(i=>unsafe(i.count,n)||(t.ranking&&i.rankCounts.some(v=>unsafe(v,i.count)))))return suppress(t);
+  if(total<minThreshold||unreviewed||[t.eligible!,n,t.missing!,t.skipped!,t.notApplicable!].some(v=>unsafe(v,total))||t.items.some(i=>unsafe(i.count,n)||(t.ranking&&i.rankCounts.some(v=>unsafe(v,i.count)))))return suppress(t);
   return t;
  };
  const summaries=summarizeAnswers(normalized);
@@ -42,7 +44,7 @@ export function buildAnonymousPlanning(rows:readonly PlanningRow[],reviews:reado
  };
  return {version:'m192-v1',catalogVersion,threshold:5,questions:tables,majors:distribution('majors','สาขาวิศวกรรม',rows.map(r=>r.major),new Set(provisionalMajors)),personas:distribution('personas','บุคลิกจากเกม',rows.map(r=>r.persona??'unclassified'),new Set([...personas.map(p=>p.id),'unclassified']))};
 }
-export async function loadAnonymousPlanning(db:Prisma.TransactionClient):Promise<AnonymousPlanning>{
+export async function loadAnonymousPlanning(db:Prisma.TransactionClient,options?:{minThreshold?:number}):Promise<AnonymousPlanning>{
  const snapshot=await db.anonymousSnapshot.findUnique({where:{id:'en66'}});
  if(snapshot)return snapshot.payload as unknown as AnonymousPlanning;
  const accepted=await db.acceptedResponse.findMany({select:{participant:{select:{major:true}},playthrough:{select:{state:true,score:true,scoringVersion:true}}}});
@@ -51,7 +53,7 @@ export async function loadAnonymousPlanning(db:Prisma.TransactionClient):Promise
   let score: {selectedPersonaId?:string}|null=null;
   try{score=typeof a.playthrough.score==='string'?JSON.parse(a.playthrough.score):a.playthrough.score as typeof score;}catch{/* Invalid historical scores never become arbitrary retained labels. */}
   return {scoringVersion:a.playthrough.scoringVersion,major:a.participant.major,answers:(a.playthrough.state as {answers:Record<string,string[]>}).answers,persona:score?.selectedPersonaId??null};
- }),reviews);
+ }),reviews,options);
 }
 /** Restricted review queue: unique categories only, never respondent associations or counts. */
 export async function loadCategoryReview(db:Prisma.TransactionClient){
