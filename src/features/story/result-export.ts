@@ -23,16 +23,20 @@ export function personalityExportLayout(format: ExportFormat = "4:5") {
   };
 }
 
-const EXPORT_THAI_FONT = '"Noto Sans Thai", "Sarabun", sans-serif';
+const EXPORT_DISPLAY_FONT = '"Mitr", "IBM Plex Sans Thai", "Noto Sans Thai", sans-serif';
+const EXPORT_THAI_FONT = '"IBM Plex Sans Thai", "Sarabun", "Noto Sans Thai", sans-serif';
 const EXPORT_SERIF_FONT = '"Cormorant Garamond", Georgia, serif';
 
 async function ensureExportFonts(): Promise<void> {
   if (typeof document === "undefined" || !("fonts" in document)) return;
   try {
     await Promise.allSettled([
-      document.fonts.load(`400 32px "Noto Sans Thai"`),
-      document.fonts.load(`600 32px "Noto Sans Thai"`),
-      document.fonts.load(`700 48px "Noto Sans Thai"`),
+      document.fonts.load(`500 32px "Mitr"`),
+      document.fonts.load(`600 48px "Mitr"`),
+      document.fonts.load(`400 32px "IBM Plex Sans Thai"`),
+      document.fonts.load(`500 32px "IBM Plex Sans Thai"`),
+      document.fonts.load(`600 32px "IBM Plex Sans Thai"`),
+      document.fonts.load(`700 48px "IBM Plex Sans Thai"`),
       document.fonts.load(`600 36px "Cormorant Garamond"`),
       document.fonts.load(`700 36px "Cormorant Garamond"`),
     ]);
@@ -548,7 +552,7 @@ async function renderResultImageBlob(
     const complementary = personas.find((item) => item.id === matched.compatibility.complementary.id);
 
     ctx.fillStyle = "#f6d492";
-    drawCenteredLine(ctx, lines[1], W / 2, nameY, W - 120, "bold", isStory ? 76 : 62);
+    drawCenteredLine(ctx, lines[1], W / 2, nameY, W - 120, "bold", isStory ? 78 : 64, 24, EXPORT_DISPLAY_FONT);
 
     ctx.fillStyle = "#c9b8eb";
     drawCenteredLine(
@@ -574,8 +578,10 @@ async function renderResultImageBlob(
       W / 2,
       nameY + (isStory ? 176 : 146),
       W - 130,
-      "bold",
-      isStory ? 36 : 30
+      "normal",
+      isStory ? 38 : 31,
+      20,
+      EXPORT_DISPLAY_FONT
     );
 
     // Subtle hairline divider above identity text (no heavy dark box)
@@ -593,7 +599,7 @@ async function renderResultImageBlob(
     const identityFontPx = isStory ? 32 : 25;
     const identityLineH = isStory ? 50 : 38;
     ctx.fillStyle = "#f5ecff";
-    ctx.font = `${identityFontPx}px "Noto Sans Thai", "Sarabun", sans-serif`;
+    ctx.font = `${identityFontPx}px "IBM Plex Sans Thai", "Sarabun", "Noto Sans Thai", sans-serif`;
     const wrappedIdentity = wrapThaiText(ctx, matched.coreIdentity, W - 150, isStory ? 4 : 3);
     const identityStartY = ruleY + (isStory ? 96 : 76);
     drawCenteredWrappedBlock(ctx, wrappedIdentity, W / 2, identityStartY, identityLineH);
@@ -654,7 +660,7 @@ async function renderResultImageBlob(
         ctx.fillStyle = "#cbb8eb";
         drawCenteredLine(ctx, pair.role, pair.cx, duoY + duoR + (isStory ? 34 : 24), 340, "bold", isStory ? 23 : 18);
         ctx.fillStyle = "#fff4e4";
-        drawCenteredLine(ctx, pair.item.name, pair.cx, duoY + duoR + (isStory ? 72 : 52), 360, "bold", isStory ? 29 : 22);
+        drawCenteredLine(ctx, pair.item.name, pair.cx, duoY + duoR + (isStory ? 72 : 52), 360, "normal", isStory ? 30 : 22, 16, EXPORT_DISPLAY_FONT);
       }
     }
 
@@ -861,10 +867,10 @@ export async function shareOrDownloadGuestPass(
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.fillStyle = "#f4ca83";
-  ctx.font = 'bold 30px "Noto Sans Thai", "Sarabun", sans-serif';
+  ctx.font = 'bold 30px "IBM Plex Sans Thai", "Sarabun", "Noto Sans Thai", sans-serif';
   ctx.fillText(lines[0], W / 2, 126, W - 160);
   ctx.fillStyle = "#fff0d9";
-  ctx.font = 'bold 54px "Noto Sans Thai", "Sarabun", sans-serif';
+  ctx.font = `600 56px ${EXPORT_DISPLAY_FONT}`;
   ctx.fillText(lines[1], W / 2, 184, W - 160);
 
   // Dashed ticket perforation
@@ -879,19 +885,19 @@ export async function shareOrDownloadGuestPass(
   ctx.restore();
 
   ctx.fillStyle = "#f4ca83";
-  ctx.font = 'bold 62px "Noto Sans Thai", "Sarabun", sans-serif';
+  ctx.font = `600 66px ${EXPORT_DISPLAY_FONT}`;
   ctx.fillText(lines[2], W / 2, 910, W - 160);
 
   ctx.fillStyle = "#fff0d9";
-  ctx.font = 'bold 38px "Noto Sans Thai", "Sarabun", sans-serif';
+  ctx.font = 'bold 38px "IBM Plex Sans Thai", "Sarabun", "Noto Sans Thai", sans-serif';
   ctx.fillText(lines[3], W / 2, 990, W - 160);
 
   ctx.fillStyle = "#e6d8f5";
-  ctx.font = '30px "Noto Sans Thai", "Sarabun", sans-serif';
+  ctx.font = '30px "IBM Plex Sans Thai", "Sarabun", "Noto Sans Thai", sans-serif';
   ctx.fillText(lines[4], W / 2, 1075, W - 160);
 
   ctx.fillStyle = "rgba(244, 202, 131, 0.88)";
-  ctx.font = '26px "Noto Sans Thai", "Sarabun", sans-serif';
+  ctx.font = '26px "IBM Plex Sans Thai", "Sarabun", "Noto Sans Thai", sans-serif';
   ctx.fillText(lines[5], W / 2, 1210, W - 160);
 
   const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
@@ -1040,7 +1046,7 @@ export async function renderOracleCardBlob(
 
   const titleY = isStory ? 752 : 522;
   ctx.fillStyle = "#f6d492";
-  drawCenteredLine(ctx, matched?.oracle.subtitle ?? fallbackName ?? "คำทำนายประจำคืนนี้", W / 2, titleY, W - 150, "bold", isStory ? 38 : 28);
+  drawCenteredLine(ctx, matched?.oracle.subtitle ?? fallbackName ?? "คำทำนายประจำคืนนี้", W / 2, titleY, W - 150, "normal", isStory ? 44 : 32, 20, EXPORT_DISPLAY_FONT);
 
   // Pure Fortune-Telling Sections (no boxes, no duplicate persona/companion text)
   let curY = isStory ? 842 : 590;
