@@ -847,15 +847,18 @@ export function DreamGame({
     />
     {venueActive && <VenueEnvironment choice={currentVenue} arrival={Boolean(reactionState && reactionState.advanceScene)}/>} {themeActive && <VenueEnvironment choice={data.planning.venue?.[0]}/>}<header className="dream-header"><span>{process.env.NEXT_PUBLIC_EN66_DEMO_MODE === "1" ? "EN66 · เวอร์ชันทดสอบ" : "EN66 · คืนรวมรุ่น"}</span><div className="dream-header-right">{persistenceEnabled && saveStatus !== "idle" && (<span className={`dream-sync-pill is-${saveStatus}`} data-save-status={saveStatus} role="status">{saveStatus === "saving" ? "กำลังบันทึก..." : saveStatus === "saved" ? "บันทึกแล้ว" : saveStatus === "conflict" ? (<>{saveMessage} <button type="button" className="dream-sync-action" onClick={() => void reloadLatestDraft()}>โหลดล่าสุด</button></>) : (<>{saveMessage || "บันทึกไม่สำเร็จ"} <button type="button" className="dream-sync-action" onClick={() => { if (lastUnsavedRef.current) { pendingSaveRef.current = lastUnsavedRef.current; void flushSaveQueue(); } }}>ลองใหม่</button></>)}</span>)}{!finished && <PlaybackSpeedOverlay speed={speed} onChange={setSpeed} ariaLabel="ความเร็วเรื่องราว" />}<GameMusicToggle track={musicTrack} /><span className="dream-progress-pill">{finished ? "จบฉบับทดลอง" : `${scene+1} / 10`}</span></div></header>
     <div className={`dream-layout${!finished ? " dream-layout-staged" : ""}${intro && !finished ? " dream-layout-intro" : ""}`} data-scene-layout={layoutMode}>{!finished && <SceneStage scene={scene} name={name} avatar={currentAvatar} pose={bearPose} npcId={activeNpc} npcMood={reactionState ? "cheer" : "talk"} visualState={visualState} world={sceneWorld} narrative={sceneNarrative} hideWorldProp={venueActive} hideActors={Boolean(scene === 8 || themeActive || isPartyDesignerScene || exploringZones || (!intro && (activeVisualQId === "energy" || activeVisualQId === "food" || activeVisualQId === "catering" || activeVisualQId === "drinks" || activeVisualQId === "venue" || activeVisualQId === "transport" || activeVisualQId === "transport_needs" || activeVisualQId === "area")))}>{intro && introduction}</SceneStage>}
-      {(finalizing || finalizeError) && !finished && (
+      {finalizing && !finished && !finalizeError && (
+        <section className="dream-card" data-layer="question-card" data-finalize-panel="true" role="status" aria-live="polite" style={{ textAlign: "center", paddingBlock: "1.5rem" }}>
+          <p className="dream-kicker" style={{ margin: 0 }}>กำลังเปิดหน้าสรุปผล...</p>
+        </section>
+      )}
+      {finalizeError && !finished && (
         <section className="dream-card" data-layer="question-card" data-finalize-panel="true" role="status" aria-live="polite">
-          <p className="dream-kicker">{finalizing ? "กำลังส่งคำตอบและคำนวณผล..." : "ส่งคำตอบไม่สำเร็จ"}</p>
-          <p>{finalizing ? "กำลังบันทึกคำตอบสุดท้ายลงฐานข้อมูลและคำนวณบุคลิกของคุณ" : finalizeError}</p>
-          {finalizeError && (
-            <button type="button" className="dream-next" disabled={finalizing} onClick={() => void finalizeCurrentRun()}>
-              ลองส่งคำตอบอีกครั้ง →
-            </button>
-          )}
+          <p className="dream-kicker">ส่งคำตอบไม่สำเร็จ</p>
+          <p>{finalizeError}</p>
+          <button type="button" className="dream-next" disabled={finalizing} onClick={() => void finalizeCurrentRun()}>
+            ลองส่งคำตอบอีกครั้ง →
+          </button>
         </section>
       )}
       {(!intro && !reactionState && !finalizing && !finalizeError && (finished || showEncounter || showScenario || showRelationship || (!zoneVisit && pending))) && <section className={`dream-card${isPartyDesignerScene ? " is-party-designer" : ""}`} data-layer="question-card" data-scene-theme={!finished ? sceneTheme(scene) : "postgame"} data-question-id={!intro && !showEncounter && !showScenario && !showRelationship ? pending?.id : undefined} aria-live="polite">{finished ? <PostgameHub data={data} session={session} onSessionChange={setSession} roam={roam} onRoamChange={setRoam} name={name} avatar={currentAvatar} onAvatarChange={setCurrentAvatar} onSave={handlePostgameSave} onReplay={handleReplay} authoritativeScoring={authoritativeScoring} persistenceNotice={persistenceEnabled ? `บันทึกคำตอบที่ยืนยันแล้ว (นับคำตอบล่าสุด 1 ชุดต่อผู้เล่นที่ระบบจำได้) · การเล่นไม่ใช่การยืนยันเข้าร่วมงานจริง${historyTruncated ? " · แสดงความทรงจำล่าสุด 50 รอบ" : ""}` : undefined} /> : <>

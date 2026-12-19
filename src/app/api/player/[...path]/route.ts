@@ -279,30 +279,36 @@ export async function POST(req: NextRequest, context: { params: Promise<{ path: 
   if (!validateWriteRequest(req, settings.origin)) {
     return json({ error: "forbidden" }, 403);
   }
-  try{await assertConfiguredDatabase(db(settings.dbUrl),settings);}catch{return json({error:'unavailable'},503);}
   const { path } = await context.params;
-  try{
-    if(await personalAccessClosed(db(settings.dbUrl)))return json({error:'event_closed'},410);
-    if(path.join('/')!=='draw/withdraw'&&await collectionClosed(db(settings.dbUrl),settings.mode==='production'))return json({error:'collection_closed'},409);
-  }catch{return json({error:'unavailable'},503);}
+  const routeKey = path.join("/");
   const length = req.headers.get("content-length");
   if (length && (!/^\d+$/.test(length) || Number(length) > maxBodyBytes)) {
     return json({ error: "invalid_request" }, 413);
   }
   const token = credential(req);
+  let tokenHash: string;
   try {
-    hashCredential(token);
+    tokenHash = hashCredential(token);
   } catch {
     return json({ error: "session_required" }, 401);
   }
-  if (
-    !await rateAllowed(
-      `${path.join("/") === "registration" ? "registration" : "write"}:${hashCredential(token)}`,
-      path.join("/") === "registration" ? 10 : 120,
-    )
-  ) {
-    return json({ error: "rate_limited" }, 429);
+  const prismaForGuards = db(settings.dbUrl);
+  let closedAccess: boolean;
+  let closedCollection: boolean;
+  let allowed: boolean;
+  try {
+    await assertConfiguredDatabase(prismaForGuards, settings);
+    [closedAccess, closedCollection, allowed] = await Promise.all([
+      personalAccessClosed(prismaForGuards),
+      routeKey !== "draw/withdraw" ? collectionClosed(prismaForGuards, settings.mode === "production") : Promise.resolve(false),
+      rateAllowed(`${routeKey === "registration" ? "registration" : "write"}:${tokenHash}`, routeKey === "registration" ? 10 : 120),
+    ]);
+  } catch {
+    return json({ error: "unavailable" }, 503);
   }
+  if (closedAccess) return json({ error: "event_closed" }, 410);
+  if (closedCollection) return json({ error: "collection_closed" }, 409);
+  if (!allowed) return json({ error: "rate_limited" }, 429);
   let body: unknown;
   try {
     body = await readSmallJson(req);

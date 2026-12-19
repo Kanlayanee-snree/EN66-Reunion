@@ -12,32 +12,29 @@ export async function optInLuckyDraw(
 ): Promise<{ ok: true } | { ok: false; reason: 'draw_closed' | 'already_registered' | 'duplicate_entry' }> {
  const cleanName = input.name.trim().replace(/\s+/g, ' ');
  const normName = normalizeDrawName(cleanName);
+ const participantId = await resolveSession(db, token);
+ if (!participantId) throw new Error('Unauthorized');
  return db.$transaction(async tx => {
-  const participantId = await resolveSession(tx, token);
-  if (!participantId) throw new Error('Unauthorized');
-  await tx.$queryRaw`SELECT id FROM "Participant" WHERE id=${participantId}::uuid FOR UPDATE`;
-  await tx.$executeRaw`LOCK TABLE "DrawEntry" IN EXCLUSIVE MODE`;
-  if (await tx.drawClosure.findUnique({ where: { id: 'en66' }, select: { id: true } })) {
-   return { ok: false, reason: 'draw_closed' };
-  }
+  await tx.$executeRaw`LOCK TABLE "DrawEntry" IN SHARE ROW EXCLUSIVE MODE`;
+  // Batch all three eligibility checks in parallel to minimize DB round-trips
+  const [closed, existingEntry, sameMajorDigits] = await Promise.all([
+   tx.drawClosure.findUnique({ where: { id: 'en66' }, select: { id: true } }),
+   tx.drawEntry.findUnique({ where: { participantId }, select: { participantId: true } }),
+   tx.drawEntry.findMany({ where: { major: input.major, digits: input.digits }, select: { name: true } }),
+  ]);
+  if (closed) return { ok: false, reason: 'draw_closed' };
   // Check 1: 1 session / participant = 1 Lucky Draw entry
-  if (await tx.drawEntry.findUnique({ where: { participantId }, select: { participantId: true } })) {
-   return { ok: false, reason: 'already_registered' };
-  }
+  if (existingEntry) return { ok: false, reason: 'already_registered' };
   // Check 2: prevent duplicate (name + major + last 4 digits) across different sessions/incognito
-  const sameMajorDigits = await tx.drawEntry.findMany({
-   where: { major: input.major, digits: input.digits },
-   select: { name: true },
-  });
   if (sameMajorDigits.some(row => normalizeDrawName(row.name) === normName)) {
    return { ok: false, reason: 'duplicate_entry' };
   }
-  await tx.drawEntry.create({
-   data: { participantId, name: cleanName, major: input.major, digits: input.digits },
-  });
-  await tx.participant.update({ where: { id: participantId }, data: { drawWithdrawn: false } });
+  await Promise.all([
+   tx.drawEntry.create({ data: { participantId, name: cleanName, major: input.major, digits: input.digits } }),
+   tx.participant.update({ where: { id: participantId }, data: { drawWithdrawn: false } }),
+  ]);
   return { ok: true };
- }, { isolationLevel: 'Serializable' });
+ });
 }
 export async function withdrawLuckyDraw(db:PrismaClient,token:string){
  return db.$transaction(async tx=>{

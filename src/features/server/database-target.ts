@@ -47,4 +47,19 @@ export async function assertSupabaseIdentity(db:Queryable,target:SupabaseTarget)
  const v=rows[0];
  if(rows.length!==1||!v||v.database!=='postgres'||v.role!==target.role||v.sessionRole!==target.role||v.schema!=='public'||v.projectRef!==target.projectRef||v.targetId!==target.targetId||v.environment!==target.environment||v.syntheticOnly!==target.syntheticOnly||v.owner!==target.owner||v.unsafeRole!==false||v.member!==false||(target.purpose!=='migration'&&v.ownsApplication!==false))throw new Error('Database target identity mismatch');
 }
-export async function assertConfiguredDatabase(db:Queryable,settings:{databaseTarget?:SupabaseTarget}){if(settings.databaseTarget)await assertSupabaseIdentity(db,settings.databaseTarget);}
+const IDENTITY_CACHE_TTL_MS = 60_000;
+const verifiedIdentityCache = new WeakMap<Queryable, Map<string, number>>();
+function targetCacheKey(t: SupabaseTarget) {
+ return `${t.url}|${t.purpose}|${t.environment}|${t.syntheticOnly}|${t.projectRef}|${t.targetId}|${t.role}|${t.owner}`;
+}
+export async function assertConfiguredDatabase(db:Queryable,settings:{databaseTarget?:SupabaseTarget}){
+ const target=settings.databaseTarget;
+ if(!target)return;
+ const key=targetCacheKey(target);
+ let byTarget=verifiedIdentityCache.get(db);
+ const cachedUntil=byTarget?.get(key);
+ if(cachedUntil && cachedUntil>Date.now())return;
+ await assertSupabaseIdentity(db,target);
+ if(!byTarget){byTarget=new Map();verifiedIdentityCache.set(db,byTarget);}
+ byTarget.set(key,Date.now()+IDENTITY_CACHE_TTL_MS);
+}

@@ -28,7 +28,7 @@ export function PostgameHub({data,session,onSessionChange,name,avatar,onSave,onR
   const shareRef=useRef<HTMLDivElement>(null);
   const heroAvatarRef=useRef<HTMLDivElement>(null);
   const result=deriveResult(data, session.runs[session.runs.length - 1]?.runId ?? 66, authoritativeScoring);
-  async function download(kind:ExportKind) { try {setExportError("");if(!shareRef.current) throw new Error("ไม่พบภาพสำหรับส่งออก");await downloadResultImage(shareRef.current,kind,result.personaCard.persona,exportFormat);} catch {setExportError("ไม่สามารถสร้างภาพได้ในเบราว์เซอร์นี้ คุณยังจับภาพตัวอย่างได้");} }
+  async function download(kind:ExportKind) { try {setExportError("");if(!shareRef.current) throw new Error("ไม่พบภาพสำหรับส่งออก");await downloadResultImage(shareRef.current,kind,result.personaCard.persona,exportFormat,name);} catch {setExportError("ไม่สามารถสร้างภาพได้ในเบราว์เซอร์นี้ คุณยังจับภาพตัวอย่างได้");} }
   async function handleQuickShare(format:ExportFormat, mode:"download"|"share") {
     try {
       setExportError("");
