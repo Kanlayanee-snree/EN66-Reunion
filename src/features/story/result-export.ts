@@ -736,6 +736,31 @@ export function exportGuestPassText(pass: { name: string; major: string }): stri
   ];
 }
 
+async function inlineSvgImages(svg: SVGSVGElement): Promise<SVGSVGElement> {
+  const clone = svg.cloneNode(true) as SVGSVGElement;
+  clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+  clone.setAttribute("xmlns:xlink", "http://www.w3.org/1999/xlink");
+  const images = Array.from(clone.querySelectorAll<SVGImageElement>("image"));
+  await Promise.all(
+    images.map(async (img) => {
+      const href = img.getAttribute("href") ?? img.getAttributeNS("http://www.w3.org/1999/xlink", "href");
+      if (!href || href.startsWith("data:")) return;
+      const res = await fetch(href);
+      if (!res.ok) return;
+      const blob = await res.blob();
+      const dataUrl = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result));
+        reader.onerror = () => reject(reader.error);
+        reader.readAsDataURL(blob);
+      });
+      img.setAttribute("href", dataUrl);
+      img.setAttributeNS("http://www.w3.org/1999/xlink", "href", dataUrl);
+    })
+  );
+  return clone;
+}
+
 /**
  * Renders the personalized EN66 Guest Pass PNG on canvas (excluding student-ID digits/consent/IDs),
  * shares via native Web Share API when file sharing is supported, and falls back to PNG download otherwise.
@@ -794,13 +819,14 @@ export async function shareOrDownloadGuestPass(
   const ax = Math.round((W - aw) / 2);
   const ay = 225;
   if (preparedSvg) {
-    const serialized = new XMLSerializer().serializeToString(preparedSvg);
-    const svgUrl = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(serialized)}`;
     try {
+      const inlined = await inlineSvgImages(preparedSvg);
+      const serialized = new XMLSerializer().serializeToString(inlined);
+      const svgUrl = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(serialized)}`;
       const img = await loadImage(svgUrl);
       ctx.drawImage(img, ax, ay, aw, ah);
     } catch {
-      const baseImgEl = preparedSvg.querySelector<SVGImageElement>("image");
+      const baseImgEl = preparedSvg.querySelector<SVGImageElement>(":scope > image");
       const href = baseImgEl?.getAttribute("href") ?? baseImgEl?.getAttributeNS("http://www.w3.org/1999/xlink", "href");
       if (href) {
         const img = await loadImage(href);
