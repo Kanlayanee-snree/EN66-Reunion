@@ -4,6 +4,9 @@ import { fileURLToPath } from "node:url";
 const nextConfig: NextConfig = {
   distDir: process.env.EN66_BUILD_DIST_DIR ?? ".next",
   outputFileTracingRoot: fileURLToPath(new URL(".", import.meta.url)),
+  outputFileTracingIncludes: {
+    "/api/**": ["./prisma/prod-ca-2021.crt"],
+  },
   async headers() {
     return [{source:'/:path*',headers:[
       {key:'X-Content-Type-Options',value:'nosniff'},
