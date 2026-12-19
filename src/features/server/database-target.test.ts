@@ -79,3 +79,24 @@ it('accepts Supabase production only when all fail-closed privacy, policy, and D
  await expect(assertSupabaseIdentity(query(prodRow),target!)).resolves.toBeUndefined();
  await expect(assertSupabaseIdentity(query({...prodRow,environment:'preview',syntheticOnly:true}),target!)).rejects.toThrow('Database target identity mismatch');
 });
+
+it('allows Supabase production retention operator only with explicit acknowledgement and rejects preview mismatch',async()=>{
+ const {supabaseOperatorAuthorized}=await import('./privacy-operations');
+ const prod={
+  ...fixture,
+  EN66_ENVIRONMENT:'production',
+  EN66_SYNTHETIC_DATA_ONLY:'0',
+  EN66_DATA_POLICY_VERSION:'m19.2',
+  EN66_PRODUCTION_COLLECTION_APPROVED:'1',
+  EN66_RETENTION_POLICY_APPROVED:'1',
+  EN66_PRIVACY_APPROVAL_REFERENCE:'owner-approval-ref-01',
+  EN66_PRIVACY_NOTICE_VERSION:'en66-notice-v1',
+  EN66_PRIVACY_NOTICE_TEXT:'Synthetic unit-test fixture for the production privacy notice validation gate. No real participant data is collected by this test.',
+  EN66_SUPABASE_CONNECTION_MODE:'session',
+  DATABASE_URL:`postgresql://en66_operator_stage.${ref}:synthetic@aws-0-ap-southeast-1.pooler.supabase.com:5432/postgres?schema=public&sslmode=require&sslaccept=strict`,
+ };
+ const target=supabaseTarget(prod,'retention')!;
+ expect(target).toMatchObject({environment:'production',syntheticOnly:false,purpose:'retention'});
+ expect(supabaseOperatorAuthorized({target,confirmation:target.targetId,approvalReference:'owner-approval-ref-01',explicitFlag:true})).toBe(false);
+ expect(supabaseOperatorAuthorized({target,confirmation:target.targetId,approvalReference:'owner-approval-ref-01',explicitFlag:true,acknowledgement:'DELETE_EN66_PERSONAL_DATA_AFTER_90_DAYS'})).toBe(true);
+});
