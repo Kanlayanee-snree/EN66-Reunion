@@ -24,12 +24,14 @@ type FreeTextEntry = {
 
 const TEXT_PAGE_SIZE = 5;
 
+const FREE_TEXT_IDS = new Set(["theme", "dress", "artists", "suggestions"]);
+const RETIRED_EMPTY_IDS = new Set(["partner", "extras", "priorities", "zones"]);
+
 const SECTION_FILTERS = [
   { id: "all", label: "ทั้งหมด" },
   { id: "schedule_venue", label: "วันและสถานที่", ids: ["period", "days", "venue", "area", "transport", "transport_needs"] },
-  { id: "theme_dress", label: "ธีมและชุด", ids: ["theme", "dress"] },
   { id: "food_drink", label: "อาหารและเครื่องดื่ม", ids: ["food", "drinks", "catering"] },
-  { id: "music_activity", label: "กิจกรรมและดนตรี", ids: ["energy", "genres", "performance", "artists", "table_challenge", "closing"] },
+  { id: "music_activity", label: "กิจกรรมและดนตรี", ids: ["energy", "genres", "performance", "table_challenge", "closing"] },
   { id: "budget", label: "งบประมาณ", ids: ["budget_comfort", "budget_max", "artist_premium"] },
   { id: "attendance", label: "การเข้าร่วม", ids: ["attendance", "conditions"] },
   { id: "people", label: "สาขา & Persona", ids: ["majors", "personas"] },
@@ -258,7 +260,9 @@ export default function OrganizerDashboard({ mode = "test" }: { mode?: string })
   const visibleTables = useMemo(() => {
     if (!data) return [];
     if (sectionFilter === "text") return [];
-    const allTables: AnonymousTable[] = [...data.questions, data.majors, data.personas];
+    const allTables: AnonymousTable[] = [...data.questions, data.majors, data.personas].filter(
+      (t) => !FREE_TEXT_IDS.has(t.id) && !(RETIRED_EMPTY_IDS.has(t.id) && (t.answered ?? 0) === 0),
+    );
     if (sectionFilter === "all") return allTables;
     const def = SECTION_FILTERS.find((f) => f.id === sectionFilter);
     if (!def || !("ids" in def)) return allTables;
@@ -266,15 +270,17 @@ export default function OrganizerDashboard({ mode = "test" }: { mode?: string })
     return allTables.filter((t) => allowed.has(t.id));
   }, [data, sectionFilter]);
 
-  const showFreeTextSection = sectionFilter === "all" || sectionFilter === "text" || sectionFilter === "theme_dress" || sectionFilter === "music_activity";
+  const showFreeTextSection = sectionFilter === "all" || sectionFilter === "text";
 
   const stats = useMemo(() => {
     if (!data) return null;
-    const allTables = [...data.questions, data.majors, data.personas];
-    const readyCount = allTables.filter((t) => t.status === "ok").length;
-    const suppressedCount = allTables.filter((t) => t.status === "suppressed").length;
+    const chartTables = [...data.questions, data.majors, data.personas].filter(
+      (t) => !FREE_TEXT_IDS.has(t.id) && !(RETIRED_EMPTY_IDS.has(t.id) && (t.answered ?? 0) === 0),
+    );
+    const readyCount = chartTables.filter((t) => t.status === "ok").length;
+    const suppressedCount = chartTables.filter((t) => t.status === "suppressed").length;
     const totalRespondents = data.majors.eligible ?? data.personas.eligible ?? data.questions.find((q) => q.eligible !== null)?.eligible ?? null;
-    return { readyCount, suppressedCount, totalTables: allTables.length, totalRespondents };
+    return { readyCount, suppressedCount, totalTables: chartTables.length, totalRespondents };
   }, [data]);
 
   const environmentBadge = (
