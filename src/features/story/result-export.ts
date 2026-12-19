@@ -542,7 +542,9 @@ async function renderResultImageBlob(
     kind === "personality" ? Math.round(H * 0.082) : Math.round(H * 0.11),
     W - 140,
     "bold",
-    30
+    format === "9:16" ? 32 : 28,
+    18,
+    EXPORT_SERIF_FONT
   );
 
   if (kind === "personality" && matched) {
@@ -562,7 +564,9 @@ async function renderResultImageBlob(
       nameY + (isStory ? 62 : 52),
       W - 140,
       "bold",
-      isStory ? 28 : 24
+      isStory ? 34 : 28,
+      18,
+      EXPORT_SERIF_FONT
     );
 
     // Unslop inline traits separated by soft gold dots (no pill boxes)
@@ -594,7 +598,7 @@ async function renderResultImageBlob(
     ctx.stroke();
 
     ctx.fillStyle = "#f4ca83";
-    drawCenteredLine(ctx, "ตัวตนของคุณ", W / 2, ruleY + (isStory ? 44 : 36), W - 120, "bold", isStory ? 26 : 22);
+    drawCenteredLine(ctx, "ตัวตนของคุณ", W / 2, ruleY + (isStory ? 44 : 36), W - 120, "normal", isStory ? 29 : 23, 18, EXPORT_DISPLAY_FONT);
 
     const identityFontPx = isStory ? 32 : 25;
     const identityLineH = isStory ? 50 : 38;
@@ -615,7 +619,7 @@ async function renderResultImageBlob(
       ctx.stroke();
 
       ctx.fillStyle = "#f4ca83";
-      drawCenteredLine(ctx, "คู่หูที่เข้ากับคุณ", W / 2, compRuleY + (isStory ? 42 : 30), W - 120, "bold", isStory ? 27 : 22);
+      drawCenteredLine(ctx, "คู่หูที่เข้ากับคุณ", W / 2, compRuleY + (isStory ? 42 : 30), W - 120, "normal", isStory ? 30 : 24, 18, EXPORT_DISPLAY_FONT);
 
       const sheet = await loadImage("/images/phase3/persona-portraits-v1.webp");
       const sw = sheet.naturalWidth / 4;
@@ -666,7 +670,7 @@ async function renderResultImageBlob(
 
     // Minimal editorial footer
     ctx.fillStyle = "#f4ca83";
-    drawCenteredLine(ctx, "EN66 · คืนนี้มีเรื่อง · เพื่อนคุณได้ตัวไหน?", W / 2, Math.round(H * 0.925), W - 120, "bold", isStory ? 28 : 24);
+    drawCenteredLine(ctx, "EN66 · คืนนี้มีเรื่อง · เพื่อนคุณได้ตัวไหน?", W / 2, Math.round(H * 0.925), W - 120, "normal", isStory ? 30 : 25, 18, EXPORT_DISPLAY_FONT);
     ctx.fillStyle = "#bfb0dc";
     drawCenteredLine(ctx, "ภาพจำลองเพื่อความบันเทิง · ไม่มีข้อมูลส่วนตัว", W / 2, Math.round(H * 0.955), W - 120, "normal", isStory ? 21 : 18);
   } else {
@@ -867,7 +871,7 @@ export async function shareOrDownloadGuestPass(
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.fillStyle = "#f4ca83";
-  ctx.font = 'bold 30px "IBM Plex Sans Thai", "Sarabun", "Noto Sans Thai", sans-serif';
+  ctx.font = `700 32px ${EXPORT_SERIF_FONT}`;
   ctx.fillText(lines[0], W / 2, 126, W - 160);
   ctx.fillStyle = "#fff0d9";
   ctx.font = `600 56px ${EXPORT_DISPLAY_FONT}`;
