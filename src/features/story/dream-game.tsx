@@ -828,7 +828,10 @@ export function DreamGame({
   const showSharedFooter = !finished && !zoneVisit && (intro || showPausedRecovery);
   const previewingMusicGenre = pending?.id === "genres" && !intro && !reactionState && !finished
     && !showEncounter && !showScenario && !showRelationship && !zoneVisit && !finalizing && !finalizeError;
-  const musicTrack = genrePreviewTrack(previewingMusicGenre ? selection : undefined);
+  const selectedGenreTrack = genrePreviewTrack(selection);
+  const musicTrack = previewingMusicGenre
+    ? (selection.length > 0 && selectedGenreTrack !== "ambient" ? selectedGenreTrack : null)
+    : genrePreviewTrack();
 
   if(recoveryError)return <main className="dream-screen"><section className="dream-card" role="alert"><h1>ยังโหลดความคืบหน้าไม่ได้</h1><p>ข้อมูลเดิมยังอยู่ กรุณาลองรีเฟรชอีกครั้ง</p><button type="button" onClick={()=>window.location.reload()}>ลองอีกครั้ง</button></section></main>;
   return <main className={`dream-screen dream-scene-${scene}${zoneVisit ? " dream-zone-active" : ""}${scene === 9 && intro ? " dream-poster-scene" : ""}${scene === 5 ? " dream-concert" : ""}${scene === 5 && !intro ? " dream-concert-reveal" : ""}${scene === 7 ? " dream-treasurer" : ""}${venueActive ? " m3-venue" : ""}${travelActive ? " m3-travel" : ""}${themeActive ? " m4-theme" : ""}${finished ? " dream-finished" : ""}`} data-layer="environment" data-presentation-mode={presentationMode}>

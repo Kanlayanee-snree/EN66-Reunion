@@ -4,7 +4,7 @@ import React, { createContext, useCallback, useContext, useEffect, useRef, useSt
 import { createGameSoundtrack, genrePreviewTrack } from "./game-soundtrack";
 import "./game-music.css";
 
-type Track = ReturnType<typeof genrePreviewTrack>;
+type Track = ReturnType<typeof genrePreviewTrack> | null;
 type MusicControl = {
   enabled: boolean;
   activate: (track: Track) => () => void;

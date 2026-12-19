@@ -14,8 +14,8 @@ export function personalityExportLayout(format: ExportFormat = "4:5") {
   const { height: H } = exportDimensions(format);
   if (format === "9:16") {
     return {
-      medallion: { cx: 380, cy: Math.round(H * 0.28), radius: 205, halo: 14 },
-      companion: { x: 660, y: Math.round(H * 0.28) - 135, width: 220, height: 330 },
+      medallion: { cx: 382, cy: Math.round(H * 0.286), radius: 215, halo: 14 },
+      companion: { x: 664, y: Math.round(H * 0.286) - 148, width: 226, height: 339 },
     };
   }
   return {
@@ -539,7 +539,7 @@ async function renderResultImageBlob(
       ? `EN66 · NIGHT PERSONA · NO. ${matched.oracle.romanNumeral}`
       : lines[0],
     W / 2,
-    kind === "personality" ? Math.round(H * 0.082) : Math.round(H * 0.11),
+    kind === "personality" ? Math.round(H * 0.062) : Math.round(H * 0.11),
     W - 140,
     "bold",
     format === "9:16" ? 32 : 28,
@@ -556,7 +556,7 @@ async function renderResultImageBlob(
         ctx,
         cleanPlayerName,
         W / 2,
-        isStory ? Math.round(H * 0.145) : Math.round(H * 0.165),
+        isStory ? Math.round(H * 0.12) : Math.round(H * 0.165),
         W - 140,
         "bold",
         isStory ? 72 : 56,
@@ -564,19 +564,19 @@ async function renderResultImageBlob(
         EXPORT_DISPLAY_FONT
       );
     }
-    const nameY = isStory ? Math.round(H * 0.435) : Math.round(H * 0.485);
+    const nameY = isStory ? Math.round(H * 0.456) : Math.round(H * 0.485);
     const likeMinded = personas.find((item) => item.id === matched.compatibility.likeMinded.id);
     const complementary = personas.find((item) => item.id === matched.compatibility.complementary.id);
 
     ctx.fillStyle = "#f6d492";
-    drawCenteredLine(ctx, lines[1], W / 2, nameY, W - 120, "bold", isStory ? 78 : 64, 24, EXPORT_DISPLAY_FONT);
+    drawCenteredLine(ctx, lines[1], W / 2, nameY, W - 120, "bold", isStory ? 76 : 62, 24, EXPORT_DISPLAY_FONT);
 
     ctx.fillStyle = "#c9b8eb";
     drawCenteredLine(
       ctx,
       matched.oracle.cardTitle.toUpperCase(),
       W / 2,
-      nameY + (isStory ? 62 : 52),
+      nameY + (isStory ? 68 : 52),
       W - 140,
       "bold",
       isStory ? 34 : 28,
@@ -587,7 +587,7 @@ async function renderResultImageBlob(
     // Unslop inline traits separated by soft gold dots (no pill boxes)
     const traitsLine = matched.traits.join("   ·   ");
     ctx.fillStyle = "#efe5ff";
-    drawCenteredLine(ctx, traitsLine, W / 2, nameY + (isStory ? 114 : 96), W - 120, "normal", isStory ? 29 : 25);
+    drawCenteredLine(ctx, traitsLine, W / 2, nameY + (isStory ? 128 : 96), W - 120, "normal", isStory ? 29 : 25);
 
     // Quote line directly on twilight canvas
     ctx.fillStyle = "#fff6e8";
@@ -595,7 +595,7 @@ async function renderResultImageBlob(
       ctx,
       `“${matched.quote}”`,
       W / 2,
-      nameY + (isStory ? 176 : 146),
+      nameY + (isStory ? 198 : 146),
       W - 130,
       "normal",
       isStory ? 38 : 31,
@@ -604,28 +604,28 @@ async function renderResultImageBlob(
     );
 
     // Subtle hairline divider above identity text (no heavy dark box)
-    const ruleY = nameY + (isStory ? 232 : 190);
+    const ruleY = nameY + (isStory ? 270 : 190);
     ctx.strokeStyle = "rgba(244, 202, 131, 0.34)";
     ctx.lineWidth = 1.5;
     ctx.beginPath();
-    ctx.moveTo(W * 0.34, ruleY);
-    ctx.lineTo(W * 0.66, ruleY);
+    ctx.moveTo(W * 0.30, ruleY);
+    ctx.lineTo(W * 0.70, ruleY);
     ctx.stroke();
 
     ctx.fillStyle = "#f4ca83";
-    drawCenteredLine(ctx, "ตัวตนของคุณ", W / 2, ruleY + (isStory ? 44 : 36), W - 120, "normal", isStory ? 29 : 23, 18, EXPORT_DISPLAY_FONT);
+    drawCenteredLine(ctx, "ตัวตนของคุณ", W / 2, ruleY + (isStory ? 54 : 36), W - 120, "normal", isStory ? 30 : 23, 18, EXPORT_DISPLAY_FONT);
 
     const identityFontPx = isStory ? 32 : 25;
-    const identityLineH = isStory ? 50 : 38;
+    const identityLineH = isStory ? 54 : 38;
     ctx.fillStyle = "#f5ecff";
     ctx.font = `${identityFontPx}px "IBM Plex Sans Thai", "Sarabun", "Noto Sans Thai", sans-serif`;
     const wrappedIdentity = wrapThaiText(ctx, matched.coreIdentity, W - 150, isStory ? 4 : 3);
-    const identityStartY = ruleY + (isStory ? 96 : 76);
+    const identityStartY = ruleY + (isStory ? 116 : 76);
     drawCenteredWrappedBlock(ctx, wrappedIdentity, W / 2, identityStartY, identityLineH);
 
-    // Companion duo portraits filling the lower space cleanly (no card boxes)
+    // Companion duo portraits balanced cleanly in the lower frame (no card boxes, clear gap above footer)
     if (likeMinded && complementary) {
-      const compRuleY = identityStartY + wrappedIdentity.length * identityLineH + (isStory ? 34 : 18);
+      const compRuleY = isStory ? 1340 : identityStartY + wrappedIdentity.length * identityLineH + 18;
       ctx.strokeStyle = "rgba(244, 202, 131, 0.28)";
       ctx.lineWidth = 1.5;
       ctx.beginPath();
@@ -634,14 +634,14 @@ async function renderResultImageBlob(
       ctx.stroke();
 
       ctx.fillStyle = "#f4ca83";
-      drawCenteredLine(ctx, "คู่หูที่เข้ากับคุณ", W / 2, compRuleY + (isStory ? 42 : 30), W - 120, "normal", isStory ? 30 : 24, 18, EXPORT_DISPLAY_FONT);
+      drawCenteredLine(ctx, "คู่หูที่เข้ากับคุณ", W / 2, compRuleY + (isStory ? 48 : 30), W - 120, "normal", isStory ? 30 : 24, 18, EXPORT_DISPLAY_FONT);
 
       const sheet = await loadImage("/images/phase3/persona-portraits-v1.webp");
       const sw = sheet.naturalWidth / 4;
       const sh = sheet.naturalHeight / 3;
       const inset = 6;
-      const duoR = isStory ? 84 : 52;
-      const duoY = compRuleY + (isStory ? 162 : 106);
+      const duoR = isStory ? 88 : 52;
+      const duoY = compRuleY + (isStory ? 172 : 106);
       const pairs = [
         { item: likeMinded, role: "คู่หูรู้ใจ", cx: Math.round(W * 0.30) },
         { item: complementary, role: "คู่หูเติมเต็ม", cx: Math.round(W * 0.70) },

@@ -7214,3 +7214,29 @@
   color: rgba(230, 216, 245, 0.72);
   text-align: center;
 }
+
+/* Desktop-only balanced alignment polish (mobile untouched) */
+@media (min-width: 1024px) {
+  .postgame-hub .persona-result-shell {
+    align-items: start;
+  }
+
+  .postgame-hub .persona-compat-section {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    position: sticky;
+    top: 1.5rem;
+    gap: 1.1rem;
+  }
+
+  .postgame-hub .persona-compat-grid {
+    gap: 1.1rem;
+  }
+
+  .postgame-hub .late-draw-optin,
+  .postgame-hub > p:has(a[href="/privacy"]) {
+    text-align: center;
+    margin-inline: auto;
+  }
+}

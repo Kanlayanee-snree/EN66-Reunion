@@ -79,6 +79,13 @@ describe("game background music", () => {
     await render(["ไม่เจาะจง"]);
     expect(soundtrack.play).toHaveBeenLastCalledWith("ambient");
 
+    await act(async () => root.render(
+      <GameMusicProvider>
+        <header><GameMusicToggle track={null} /></header>
+      </GameMusicProvider>,
+    ));
+    expect(soundtrack.play).toHaveBeenLastCalledWith(null);
+
     await render();
     expect(soundtrack.stop).toHaveBeenCalled();
   });

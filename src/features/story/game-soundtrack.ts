@@ -295,7 +295,11 @@ export function createGameSoundtrack() {
       noiseBuffer ??= createNoiseBuffer(context);
       if (context.state !== "running") await context.resume();
     },
-    play(track: Track) {
+    play(track: Track | null) {
+      if (track === null) {
+        stop();
+        return;
+      }
       if (!context || active?.track === track) return;
       stop();
       const audio = context;
