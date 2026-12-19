@@ -11,7 +11,7 @@ import { OpeningControlBar, PlaybackSpeedOverlay } from "../story/playback-contr
 import { GameMusicToggle } from "../story/game-music";
 import { SpeechBubble } from "../story/speech-bubble";
 import { ThaiText } from "../story/thai-text";
-import { shareOrDownloadGuestPass } from "../story/result-export";
+import { downloadGuestPass, shareOrDownloadGuestPass } from "../story/result-export";
 import { preloadAssets } from "../shared/asset-preload";
 import { resolvePreparedPose } from "../character-playground/pose-assets";
 import "../shared/en66-theme.css";
@@ -31,6 +31,7 @@ export function Phase2({ initialStage = "intro" }: { initialStage?: "intro" | "r
   const [registration, setRegistration] = useState(initialRegistration);
   const [avatar, setAvatar] = useState<AvatarConfig>(initialAvatar);
   const [passShareStatus, setPassShareStatus] = useState("");
+  const [passMenuOpen, setPassMenuOpen] = useState(false);
   const [persistence, setPersistence] = useState<LocalSession | null>(null);
   const [checkingPersistence, setCheckingPersistence] = useState(true);
   const [persistedRun, setPersistedRun] = useState<LocalRun | null>(null);
@@ -353,20 +354,63 @@ export function Phase2({ initialStage = "intro" }: { initialStage?: "intro" | "r
       <footer className="pass-footer">
         <p className="privacy">บัตรจำลอง ไม่ใช่บัตรเข้าร่วมงานจริง</p>
         <div className="phase2-actions">
-          <button
-            type="button"
-            onClick={async () => {
-              if (!passRef.current) return;
-              try {
-                const mode = await shareOrDownloadGuestPass(passRef.current, pass);
-                setPassShareStatus(mode === "shared" ? "แชร์ Guest Pass แล้ว" : "บันทึกภาพ Guest Pass แล้ว");
-              } catch {
-                setPassShareStatus("ไม่สามารถสร้างภาพ Guest Pass ได้ในขณะนี้");
-              }
-            }}
-          >
-            แชร์ / บันทึกภาพ
-          </button>
+          <div className="persona-share-dropdown" data-pass-share-dropdown="true">
+            <button
+              type="button"
+              className="persona-share-trigger"
+              aria-expanded={passMenuOpen}
+              aria-controls="guest-pass-share-menu"
+              onClick={() => setPassMenuOpen((open) => !open)}
+            >
+              <span>บันทึกภาพ / แชร์</span>
+              <svg
+                className={`persona-share-chevron${passMenuOpen ? " is-open" : ""}`}
+                width="16"
+                height="16"
+                viewBox="0 0 16 16"
+                fill="none"
+                aria-hidden="true"
+              >
+                <path d="M4 6l4 4 4-4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </button>
+            {passMenuOpen && (
+              <div id="guest-pass-share-menu" className="persona-share-menu" role="menu" aria-label="ตัวเลือกบันทึกภาพ Guest Pass">
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={async () => {
+                    if (!passRef.current) return;
+                    try {
+                      await downloadGuestPass(passRef.current, pass);
+                      setPassShareStatus("บันทึกภาพ Guest Pass แล้ว");
+                      setPassMenuOpen(false);
+                    } catch {
+                      setPassShareStatus("ไม่สามารถสร้างภาพ Guest Pass ได้ในขณะนี้");
+                    }
+                  }}
+                >
+                  บันทึกรูป Guest Pass (PNG)
+                </button>
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={async () => {
+                    if (!passRef.current) return;
+                    try {
+                      const mode = await shareOrDownloadGuestPass(passRef.current, pass);
+                      setPassShareStatus(mode === "shared" ? "แชร์ Guest Pass แล้ว" : "บันทึกภาพ Guest Pass แล้ว");
+                      setPassMenuOpen(false);
+                    } catch {
+                      setPassShareStatus("ไม่สามารถสร้างภาพ Guest Pass ได้ในขณะนี้");
+                    }
+                  }}
+                >
+                  แชร์ภาพตอนนี้
+                </button>
+              </div>
+            )}
+          </div>
           <button type="button" className="phase2-primary" onClick={() => { setPaused(false); setStage("closing"); setLine(0); }}>ต่อไป →</button>
         </div>
         {passShareStatus && <p className="privacy" role="status">{passShareStatus}</p>}

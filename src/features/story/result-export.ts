@@ -790,14 +790,10 @@ async function inlineSvgImages(svg: SVGSVGElement): Promise<SVGSVGElement> {
   return clone;
 }
 
-/**
- * Renders the personalized EN66 Guest Pass PNG on canvas (excluding student-ID digits/consent/IDs),
- * shares via native Web Share API when file sharing is supported, and falls back to PNG download otherwise.
- */
-export async function shareOrDownloadGuestPass(
+async function renderGuestPassBlob(
   root: HTMLElement,
   pass: { name: string; major: string }
-): Promise<"shared" | "downloaded"> {
+): Promise<Blob> {
   const avatar = root.querySelector<HTMLElement>(".avatar-render");
   const preparedSvg = avatar?.querySelector<SVGSVGElement>("svg.avatar-prepared-svg") ?? null;
   const base = avatar?.querySelector<HTMLImageElement>(".avatar-base") ?? null;
@@ -819,8 +815,8 @@ export async function shareOrDownloadGuestPass(
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, W, H);
 
-  const spot = ctx.createRadialGradient(W / 2, 470, 30, W / 2, 470, 440);
-  spot.addColorStop(0, "rgba(244, 202, 131, 0.28)");
+  const spot = ctx.createRadialGradient(W / 2, 515, 30, W / 2, 515, 420);
+  spot.addColorStop(0, "rgba(244, 202, 131, 0.26)");
   spot.addColorStop(1, "rgba(31, 25, 56, 0)");
   ctx.fillStyle = spot;
   ctx.fillRect(0, 0, W, H);
@@ -834,79 +830,106 @@ export async function shareOrDownloadGuestPass(
     drawStar(ctx, W * rx, H * ry, sr, "#f4ca83", sa);
   }
 
-  // Ornate ticket frame
-  ctx.strokeStyle = "#f4ca83";
-  ctx.lineWidth = 5;
-  ctx.strokeRect(46, 46, W - 92, H - 92);
-  ctx.strokeStyle = "rgba(244, 202, 131, 0.42)";
+  // Single delicate editorial hairline
+  ctx.strokeStyle = "rgba(244, 202, 131, 0.34)";
   ctx.lineWidth = 2;
-  ctx.strokeRect(64, 64, W - 128, H - 128);
+  ctx.strokeRect(48, 48, W - 96, H - 96);
 
-  // Render avatar (prepared SVG or legacy base)
-  const ah = 540;
-  const aw = Math.round(ah * (2 / 3));
-  const ax = Math.round((W - aw) / 2);
-  const ay = 225;
+  // Render avatar preserving exact natural aspect ratio (never stretched/wide!)
+  const maxW = 460;
+  const maxH = 510;
+  const stageTop = 266;
+  const drawContain = (img: HTMLImageElement, natW: number, natH: number) => {
+    const rw = natW || img.naturalWidth || 2;
+    const rh = natH || img.naturalHeight || 3;
+    const scale = Math.min(maxW / rw, maxH / rh);
+    const dw = Math.round(rw * scale);
+    const dh = Math.round(rh * scale);
+    const dx = Math.round((W - dw) / 2);
+    const dy = Math.round(stageTop + (maxH - dh));
+    ctx.drawImage(img, dx, dy, dw, dh);
+  };
   if (preparedSvg) {
+    const vbParts = (preparedSvg.getAttribute("viewBox") ?? "").split(/\s+/).map(Number);
+    const vbW = vbParts[2] || 0;
+    const vbH = vbParts[3] || 0;
     try {
       const inlined = await inlineSvgImages(preparedSvg);
       const serialized = new XMLSerializer().serializeToString(inlined);
       const svgUrl = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(serialized)}`;
       const img = await loadImage(svgUrl);
-      ctx.drawImage(img, ax, ay, aw, ah);
+      drawContain(img, vbW, vbH);
     } catch {
       const baseImgEl = preparedSvg.querySelector<SVGImageElement>(":scope > image");
       const href = baseImgEl?.getAttribute("href") ?? baseImgEl?.getAttributeNS("http://www.w3.org/1999/xlink", "href");
       if (href) {
         const img = await loadImage(href);
-        ctx.drawImage(img, ax, ay, aw, ah);
+        drawContain(img, vbW, vbH);
       }
     }
   } else if (base) {
     if (!base.complete || !base.naturalWidth) await base.decode();
-    ctx.drawImage(base, ax, ay, aw, ah);
+    drawContain(base, base.naturalWidth, base.naturalHeight);
   }
 
   await ensureExportFonts();
   const lines = exportGuestPassText(pass);
-  ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.fillStyle = "#f4ca83";
-  ctx.font = `700 32px ${EXPORT_SERIF_FONT}`;
-  ctx.fillText(lines[0], W / 2, 126, W - 160);
+  drawCenteredLine(ctx, lines[0], W / 2, 118, W - 160, "bold", 30, 18, EXPORT_SERIF_FONT);
   ctx.fillStyle = "#fff0d9";
-  ctx.font = `600 56px ${EXPORT_DISPLAY_FONT}`;
-  ctx.fillText(lines[1], W / 2, 184, W - 160);
+  drawCenteredLine(ctx, lines[1], W / 2, 192, W - 160, "normal", 60, 28, EXPORT_DISPLAY_FONT);
 
   // Dashed ticket perforation
   ctx.save();
   ctx.setLineDash([12, 10]);
-  ctx.strokeStyle = "rgba(244, 202, 131, 0.55)";
-  ctx.lineWidth = 2.5;
+  ctx.strokeStyle = "rgba(244, 202, 131, 0.48)";
+  ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.moveTo(110, 825);
-  ctx.lineTo(W - 110, 825);
+  ctx.moveTo(116, 830);
+  ctx.lineTo(W - 116, 830);
   ctx.stroke();
   ctx.restore();
 
   ctx.fillStyle = "#f4ca83";
-  ctx.font = `600 66px ${EXPORT_DISPLAY_FONT}`;
-  ctx.fillText(lines[2], W / 2, 910, W - 160);
+  drawCenteredLine(ctx, lines[2], W / 2, 916, W - 160, "normal", 68, 28, EXPORT_DISPLAY_FONT);
 
   ctx.fillStyle = "#fff0d9";
-  ctx.font = 'bold 38px "IBM Plex Sans Thai", "Sarabun", "Noto Sans Thai", sans-serif';
-  ctx.fillText(lines[3], W / 2, 990, W - 160);
+  drawCenteredLine(ctx, lines[3], W / 2, 998, W - 160, "bold", 38, 22, EXPORT_THAI_FONT);
 
   ctx.fillStyle = "#e6d8f5";
-  ctx.font = '30px "IBM Plex Sans Thai", "Sarabun", "Noto Sans Thai", sans-serif';
-  ctx.fillText(lines[4], W / 2, 1075, W - 160);
+  drawCenteredLine(ctx, lines[4], W / 2, 1080, W - 160, "normal", 29, 18, EXPORT_THAI_FONT);
 
-  ctx.fillStyle = "rgba(244, 202, 131, 0.88)";
-  ctx.font = '26px "IBM Plex Sans Thai", "Sarabun", "Noto Sans Thai", sans-serif';
-  ctx.fillText(lines[5], W / 2, 1210, W - 160);
+  ctx.fillStyle = "rgba(244, 202, 131, 0.85)";
+  drawCenteredLine(ctx, lines[5], W / 2, 1212, W - 160, "normal", 25, 16, EXPORT_THAI_FONT);
 
   const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
   if (!blob) throw new Error("ไม่สามารถสร้างไฟล์ภาพได้");
+  return blob;
+}
+
+export async function downloadGuestPass(
+  root: HTMLElement,
+  pass: { name: string; major: string }
+): Promise<void> {
+  const blob = await renderGuestPassBlob(root, pass);
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "en66-guest-pass.png";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+/**
+ * Renders the personalized EN66 Guest Pass PNG on canvas (excluding student-ID digits/consent/IDs),
+ * shares via native Web Share API when file sharing is supported, and falls back to PNG download otherwise.
+ */
+export async function shareOrDownloadGuestPass(
+  root: HTMLElement,
+  pass: { name: string; major: string }
+): Promise<"shared" | "downloaded"> {
+  const blob = await renderGuestPassBlob(root, pass);
 
   if (typeof File !== "undefined" && typeof navigator !== "undefined" && typeof navigator.share === "function") {
     const file = new File([blob], "en66-guest-pass.png", { type: "image/png" });
