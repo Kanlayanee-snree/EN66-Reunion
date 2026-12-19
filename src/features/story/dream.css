@@ -7315,3 +7315,38 @@
     margin-inline: auto;
   }
 }
+
+/* Mobile-only clean transparent top HUD bar (Desktop >= 1024px untouched) */
+@media (max-width: 767px) {
+  .dream-screen .dream-header {
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    padding-inline: 0.25rem;
+    gap: 0.4rem;
+    font-size: 0.84rem;
+  }
+
+  .dream-screen .dream-header > span:first-child {
+    white-space: nowrap;
+    flex-shrink: 0;
+    text-shadow: 0 1px 6px rgba(17, 13, 35, 0.78);
+  }
+
+  .dream-screen .dream-header-right {
+    gap: 0.35rem;
+  }
+
+  .dream-screen .dream-header .dream-sync-pill.is-saving,
+  .dream-screen .dream-header .dream-sync-pill.is-saved {
+    display: none;
+  }
+
+  .dream-screen .dream-header .dream-progress-pill {
+    padding: 0.26rem 0.58rem;
+    font-size: 0.78rem;
+  }
+}

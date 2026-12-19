@@ -232,7 +232,6 @@ async function renderResultImageBlob(
     [0.86, 0.11, 15, 0.6],
     [0.20, 0.78, 10, 0.4],
     [0.82, 0.80, 13, 0.45],
-    [0.50, 0.08, 14, 0.55],
   ]) {
     drawStar(ctx, W * rx, H * ry, sr, "#f4ca83", sa);
   }
@@ -604,7 +603,7 @@ async function renderResultImageBlob(
     );
 
     // Subtle hairline divider above identity text (no heavy dark box)
-    const ruleY = nameY + (isStory ? 270 : 190);
+    const ruleY = nameY + (isStory ? 248 : 190);
     ctx.strokeStyle = "rgba(244, 202, 131, 0.34)";
     ctx.lineWidth = 1.5;
     ctx.beginPath();
@@ -613,19 +612,23 @@ async function renderResultImageBlob(
     ctx.stroke();
 
     ctx.fillStyle = "#f4ca83";
-    drawCenteredLine(ctx, "ตัวตนของคุณ", W / 2, ruleY + (isStory ? 54 : 36), W - 120, "normal", isStory ? 30 : 23, 18, EXPORT_DISPLAY_FONT);
+    drawCenteredLine(ctx, "ตัวตนของคุณ", W / 2, ruleY + (isStory ? 46 : 36), W - 120, "normal", isStory ? 30 : 23, 18, EXPORT_DISPLAY_FONT);
 
-    const identityFontPx = isStory ? 32 : 25;
-    const identityLineH = isStory ? 54 : 38;
+    const identityFontPx = isStory ? 31 : 25;
+    const identityLineH = isStory ? 50 : 38;
     ctx.fillStyle = "#f5ecff";
     ctx.font = `${identityFontPx}px "IBM Plex Sans Thai", "Sarabun", "Noto Sans Thai", sans-serif`;
     const wrappedIdentity = wrapThaiText(ctx, matched.coreIdentity, W - 150, isStory ? 4 : 3);
-    const identityStartY = ruleY + (isStory ? 116 : 76);
+    const identityStartY = ruleY + (isStory ? 100 : 76);
     drawCenteredWrappedBlock(ctx, wrappedIdentity, W / 2, identityStartY, identityLineH);
 
-    // Companion duo portraits balanced cleanly in the lower frame (no card boxes, clear gap above footer)
+    // Companion duo portraits positioned dynamically below wrapped identity text (overlap-proof)
     if (likeMinded && complementary) {
-      const compRuleY = isStory ? 1340 : identityStartY + wrappedIdentity.length * identityLineH + 18;
+      const identityBottomY =
+        identityStartY + Math.max(0, wrappedIdentity.length - 1) * identityLineH + identityFontPx * 0.5;
+      const compRuleY = isStory
+        ? Math.max(1388, Math.round(identityBottomY + 46))
+        : identityStartY + wrappedIdentity.length * identityLineH + 18;
       ctx.strokeStyle = "rgba(244, 202, 131, 0.28)";
       ctx.lineWidth = 1.5;
       ctx.beginPath();
@@ -634,14 +637,14 @@ async function renderResultImageBlob(
       ctx.stroke();
 
       ctx.fillStyle = "#f4ca83";
-      drawCenteredLine(ctx, "คู่หูที่เข้ากับคุณ", W / 2, compRuleY + (isStory ? 48 : 30), W - 120, "normal", isStory ? 30 : 24, 18, EXPORT_DISPLAY_FONT);
+      drawCenteredLine(ctx, "คู่หูที่เข้ากับคุณ", W / 2, compRuleY + (isStory ? 44 : 30), W - 120, "normal", isStory ? 30 : 24, 18, EXPORT_DISPLAY_FONT);
 
       const sheet = await loadImage("/images/phase3/persona-portraits-v1.webp");
       const sw = sheet.naturalWidth / 4;
       const sh = sheet.naturalHeight / 3;
       const inset = 6;
-      const duoR = isStory ? 88 : 52;
-      const duoY = compRuleY + (isStory ? 172 : 106);
+      const duoR = isStory ? 80 : 52;
+      const duoY = compRuleY + (isStory ? 150 : 106);
       const pairs = [
         { item: likeMinded, role: "คู่หูรู้ใจ", cx: Math.round(W * 0.30) },
         { item: complementary, role: "คู่หูเติมเต็ม", cx: Math.round(W * 0.70) },
@@ -677,17 +680,17 @@ async function renderResultImageBlob(
           ctx.stroke();
         }
         ctx.fillStyle = "#cbb8eb";
-        drawCenteredLine(ctx, pair.role, pair.cx, duoY + duoR + (isStory ? 34 : 24), 340, "bold", isStory ? 23 : 18);
+        drawCenteredLine(ctx, pair.role, pair.cx, duoY + duoR + (isStory ? 30 : 24), 340, "bold", isStory ? 23 : 18);
         ctx.fillStyle = "#fff4e4";
-        drawCenteredLine(ctx, pair.item.name, pair.cx, duoY + duoR + (isStory ? 72 : 52), 360, "normal", isStory ? 30 : 22, 16, EXPORT_DISPLAY_FONT);
+        drawCenteredLine(ctx, pair.item.name, pair.cx, duoY + duoR + (isStory ? 64 : 52), 360, "normal", isStory ? 30 : 22, 16, EXPORT_DISPLAY_FONT);
       }
     }
 
     // Minimal editorial footer
     ctx.fillStyle = "#f4ca83";
-    drawCenteredLine(ctx, "EN66 · คืนนี้มีเรื่อง · เพื่อนคุณได้ตัวไหน?", W / 2, Math.round(H * 0.925), W - 120, "normal", isStory ? 30 : 25, 18, EXPORT_DISPLAY_FONT);
+    drawCenteredLine(ctx, "EN66 · คืนนี้มีเรื่อง · เพื่อนคุณได้ตัวไหน?", W / 2, Math.round(H * 0.935), W - 120, "normal", isStory ? 30 : 25, 18, EXPORT_DISPLAY_FONT);
     ctx.fillStyle = "#bfb0dc";
-    drawCenteredLine(ctx, "ภาพจำลองเพื่อความบันเทิง · ไม่มีข้อมูลส่วนตัว", W / 2, Math.round(H * 0.955), W - 120, "normal", isStory ? 21 : 18);
+    drawCenteredLine(ctx, "ภาพจำลองเพื่อความบันเทิง · ไม่มีข้อมูลส่วนตัว", W / 2, Math.round(H * 0.962), W - 120, "normal", isStory ? 21 : 18);
   } else {
     const textTop = Math.round(H * 0.72);
     ctx.strokeStyle = "rgba(244, 202, 131, 0.55)";
