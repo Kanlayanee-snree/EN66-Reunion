@@ -15,32 +15,66 @@ const GameMusicContext = createContext<MusicControl | null>(null);
 const ambient = genrePreviewTrack();
 
 export function GameMusicProvider({ children }: { children: ReactNode }) {
-  const [enabled, setEnabled] = useState(false);
+  // Default ON: browsers require a user gesture to resume AudioContext, so we unlock automatically on first tap/key.
+  const [enabled, setEnabled] = useState(true);
   const music = useRef<ReturnType<typeof createGameSoundtrack> | null>(null);
   const active = useRef<{ track: Track } | null>(null);
-  const requested = useRef(false);
+  const requested = useRef(true);
   const ready = useRef(false);
   const attempt = useRef(0);
 
-  const activate = useCallback((track: Track) => {
-    const control = { track };
-    active.current = control;
-    if (requested.current && ready.current) music.current?.play(track);
-    return () => {
-      if (active.current === control) active.current = null;
-      // A new game header can take over in the same commit without restarting music.
-      queueMicrotask(() => {
-        if (!active.current) music.current?.stop();
+  const tryStart = useCallback(() => {
+    if (!requested.current || ready.current) return;
+    const id = ++attempt.current;
+    music.current ??= createGameSoundtrack();
+    void music.current
+      .unlock()
+      .then(() => {
+        if (attempt.current !== id || !requested.current) return;
+        ready.current = true;
+        setEnabled(true);
+        if (active.current) music.current?.play(active.current.track);
+      })
+      .catch(() => {
+        // Browser may still block autoplay until an explicit user gesture; keep requested=true so next tap retries.
       });
-    };
   }, []);
 
-  useEffect(() => () => {
-    attempt.current += 1;
-    music.current?.dispose();
-    music.current = null;
-    ready.current = false;
-  }, []);
+  const activate = useCallback(
+    (track: Track) => {
+      const control = { track };
+      active.current = control;
+      if (requested.current && ready.current) {
+        music.current?.play(track);
+      } else if (requested.current) {
+        tryStart();
+      }
+      return () => {
+        if (active.current === control) active.current = null;
+        // A new game header can take over in the same commit without restarting music.
+        queueMicrotask(() => {
+          if (!active.current) music.current?.stop();
+        });
+      };
+    },
+    [tryStart],
+  );
+
+  useEffect(() => {
+    const onGesture = () => {
+      if (requested.current && !ready.current) tryStart();
+    };
+    window.addEventListener("pointerdown", onGesture, { passive: true });
+    window.addEventListener("keydown", onGesture, { passive: true });
+    return () => {
+      window.removeEventListener("pointerdown", onGesture);
+      window.removeEventListener("keydown", onGesture);
+      attempt.current += 1;
+      music.current?.dispose();
+      music.current = null;
+      ready.current = false;
+    };
+  }, [tryStart]);
 
   function toggle() {
     const id = ++attempt.current;
@@ -53,17 +87,20 @@ export function GameMusicProvider({ children }: { children: ReactNode }) {
 
     requested.current = true;
     music.current ??= createGameSoundtrack();
-    void music.current.unlock().then(() => {
-      if (attempt.current !== id) return;
-      ready.current = true;
-      setEnabled(true);
-      if (active.current) music.current?.play(active.current.track);
-    }).catch(() => {
-      if (attempt.current !== id) return;
-      requested.current = false;
-      ready.current = false;
-      setEnabled(false);
-    });
+    void music.current
+      .unlock()
+      .then(() => {
+        if (attempt.current !== id) return;
+        ready.current = true;
+        setEnabled(true);
+        if (active.current) music.current?.play(active.current.track);
+      })
+      .catch(() => {
+        if (attempt.current !== id) return;
+        requested.current = false;
+        ready.current = false;
+        setEnabled(false);
+      });
   }
 
   return <GameMusicContext.Provider value={{ enabled, activate, toggle }}>{children}</GameMusicContext.Provider>;

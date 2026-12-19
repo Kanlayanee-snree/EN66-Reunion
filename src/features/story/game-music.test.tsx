@@ -53,15 +53,11 @@ describe("game background music", () => {
     }
   });
 
-  it("stays muted until the speaker is used and never plays previews while muted", async () => {
+  it("defaults to ON, plays the active genre immediately after unlock, and stays silent when muted", async () => {
     await render(["ป๊อป"]);
     const speaker = container.querySelector("header button")!;
-    expect(speaker.getAttribute("aria-pressed")).toBe("false");
-    expect(soundtrack.unlock).not.toHaveBeenCalled();
-    expect(soundtrack.play).not.toHaveBeenCalled();
-
-    await act(async () => (speaker as HTMLButtonElement).click());
     expect(speaker.getAttribute("aria-pressed")).toBe("true");
+    expect(soundtrack.unlock).toHaveBeenCalled();
     expect(soundtrack.play).toHaveBeenLastCalledWith("pop");
 
     await act(async () => (speaker as HTMLButtonElement).click());
@@ -74,7 +70,6 @@ describe("game background music", () => {
 
   it("follows the latest selected genre, returns to the ambient loop, and stops outside the game", async () => {
     await render([]);
-    await act(async () => container.querySelector("button")!.click());
     expect(soundtrack.play).toHaveBeenLastCalledWith("ambient");
 
     await render(["ป๊อป", "ร็อก"]);

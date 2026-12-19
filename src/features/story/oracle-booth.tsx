@@ -4,6 +4,7 @@ import type { AvatarConfig } from "../avatar/config";
 import type { FutureResult } from "./dream";
 import { personas } from "./persona-catalog";
 import { PersonaPortrait } from "./personality-card";
+import { getOracleReading, getOracleReadings, pickNextOracleIndex } from "./oracle-readings";
 import { downloadOracleCard, shareOrDownloadOracleCard, type ExportFormat } from "./result-export";
 import { ThaiText } from "./thai-text";
 
@@ -21,17 +22,23 @@ type OracleBoothProps = {
  */
 export function OracleBooth({ personaCard, avatar, inline = true, onComplete }: OracleBoothProps) {
   const [pickedIndex, setPickedIndex] = useState<number | null>(null);
+  const [readingIndex, setReadingIndex] = useState<number>(0);
   const [shareMenuOpen, setShareMenuOpen] = useState(false);
   const [oracleSaveMessage, setOracleSaveMessage] = useState("");
+  const profile = personaCard.personaId
+    ? personas.find((item) => item.id === personaCard.personaId)
+    : undefined;
+  const totalReadings = getOracleReadings(profile?.id ?? null).length;
+  const activeReading = getOracleReading(profile?.id ?? null, readingIndex);
 
   async function handleOracleShare(format: ExportFormat, mode: "download" | "share") {
     try {
       setOracleSaveMessage("");
       if (mode === "share") {
-        const outcome = await shareOrDownloadOracleCard(profile?.id ?? null, personaCard.persona ?? null, format);
+        const outcome = await shareOrDownloadOracleCard(profile?.id ?? null, personaCard.persona ?? null, format, readingIndex);
         setOracleSaveMessage(outcome === "shared" ? "เปิดหน้าต่างแชร์เรียบร้อย" : "บันทึกรูปไพ่ดวงลงเครื่องแล้ว");
       } else {
-        await downloadOracleCard(profile?.id ?? null, personaCard.persona ?? null, format);
+        await downloadOracleCard(profile?.id ?? null, personaCard.persona ?? null, format, readingIndex);
         setOracleSaveMessage(format === "9:16" ? "บันทึกรูปไพ่ดวง IG Story (9:16) แล้ว" : "บันทึกรูปไพ่ดวงโพสต์ (4:5) แล้ว");
       }
       setShareMenuOpen(false);
@@ -39,12 +46,6 @@ export function OracleBooth({ personaCard, avatar, inline = true, onComplete }: 
       setOracleSaveMessage("ไม่สามารถสร้างภาพได้ในเบราว์เซอร์นี้ กรุณาลองอีกครั้ง");
     }
   }
-  const profile = personaCard.personaId
-    ? personas.find((item) => item.id === personaCard.personaId)
-    : undefined;
-  const luckyPartner = profile
-    ? personas.find((item) => item.id === profile.compatibility.likeMinded.id)
-    : undefined;
 
   return (
     <section
@@ -123,36 +124,23 @@ export function OracleBooth({ personaCard, avatar, inline = true, onComplete }: 
 
             <div className="oracle-fortune-grid">
               <div className="oracle-reading-item">
-                <span className="oracle-reading-label">✦ คำทำนายประจำคืน</span>
+                <span className="oracle-reading-label">✦ คำทำนายประจำคืน ({readingIndex + 1}/{totalReadings})</span>
+                <p><ThaiText text={activeReading.fortune} /></p>
+              </div>
+              <div className="oracle-reading-item">
+                <span className="oracle-reading-label">✦ ลางดีชวนลุ้นคืนนี้</span>
+                <p><ThaiText text={activeReading.nightOmen} /></p>
+              </div>
+              <div className="oracle-reading-item">
+                <span className="oracle-reading-label">✦ ภารกิจนำโชค</span>
+                <p><ThaiText text={activeReading.luckyMission} /></p>
+              </div>
+              <div className="oracle-reading-item">
+                <span className="oracle-reading-label">✦ พลังนำโชคคืนนี้</span>
                 <p>
-                  <ThaiText
-                    text={
-                      profile?.oracle.fortune ??
-                      "คืนนี้คุณจะพบจังหวะที่สบายใจและบทสนทนาดี ๆ กับเพื่อนโดยไม่ต้องฝืน"
-                    }
-                  />
+                  <ThaiText text={`สี${activeReading.color} · เลข ${activeReading.number} · ช่วงเวลา ${activeReading.hour}`} />
                 </p>
               </div>
-              {profile && (
-                <>
-                  <div className="oracle-reading-item">
-                    <span className="oracle-reading-label">✦ ลางดีชวนลุ้นคืนนี้</span>
-                    <p><ThaiText text={profile.oracle.nightOmen} /></p>
-                  </div>
-                  <div className="oracle-reading-item">
-                    <span className="oracle-reading-label">✦ ภารกิจนำโชค</span>
-                    <p><ThaiText text={profile.oracle.luckyMission} /></p>
-                  </div>
-                </>
-              )}
-              {luckyPartner && (
-                <div className="oracle-reading-item">
-                  <span className="oracle-reading-label">✦ ไพ่คู่หูนำโชค</span>
-                  <p>
-                    <ThaiText text={`${luckyPartner.oracle.cardTitle} · ${luckyPartner.name}`} />
-                  </p>
-                </div>
-              )}
             </div>
 
             <small className="persona-disclaimer">
@@ -195,6 +183,18 @@ export function OracleBooth({ personaCard, avatar, inline = true, onComplete }: 
                 </div>
               )}
             </div>
+            {totalReadings > 1 && (
+              <button
+                type="button"
+                className="oracle-back-link"
+                onClick={() => {
+                  setReadingIndex((curr) => pickNextOracleIndex(curr, totalReadings));
+                  setOracleSaveMessage("");
+                }}
+              >
+                สุ่มคำทำนายอีกครั้ง
+              </button>
+            )}
             <button
               type="button"
               className="oracle-back-link"

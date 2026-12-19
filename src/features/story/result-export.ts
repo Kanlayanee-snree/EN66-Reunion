@@ -1,4 +1,5 @@
 import type { Persona } from "./dream";
+import { getOracleReading } from "./oracle-readings";
 import { personas } from "./persona-catalog";
 
 export type ExportKind = "personality" | "poster";
@@ -928,35 +929,17 @@ export async function shareOrDownloadGuestPass(
   return "downloaded";
 }
 
-const ORACLE_LUCKY_META: Record<string, { color: string; number: string; hour: string }> = {
-  foodie: { color: "อำพันอบอุ่น", number: "08", hour: "19:30 – 20:15" },
-  music: { color: "น้ำเงินมิดไนท์", number: "21", hour: "20:45 – 21:30" },
-  social: { color: "พีชคอรัล", number: "15", hour: "19:00 – 19:45" },
-  chill: { color: "เขียวมิ้นต์หม่น", number: "04", hour: "21:15 – 22:00" },
-  adventure: { color: "แดงเบอร์กันดี", number: "99", hour: "20:00 – 20:45" },
-  creativity: { color: "ม่วงลาเวนเดอร์", number: "36", hour: "19:15 – 20:00" },
-  friendship: { color: "ทองแชมเปญ", number: "66", hour: "18:30 – 19:30" },
-  romance: { color: "ชมพูกุหลาบหม่น", number: "14", hour: "21:00 – 21:45" },
-  leadership: { color: "กรมท่าคราม", number: "01", hour: "18:15 – 19:00" },
-  sentimental: { color: "ครีมงาช้าง", number: "12", hour: "21:30 – 22:00" },
-  competitive: { color: "ส้มอิฐ", number: "77", hour: "20:15 – 21:00" },
-  wildcard: { color: "รุ้งโฮโลแกรม", number: "23", hour: "ตลอดทั้งคืน" },
-};
-
 /**
  * Pure fortune-telling editorial tarot PNG (no duplicate personality/companion copy, zero heavy boxes).
  */
 export async function renderOracleCardBlob(
   personaId: string | null | undefined,
   fallbackName: string | null = null,
-  format: ExportFormat = "9:16"
+  format: ExportFormat = "9:16",
+  readingIndex = 0
 ): Promise<Blob> {
   const matched = personaId ? personas.find((item) => item.id === personaId) : undefined;
-  const lucky = (matched ? ORACLE_LUCKY_META[matched.id] : undefined) ?? {
-    color: "ทองแชมเปญ",
-    number: "66",
-    hour: "20:00 – 21:00",
-  };
+  const lucky = getOracleReading(matched?.id ?? null, readingIndex);
   const isStory = format === "9:16";
   const { width: W, height: H } = exportDimensions(format);
 
@@ -1054,19 +1037,11 @@ export async function renderOracleCardBlob(
 
   // Pure Fortune-Telling Sections (no boxes, no duplicate persona/companion text)
   let curY = isStory ? 842 : 590;
-  const sections: { label: string; text: string; maxLines: number }[] = matched
-    ? [
-        { label: "คำทำนายประจำคืน", text: matched.oracle.fortune, maxLines: 4 },
-        { label: "ลางดีชวนลุ้นคืนนี้", text: matched.oracle.nightOmen, maxLines: 3 },
-        { label: "ภารกิจนำโชค", text: matched.oracle.luckyMission, maxLines: 3 },
-      ]
-    : [
-        {
-          label: "คำทำนายประจำคืน",
-          text: "คืนนี้จะมีจังหวะสบายใจและบทสนทนาที่ทำให้ยิ้มได้แบบไม่ทันตั้งตัว",
-          maxLines: 3,
-        },
-      ];
+  const sections: { label: string; text: string; maxLines: number }[] = [
+    { label: "คำทำนายประจำคืน", text: lucky.fortune, maxLines: 4 },
+    { label: "ลางดีชวนลุ้นคืนนี้", text: lucky.nightOmen, maxLines: 3 },
+    { label: "ภารกิจนำโชค", text: lucky.luckyMission, maxLines: 3 },
+  ];
 
   for (const sec of sections) {
     ctx.strokeStyle = "rgba(244, 202, 131, 0.26)";
@@ -1147,9 +1122,10 @@ export async function renderOracleCardBlob(
 export async function downloadOracleCard(
   personaId: string | null | undefined,
   fallbackName: string | null = null,
-  format: ExportFormat = "9:16"
+  format: ExportFormat = "9:16",
+  readingIndex = 0
 ): Promise<void> {
-  const blob = await renderOracleCardBlob(personaId, fallbackName, format);
+  const blob = await renderOracleCardBlob(personaId, fallbackName, format, readingIndex);
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;
@@ -1161,9 +1137,10 @@ export async function downloadOracleCard(
 export async function shareOrDownloadOracleCard(
   personaId: string | null | undefined,
   fallbackName: string | null = null,
-  format: ExportFormat = "9:16"
+  format: ExportFormat = "9:16",
+  readingIndex = 0
 ): Promise<"shared" | "downloaded"> {
-  const blob = await renderOracleCardBlob(personaId, fallbackName, format);
+  const blob = await renderOracleCardBlob(personaId, fallbackName, format, readingIndex);
   const filename = format === "9:16" ? "en66-oracle-story.png" : "en66-oracle.png";
   if (typeof File !== "undefined" && typeof navigator !== "undefined" && typeof navigator.share === "function") {
     const file = new File([blob], filename, { type: "image/png" });
