@@ -77,6 +77,7 @@ function toBangkokDateTimeLocal(date: Date): string {
 
 export default function OrganizerDashboard({ mode = "test" }: { mode?: string }) {
   const [role, setRole] = useState("");
+  const [checkingSession, setCheckingSession] = useState(true);
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [view, setView] = useState<"dashboard" | "draw" | "settings">("dashboard");
@@ -199,7 +200,10 @@ export default function OrganizerDashboard({ mode = "test" }: { mode?: string })
         setRole(v.role);
         setView(v.role === "draw_admin" ? "draw" : "dashboard");
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => {
+        if (active) setCheckingSession(false);
+      });
     return () => {
       active = false;
     };
@@ -278,6 +282,20 @@ export default function OrganizerDashboard({ mode = "test" }: { mode?: string })
       {mode === "production" ? "PRODUCTION · ข้อมูลจริง" : "TEST · ข้อมูลสังเคราะห์"}
     </span>
   );
+
+  if (checkingSession && !role) {
+    return (
+      <main className="organizer org-login-wrap">
+        <div className="org-login-card">
+          <div className="org-login-head">
+            <h1>EN66 · Admin Dashboard</h1>
+            {environmentBadge}
+          </div>
+          <p className="org-subtitle" role="status">กำลังตรวจสอบเซสชัน...</p>
+        </div>
+      </main>
+    );
+  }
 
   if (!role) {
     return (
