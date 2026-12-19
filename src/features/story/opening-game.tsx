@@ -74,7 +74,7 @@ export function OpeningGame() {
   return <main className={`cinema ${isChat ? "chat-active" : ""}`} data-scene-art={scene.image}>
     <div key={scene.image} className={`cinema-art art-${scene.image}`} aria-hidden="true" /><div className="cinema-shade" aria-hidden="true" />
     <header className="cinema-header">
-      <span>{process.env.NEXT_PUBLIC_EN66_DEMO_MODE === "1" ? "เวอร์ชันทดสอบ · " : "LOCAL PREVIEW · "}{scene.title}</span>
+      <span>{process.env.NEXT_PUBLIC_EN66_DEMO_MODE === "1" ? "เวอร์ชันทดสอบ · " : "EN66 · "}{scene.title}</span>
       <div className="cinema-header-actions">
         {passive && <PlaybackSpeedOverlay speed={speed} onChange={setSpeed} ariaLabel="ความเร็วการเล่น" />}
         {isChat ? (

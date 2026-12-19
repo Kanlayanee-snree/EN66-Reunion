@@ -264,7 +264,7 @@ export function Phase2({ initialStage = "intro" }: { initialStage?: "intro" | "r
 
   return <main className={`phase2 ${["dressing-intro","wardrobe","pass","closing","end"].includes(stage) ? "phase2-dressing" : "phase2-phone"}`}>
     <header className="phase2-header">
-      <span>{browserDemoMode ? "EN66 · เวอร์ชันทดสอบ ไม่บันทึกข้อมูล" : persistence ? "EN66 · LOCAL TEST DB" : "EN66 · LOCAL PREVIEW"}</span>
+      <span>{browserDemoMode ? "EN66 · เวอร์ชันทดสอบ ไม่บันทึกข้อมูล" : "EN66 · คืนนี้มีเรื่อง"}</span>
       <div className="phase2-header-actions">
         {current && <>
           <PlaybackSpeedOverlay speed={speed} onChange={setSpeed} ariaLabel="ความเร็วการเล่น" />
