@@ -89,7 +89,7 @@ describe("dream reunion model", () => {
   it("derives a provisional persona deterministically and leaves an empty game unclassified", () => {
     expect(deriveResult(initialDream()).personaCard.persona).toBeNull();
     const state=chooseZoneAction(visitZone(initialDream(),"Karaoke"),"Karaoke","นั่งฟังเพลง");
-    expect(deriveResult(state).personaCard.persona).toBe("นักร้องที่ไม่ได้รับเชิญ");
+    expect(deriveResult(state).personaCard.persona).toBe("นักร้องเดซิเบลแตก");
     expect(deriveResult(state)).toEqual(deriveResult(state));
   });
   it("explains the leading signal using an actual fictional action and excludes logistical/financial planning inputs", () => {
@@ -100,13 +100,14 @@ describe("dream reunion model", () => {
   });
   it("reaches all six approved personas from fictional actions and resolves ties in dimension order", () => {
     const fromMoment=(choice:string,scene:number)=>recordEncounter(initialDream(),choice,scene);
-    expect(deriveResult(fromMoment("ชวนเพื่อนนั่งด้วย",1)).personaCard.persona).toBe("ดาวกระจายทุกโต๊ะ");
-    expect(deriveResult(fromMoment("สำรวจต่อ",4)).personaCard.persona).toBe("ตัวเปิดประจำแก๊ง");
-    expect(deriveResult(fromMoment("ฟังเพลงต่อ",5)).personaCard.persona).toBe("นักร้องที่ไม่ได้รับเชิญ");
-    expect(deriveResult(fromMoment("อาหารก่อนเลย",2)).personaCard.persona).toBe("นักล่าบุฟเฟต์");
-    expect(deriveResult(fromMoment("นั่งพักสักครู่",4)).personaCard.persona).toBe("สายชิลแบต 1%");
+    expect(deriveResult(fromMoment("ชวนเพื่อนนั่งด้วย",1)).personaCard.persona).toBeNull();
+    expect(deriveResult(fromMoment("เข้าไปทำความรู้จักเพื่อนใหม่",2)).personaCard.persona).toBe("เอ็กโทรแว้ด");
+    expect(deriveResult(fromMoment("สำรวจต่อ",4)).personaCard.persona).toBe("ตัวเปิดโอเวอร์โหลด");
+    expect(deriveResult(fromMoment("ฟังเพลงต่อ",5)).personaCard.persona).toBe("นักร้องเดซิเบลแตก");
+    expect(deriveResult(fromMoment("อาหารก่อนเลย",2)).personaCard.persona).toBe("วิศวกรสายตัก");
+    expect(deriveResult(fromMoment("นั่งพักสักครู่",4)).personaCard.persona).toBe("อินเวอร์เตอร์");
     const creative=chooseZoneAction(visitZone(fromMoment("ถ่ายภาพขนม",3),"Photobooth"),"Photobooth","ชมภาพก่อน");
-    expect(deriveResult(creative).personaCard.persona).toBe("ครีเอเตอร์ประจำรุ่น");
+    expect(deriveResult(creative).personaCard.persona).toBe("ตากล้องไม่ยอมกิน");
     const tie=fromMoment("ร้องกับเพื่อน",4);
     expect(deriveResult(tie).personaCard.primary).toBe("social");
     expect(deriveResult(tie).personaCard.secondary).toBe("music");
@@ -321,11 +322,11 @@ describe("main story question selection", () => {
   it("allows optional preferences to be skipped without inventing answers", async () => {
     const { questionImportance, nextQuestion } = await import("./dream");
     expect(questions.filter(question=>questionImportance(question)==="essential")).toHaveLength(17);
-    expect(questionImportance(questions.find(q=>q.id==="energy")!)).toBe("optional");
+    expect(questionImportance(questions.find(q=>q.id==="energy")!)).toBe("essential");
     const state=initialDream();
-    const candidate=nextQuestion(4,state,new Set(["zones"]));
+    const candidate=nextQuestion(4,state,new Set(["energy"]));
     expect(candidate).toBeUndefined();
-    expect(nextQuestion(4,state,new Set(["zones","facilities"]))).toBeUndefined();
+    expect(nextQuestion(4,state,new Set(["energy","facilities"]))).toBeUndefined();
     expect(state.planning).toEqual({});
   });
 });
@@ -814,9 +815,9 @@ it("offers four seeded encounters per run while preserving the entrance, concert
 it('offers approved optional questions in story order while retaining the postgame-only suggestion',async()=>{
  const {nextQuestion}=await import('./dream');
  const state=initialDream();
- expect(nextQuestion(6,state,new Set())?.id).toBe('energy');
- expect(nextQuestion(6,state,new Set(['energy']))?.id).toBe('partner');
- expect(nextQuestion(6,state,new Set(['energy','partner']))).toBeUndefined();
+ expect(nextQuestion(4,state,new Set())?.id).toBe('energy');
+ expect(nextQuestion(6,state,new Set(['energy']))?.id).toBe('table_challenge');
+ expect(nextQuestion(6,state,new Set(['energy','table_challenge']))).toBeUndefined();
  expect(nextQuestion(9,{...state,planning:{attendance:['น่าจะมา'],conditions:['วันเวลา']}},new Set())).toBeUndefined();
 });
 it('projects an ineligible artist premium as not applicable rather than unanswered',()=>{
@@ -837,17 +838,17 @@ it('offers every approved story question in catalog order, honors artist eligibi
     else {const next=answerQuestion(state,question,values);expect(next,question.id).not.toBeNull();state=next!;}
    }
   }
-  expect(shown).toHaveLength(nominate?25:24);
+  expect(shown).toHaveLength(nominate?22:21);
   expect(shown.includes('artist_premium')).toBe(nominate);
   expect(shown).not.toContain('suggestions');
-  expect(planningSnapshot(state).energy).toEqual({kind:'skipped'});
+  expect(state.planning.energy).toEqual(['ภาพหมู่']);
  }
 });
-it('offers a fresh optional energy activity on each replay without copying its saved preference',async()=>{
+it('offers a fresh energy activity on each replay without copying its saved preference',async()=>{
  const {replayQuestion,startReplay}=await import('./dream');
  const replay=startReplay({...initialDream(),planning:{energy:['เต้น']}});
- expect(replayQuestion(6,false)?.id).toBe('energy');
- expect(replayQuestion(6,true)).toBeUndefined();
+ expect(replayQuestion(4,false)?.id).toBe('energy');
+ expect(replayQuestion(4,true)).toBeUndefined();
  expect(replayQuestion(5,false)).toBeUndefined();
  expect(replay.planning.energy).toEqual(['เต้น']);
 });

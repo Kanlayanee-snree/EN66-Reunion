@@ -1,6 +1,8 @@
 # Phase 0 handoff
 
-Current resume point: **owner-verified Supabase synthetic setup — 2026-12-13**, at the end of this handoff. Earlier dated blockers and migration/permissions/bootstrap next actions are historical and superseded where stated there. Production remains NO-GO.
+Current resume point: **database-free friends demo on `feat/database-free-demo` (2026-12-13)**. `main` at `673babd` is an ancestor nine commits behind the verified current source, so this dedicated branch starts at `561d685` to retain the current gameplay, Supabase guards and owner-verified staging documentation. Pre-existing `next-env.d.ts` changes and both overnight prompt files are preserved. The older Supabase resume point below remains historical. Run `npm run demo` for the isolated `.next-demo` production build on loopback port3116 (fallback3117–3120). Explicit server mode blocks database configuration even with inherited connected settings; proxy and route handlers deny API/organizer/privacy/QA paths, and the browser adapter performs no player API requests. Registration uses fictional names only and omits Lucky Draw and student-ID entry; score/replay/results use the existing in-memory V2.1 path. The demo does not retain state on refresh and is not a cloud/release gate. See the current README and Thai runbook for owner-only tunnel steps. Verification and limitations are recorded in the current task report at the end of this handoff.
+
+Previous resume point: **owner-verified Supabase synthetic setup — 2026-12-13**, at the end of this handoff. Earlier dated blockers and migration/permissions/bootstrap next actions are historical and superseded where stated there. Production remains NO-GO.
 
 ## M16.2 — Player API, Secure Browser Sessions, Frontend Integration & Real End-to-End Persistence — 2026-12-10 (`visual-polish` over `b4a0659`)
 
@@ -1310,3 +1312,317 @@ This supersedes the December12 missing-agent-credential blocker, old public0/no-
 NEXT MILESTONE: review latest code/diffs and untracked migration regression test, then publish the reviewed code using an explicitly authorized owner Git workflow. Only afterward configure Vercel SYNTHETIC staging with runtime-only credentials, strict TLS/exact HTTPS origin and existing preview/synthetic-only flags, then verify health, organizer login, transaction-pooler runtime and cloud application paths. This task grants no commit/stage/push/merge/configuration/deployment authority. Production collection remains disabled/approval flags0. Keep existing6 dependency findings/security disposition, legal/privacy acceptance, processor/log, backup/export erasure and retention-scheduler gates unchanged; production NO-GO.
 
 Updated only architecture, this handoff, master-release-readiness, mission-checklist and Thai runbook. This update's checks: documentation consistency and git diff --check; protected non-document hashes/Git state checked against task-start baseline. No application tests, credentials/cloud/database/account operations were run. Full owner evidence table and supersession rules: first December13 section in master-release-readiness.md; Thai runbook section0 describes the current state, with older setup/recovery commands retained as reference only.
+
+
+## M20 — User Feedback and Gameplay Optimization (2026-12-13)
+
+Current resume point on `feat/database-free-demo` (preserving all pre-existing uncommitted work, `.next-demo`, `next-env.d.ts`, and `tsconfig.json`). No commit, push, merge, deployment, migration, or interruption of the running demo / Cloudflare tunnel / IRMS (port 3000) was performed.
+
+### Implemented Changes
+1. **Asset Loading & Performance (`public/images/`, `next.config.ts`, `src/features/story/dream-game.tsx`):**
+   - Converted 71+ oversized PNG/JPG scene backgrounds, opening scenes, dressing room, food/catering/drinks, and NPC sprites to WebP with responsive dimensions and preserved RGBA alpha transparency (`89.64 MB -> 5.57 MB` on disk for converted assets, `93.8%` reduction), while keeping `public/images/poses/` PNGs intact for `asset-integrity.spec.ts` mask/dimension contracts.
+   - Added `Cache-Control: public, max-age=86400, stale-while-revalidate=604800` for `/images/:path*` in `next.config.ts` and selective 1-scene-ahead preloading in `DreamGame`.
+   - **Measured Results (isolated `.next-m20-verify` vs `.next-m20-baseline`):**
+     - Desktop first-play + replay wire bytes: **45.94 MB -> 4.54 MB** (`90.1%` reduction; image wire bytes **45.60 MB -> 4.20 MB**, `90.8%` reduction; replay cache hits **1 -> 21**).
+     - Throttled Mobile (1.6 Mbps, 150ms RTT) first-play: **47.05 s -> 36.41 s**, with 51 image requests completing (vs 13 at baseline) and scene backgrounds loading in **0.98–4.13 s** (vs **12.4–15.5 s**).
+2. **Schedule Selection Simplification (`src/features/story/dream-game.tsx`):**
+   - Removed redundant `CalendarSummaryVisual` notebook previews for `period` and `days` in Scene 0 while preserving questions, selected answers, navigation, planning data, and fixed `18:00–22:00` schedule.
+3. **Sticky Live Avatar Preview (`src/features/registration/phase2.css`):**
+   - Added `position: sticky` on `.wardrobe-preview` for both desktop (persistent side preview) and mobile (`max-width: 700px`, compact top sticky preview with `clamp(96px, 25vw, 128px)` bear).
+4. **Truthful Artist Selection (`src/features/story/dream-game.tsx`, `src/features/story/preference-editor.tsx`):**
+   - Removed fabricated `เพื่อน ๆ คุณสนใจสิ่งนี้` heading and `sampleRankings.artists` mock vote list in demo mode and `PreferenceEditor`. Connected mode continues to use authorized aggregate publication (`artistPopularity`) with truthful empty state when unavailable.
+5. **Consolidated Friendship Encounters (`src/features/story/dream-game.tsx`):**
+   - Consolidated main-story encounter prompts to the single Scene 2 `entrance` encounter + Scene 6 `partner` question, removing repetitive Scene 1 mandatory departure encounter, Scene 3/4/5/6 filler encounters, and duplicate Scene 6 `showRelationship` prompt while retaining `PostgameHub` `OptionalActivity` and backward-compatible `validateStory` / `shouldOfferEncounter` contracts.
+6. **Personality Scoring V2.2 (`src/features/story/persona-scoring-v2.ts`, `src/features/story/persona-catalog.ts`, `src/features/story/dream.ts`, `src/features/server/persistence.ts`):**
+   - Introduced deterministic `evaluatePersonalityV22` (`scoringVersion: "v2.2"`) shared identically by demo and connected mode while preserving `v2.0` and `v2.1` functions and stored-result compatibility (`finalResultSchema` accepts `v2.1` | `v2.2`; `scorerSourceHash` updated).
+   - Balanced evidence availability across all 12 personas and prevented structural group-absence dilution for explicit romance consent.
+   - **12,000-Run Simulation (V2.1 -> V2.2):** `foodie` 1309->1784, `music` 1226->308, `social` 1054->1834, `chill` 655->663, `adventure` 1362->872, `creativity` 733->439, `friendship` 1458->1463, `romance` 321->1432, `leadership` 666->888, `sentimental` 2377->1719, `competitive` 447->328, `wildcard` 392->270 (`0` unclassified; all 12 personas 2.25%–15.3%).
+7. **Multi-Select Convenient Meeting Areas (`src/features/story/dream.ts`, `src/features/story/story-dialogue.ts`, `src/features/story/venue-planner.tsx`, `src/features/story/dream-game.tsx`, `src/features/server/organizer-analytics.ts`):**
+   - Changed `area` to `type: "multi"` (no arbitrary max) with prompt `'ถ้าจะนัดเจอกัน คุณสะดวกเดินทางไปโซนไหนบ้าง?'`, multi-pin `AreaHighlightMap`, deduplicated respondent counting in `summarizeAnswers`, and preserved legacy single-value compatibility and scoring exclusion.
+8. **Revised Combined Budget Planning Scene (`src/features/story/dream.ts`, `src/features/story/budget-desk.tsx`, `src/features/story/party-interactions.tsx`, `src/features/story/dream-game.tsx`, `src/features/story/dream.css`):**
+   - Combined `budget_comfort` (`ราคาที่อยากจ่าย`) and `budget_max` (`ราคาสูงสุดที่ยอมจ่าย`) onto one scrollable Scene 7 page (`งานนี้เราตั้งงบกันเท่าไหร่ดี?`) with `CombinedBudgetSummary` live notebook preview, disabled incompatible options, inline invalid-range alert, single non-additive/non-commitment disclosure, and single `'ยืนยันงบประมาณและไปต่อ'` button while keeping both question IDs and answers independent.
+
+### Consolidated Verification Ledger
+- `npm test`: **PASS** (`71` passed files / `397` passed tests; `17` DB-gated integration files / `57` tests **SKIPPED** without DB). Includes `m20-scoring-v22.test.ts` and `m20-feedback.test.tsx`.
+- `npm run typecheck`: **PASS** (`0` errors).
+- `npm run lint`: **PASS** (`0` errors, `0` warnings).
+- Isolated production build (`.next-m20-verify`): **PASS**.
+- Real browser Playwright E2E (`asset-integrity.spec.ts`, `database-free-demo.spec.ts`, `m20-feedback.spec.ts` on `mobile-chrome` & `desktop-chrome` against `.next-m20-verify` on port 3126): **PASS** (`8/8`).
+- `git diff --check`: **PASS**.
+- DB-gated integration suite, connected Supabase staging, physical iPhone Safari: **NOT RUN** in this database-free M20 pass.
+
+### Safe Procedure to Switch Running Demo to New Build (Owner-Approved)
+1. Stop the currently running `npm run demo` process (e.g. `Ctrl+C` or `kill` its PID on port 3116) without touching IRMS on port 3000 or the Cloudflare tunnel target configuration.
+2. Run `npm run demo` from `/Users/pangkanlayanee/Projects/en66-reunion` — this rebuilds `.next-demo` cleanly with the M20 code and WebP assets and starts the isolated database-free server on `127.0.0.1:3116`.
+3. Verify `http://127.0.0.1:3116/` loads cleanly in a browser (and via the existing Cloudflare tunnel if active).
+
+### M20.1 — Focused Scoring & Compatibility Review (2026-12-13)
+- **Root Cause & Fix ([persona-scoring-v2.ts](file:///Users/pangkanlayanee/Projects/en66-reunion/src/features/story/persona-scoring-v2.ts)):** Removed `PERSONA_ELIGIBLE_GROUPS_V22` unequal per-persona group denominators (which had inflated 2-group `romance` by 2× and 4-group `foodie`/`social` over 5-group personas, causing `music` to drop `1,226 -> 308` and `romance` to jump `321 -> 1,432`), restored `ACTIVITY_MATRIX_V22["เต้น"]` to `{ primary: "music", secondary: "adventure" }`, and restored `dress.กาลา`, `closing.ร้องเพลงด้วยกัน`, and `closing.พักคุยกัน` balance so `music`, `creativity`, `competitive`, and `wildcard` are not suppressed. Updated `scorerSourceHash` in [persistence.ts](file:///Users/pangkanlayanee/Projects/en66-reunion/src/features/server/persistence.ts).
+- **12,000-Playthrough Simulation ([m20-scoring-v22.test.ts](file:///Users/pangkanlayanee/Projects/en66-reunion/src/features/story/m20-scoring-v22.test.ts)):**
+  - **V2.1:** `foodie` 1309, `music` 1226, `social` 1054, `chill` 655, `adventure` 1362, `creativity` 733, `friendship` 1458, `romance` 321, `leadership` 666, `sentimental` 2377, `competitive` 447, `wildcard` 392.
+  - **V2.2 (corrected):** `foodie` 1422, `music` 987, `social` 1645, `chill` 530, `adventure` 553, `creativity` 755, `friendship` 1511, `romance` 356, `leadership` 873, `sentimental` 2334, `competitive` 685, `wildcard` 349 (`0` unclassified; all 12 representative persona profiles pass, single casual romance choice does not override a strong `music` path).
+- **Historical & Compatibility Verification ([m14-2-scoring-v2.test.ts](file:///Users/pangkanlayanee/Projects/en66-reunion/src/features/story/m14-2-scoring-v2.test.ts), [m14-3-persona-and-scoring-v21.test.tsx](file:///Users/pangkanlayanee/Projects/en66-reunion/src/features/story/m14-3-persona-and-scoring-v21.test.tsx), [m20-compatibility.test.ts](file:///Users/pangkanlayanee/Projects/en66-reunion/src/features/server/m20-compatibility.test.ts)):** Verified pre-M20 `evaluatePersonalityV2` (`v2.0`) and `evaluatePersonalityV21` (`v2.1`) directly, legacy single-value vs multi-select `area` validation and analytics denominators, partial/complete budget draft restoration, and `v2.1`/`v2.2` stored-result compatibility.
+- **Documentation Whitespace:** Removed the 2 trailing blank lines at EOF in `docs/master-release-readiness.md` and `docs/mission-checklist.md`.
+- **Verification Ledger:** `npm test` **PASS** (`72` passed files / `402` passed tests; `17` DB-gated files / `57` tests **SKIPPED**), `npm run typecheck` **PASS**, `npm run lint` **PASS**, `git diff --check` **PASS**. DB-gated integration suites (`17` files on `127.0.0.1:55489`, which is not running in this environment) are **NOT RUN**.
+
+### M20.2 — Final Demo Release Verification (2026-12-13)
+- **Isolated Demo Build (`.next-m20-2-verify`, subsequently removed):** **PASS** with `EN66_DEMO_MODE=1`, `NEXT_PUBLIC_EN66_DEMO_MODE=1`, `EN66_ENABLE_QA=0`, and synthetic inherited `DATABASE_URL`, `DIRECT_DATABASE_URL`, `NEXT_PUBLIC_SUPABASE_URL`, and `NEXT_PUBLIC_SUPABASE_ANON_KEY` (restoring `next-env.d.ts` and `tsconfig.json`; `.next-demo` preserved untouched).
+- **Asset Integrity & WebP Decode Audit:** **PASS** — `155` literal `/images/` references in `src/` (`65` WebP, `0` missing on disk); Chromium decoded all `>= 65` `public/images/**/*.webp` assets (`naturalWidth > 0 && naturalHeight > 0`), `0` HTTP `>= 400` image responses during full desktop & mobile playthroughs.
+- **Desktop & Mobile Playwright E2E (`asset-integrity.spec.ts`, `database-free-demo.spec.ts`, `m20-feedback.spec.ts` on `127.0.0.1:3127` with synthetic inherited credentials):** **PASS** (`8/8` across `mobile-chrome` Pixel 5 & `desktop-chrome`). Verified sticky avatar preview, simplified Scene 0 schedule, multi-select meeting areas (select/deselect), artist truthful empty state, consolidated encounters, combined Scene 7 budget (invalid range disabled/alert + equal band valid + single `ยืนยันงบประมาณและไปต่อ`), V2.2 result card (`.persona-result-card` + `คู่หูที่เข้ากับคุณ`), valid PNG magic-header downloads (`en66-personality.png`, `en66-poster.png`), replay, `0` page/console errors, `0` API/external requests, `404` on `/api/*`, `/organizer`, `/privacy`, `/character-playground`, and empty cookies/storage/IndexedDB.
+- **Typecheck / Lint / Diff Check:** `npm run typecheck` **PASS** (`0` errors), `npm run lint` **PASS** (`0` errors, `0` warnings), `git diff --check` **PASS**.
+- **NOT RUN (by scope):** Re-running completed M20/M20.1 scoring simulations, full unit suite, performance benchmarks, DB-gated PostgreSQL integration tests, connected Supabase staging, and physical iPhone Safari.
+- **Recommendation:** **GO** for owner-executed local demo switchover (`stop port 3116 demo` → `npm run demo` → verify `http://127.0.0.1:3116/`). Production cloud collection remains **NO-GO**.
+
+## M21 — Gameplay and Questionnaire Simplification (2026-12-13)
+
+Current resume point on `feat/database-free-demo` (preserving all pre-existing uncommitted/untracked work, `.next-demo`, `next-env.d.ts`, and `tsconfig.json`; `.next-m21-verify` removed after verification). No commit, push, merge, deployment, migration, or interruption of the running demo / Cloudflare tunnel / IRMS (port 3000) was performed.
+
+### Implemented Changes
+1. **Travel Requirements Simplification ([dream-game.tsx](file:///Users/pangkanlayanee/Projects/en66-reunion/src/features/story/dream-game.tsx)):**
+   - Removed the redundant `TravelEnvironment` and `.travel-needs-strip` preview above `transport_needs` while keeping the scene background, question, options, navigation, `transport` `TravelEnvironment`, and `area` `AreaHighlightMap`.
+2. **Scene 2 Arrival Story Consolidation ([dream.ts](file:///Users/pangkanlayanee/Projects/en66-reunion/src/features/story/dream.ts), [story-dialogue.ts](file:///Users/pangkanlayanee/Projects/en66-reunion/src/features/story/story-dialogue.ts), [dream-game.tsx](file:///Users/pangkanlayanee/Projects/en66-reunion/src/features/story/dream-game.tsx)):**
+   - Rewrote Scene 2 `entrance` into a single-page arrival story with no skip button (`ข้ามเรื่องนี้` removed) and the 5 consolidated choices (`เดินเข้าไปหาแก๊งเพื่อนเก่า`, `เข้าไปทำความรู้จักเพื่อนใหม่`, `เดินไปหาคนพิเศษที่อยากเจอ`, `เดินสุ่มไปแจมสักกลุ่ม`, `ยิ้มทักทายแล้วขอเดินดูงานก่อน`), showing an immediate distinct NPC reaction on the same page. Preserved `legacyEntranceChoices` and `recordGreeting` for historical story replay/compatibility.
+3. **Scene 6 Situational Challenge ([dream.ts](file:///Users/pangkanlayanee/Projects/en66-reunion/src/features/story/dream.ts), [story-dialogue.ts](file:///Users/pangkanlayanee/Projects/en66-reunion/src/features/story/story-dialogue.ts), [dream-game.tsx](file:///Users/pangkanlayanee/Projects/en66-reunion/src/features/story/dream-game.tsx)):**
+   - Retired `partner` (`retired: true`) and added `table_challenge` titled `'ภารกิจไม่ทันตั้งตัว!'` with 6 choices (`รีบขึ้นเวทีเลย`, `ขอวางแผนเอาชนะก่อน`, `ช่วยคิดโชว์ให้ไม่เหมือนใคร`, `รับหน้าที่จัดทีมและแบ่งงาน`, `ขอเป็นกองเชียร์ตัวตึง`, `ขอนั่งดูชิล ๆ ดีกว่า`) while keeping `energy` and Energy Tickets unchanged.
+4. **Simplified Combined Budget & Illustrated Ledger Notebook ([party-interactions.tsx](file:///Users/pangkanlayanee/Projects/en66-reunion/src/features/story/party-interactions.tsx), [budget-desk.tsx](file:///Users/pangkanlayanee/Projects/en66-reunion/src/features/story/budget-desk.tsx), [dream-game.tsx](file:///Users/pangkanlayanee/Projects/en66-reunion/src/features/story/dream-game.tsx), [dream.css](file:///Users/pangkanlayanee/Projects/en66-reunion/src/features/story/dream.css)):**
+   - Removed repetitive yellow helper paragraphs (`.dream-hint`) and duplicate footnote (`.budget-non-additive`) from `CombinedBudgetPlanner`, keeping section tags (`ราคาที่อยากจ่าย`, `ราคาสูงสุดที่ยอมจ่าย`), single clear questions (`ถ้าซื้อบัตรเข้างาน คุณสบายใจที่จะจ่ายในช่วงราคาเท่าไหร่?`, `ถ้างานออกมาตรงใจมาก ๆ คุณยอมจ่ายค่าบัตรได้สูงสุดเท่าไหร่?`), disabled incompatible bands, equal-band validity, and single `'ยืนยันงบประมาณและไปต่อ'` button.
+   - Reused `BudgetDesk` (`/images/m12/treasurer-ledger.webp`) with `EN66 · สมุดบัญชี` / `สมุดจดงบของเหรัญญิก` preserved, distributing comfortable ticket price to `[data-summary-slot="comfort"]` (left page) and maximum ticket price to `[data-summary-slot="max"]` (right page) with visually dominant prices, single non-payment disclosure, crisp dark ink, and clearance from the fountain pen artwork.
+5. **Retired `extras` and `priorities` + Catalog/Analytics Compatibility ([dream.ts](file:///Users/pangkanlayanee/Projects/en66-reunion/src/features/story/dream.ts), [catalog.ts](file:///Users/pangkanlayanee/Projects/en66-reunion/src/features/contracts/catalog.ts), [organizer-analytics.ts](file:///Users/pangkanlayanee/Projects/en66-reunion/src/features/server/organizer-analytics.ts), [popularity.ts](file:///Users/pangkanlayanee/Projects/en66-reunion/src/features/server/popularity.ts), [preference-editor.tsx](file:///Users/pangkanlayanee/Projects/en66-reunion/src/features/story/preference-editor.tsx)):**
+   - **Before/After Question Counts:** `26` active -> `24` active / `27` total (`partner`, `extras`, `priorities` marked `retired: true`; `table_challenge` added; `catalogVersion = "en66-m21-24-v2"`).
+   - Finalization (`catalog.ts`) skips `retired` questions so no hidden required fields block completion. Analytics (`organizer-analytics.ts`, `popularity.ts`) treat absent retired questions and absent `table_challenge` on pre-M21 rows as `notApplicable` rather than `missing` (using `=== undefined` checks so `Object.fromEntries` keys with `undefined` values in `anonymous-planning.ts` are handled accurately).
+6. **Personality Scoring V2.3 ([persona-scoring-v2.ts](file:///Users/pangkanlayanee/Projects/en66-reunion/src/features/story/persona-scoring-v2.ts), [persona-catalog.ts](file:///Users/pangkanlayanee/Projects/en66-reunion/src/features/story/persona-catalog.ts), [persistence.ts](file:///Users/pangkanlayanee/Projects/en66-reunion/src/features/server/persistence.ts)):**
+   - Introduced `evaluatePersonalityV23` (`scoringVersion: "v2.3"`) shared identically by demo and connected mode while preserving V2.0, V2.1, and V2.2 evaluators untouched (`finalResultSchema` accepts `v2.1` | `v2.2` | `v2.3`; `scorerSourceHash = "62d79aff37f5e7fe4f5f3e233d1b26dff10d44b0e1fe848d505c56c8c3084e41"`).
+   - Retires `eventPriorities` (`weight: 0`), normalizes across 4 active groups (`33 / 20 / 25 / 22`), scores `table_challenge` and the 5 consolidated Scene 2 `entrance` choices, preserves explicit romance consent (including post-zone opt-in precedence over a single passive zone action), and keeps logistical/financial answers excluded.
+   - **12,000-Playthrough M21 Simulation ([m21-scoring-v23.test.ts](file:///Users/pangkanlayanee/Projects/en66-reunion/src/features/story/m21-scoring-v23.test.ts)):**
+     - **V2.2 (on M21 inputs):** `foodie` 129, `music` 1747, `social` 1341, `chill` 1264, `adventure` 1732, `creativity` 1751, `friendship` 884, `romance` 0, `leadership` 187, `sentimental` 1914, `competitive` 750, `wildcard` 301 (`0` unclassified).
+     - **V2.3:** `foodie` 55, `music` 456, `social` 2035, `chill` 2308, `adventure` 2294, `creativity` 828, `friendship` 1927, `romance` 156, `leadership` 194, `sentimental` 1184, `competitive` 279, `wildcard` 284 (`0` unclassified; all 12 personas reachable, max share 19.2%, all 12 M21 representative profiles pass).
+
+### Consolidated Verification Ledger
+- `npm test`: **PASS** (`74` passed files / `409` passed tests; `17` DB-gated integration files / `57` tests **SKIPPED** without PostgreSQL). Includes [m21-simplification.test.tsx](file:///Users/pangkanlayanee/Projects/en66-reunion/src/features/story/m21-simplification.test.tsx) and [m21-scoring-v23.test.ts](file:///Users/pangkanlayanee/Projects/en66-reunion/src/features/story/m21-scoring-v23.test.ts).
+- `npm run typecheck`: **PASS** (`0` errors).
+- `npm run lint`: **PASS** (`0` errors, `0` warnings).
+- Isolated production build (`.next-m21-verify` with `EN66_DEMO_MODE=1`, `EN66_ENABLE_QA=0`, synthetic inherited DB/Supabase credentials): **PASS**.
+- Real browser Playwright E2E (`asset-integrity.spec.ts`, `database-free-demo.spec.ts`, `m20-feedback.spec.ts` on `mobile-chrome` Pixel 5 & `desktop-chrome` against `.next-m21-verify` on `127.0.0.1:3128`): **PASS** (`8/8`). Verified `transport_needs` preview removal, Scene 2 `entrance` 5 choices + no skip + same-page NPC reaction, Scene 6 `table_challenge` (`ภารกิจไม่ทันตั้งตัว!`), Scene 7 `BudgetDesk` notebook + simplified `CombinedBudgetPlanner` + no `extras`/`priorities`/`partner`, downloads, replay, and zero DB/external API requests.
+- Visual Screenshot Inspection (`/tmp/en66-m21-screenshots/{transport_needs,entrance,table_challenge,budget,budget-ledger}-{mobile-chrome,desktop-chrome}.png`): **PASS** — confirmed crisp dark-ink notebook prices and non-payment disclosure clear of the fountain pen artwork on both mobile and desktop.
+- `git diff --check`: **PASS**.
+- **NOT RUN:** DB-gated PostgreSQL integration tests (`17` files; local PostgreSQL not started per safety constraints), connected Supabase staging, and physical iPhone Safari.
+
+### Compatibility & Remaining Risks
+- `foodie` (`55` / `12,000` in random M21 simulation) is the rarest random outcome because `food` and `drinks` remain excluded from personality scoring and `catering` + `Food Zone` carry `foodie`; intentional foodie profiles still resolve cleanly to `foodie`.
+- Pre-M21 stored playthroughs containing `partner`, `extras`, or `priorities` remain readable and scorable under historical V2.0–V2.2 / `notApplicable`-aware analytics, though live PostgreSQL integration tests were not executed in this database-free pass.
+
+### Safe Procedure to Switch Running Demo to New Build (Owner-Approved)
+1. Stop the currently running `npm run demo` process on port `3116` without touching IRMS on port `3000` or the Cloudflare tunnel configuration.
+2. Run `npm run demo` from `/Users/pangkanlayanee/Projects/en66-reunion` to rebuild `.next-demo` with the M21 code and start the database-free demo server on `127.0.0.1:3116`.
+3. Verify `http://127.0.0.1:3116/` loads and completes a playthrough cleanly (not production-ready; local demo only).
+
+## M22 · local demo review · 2026-12-14
+
+Current handoff supersedes the M21 active flow. See [implementation plan](m22-plan.md), [23 active questions and Party Persona V2.4](m22-party.md) and [verification, simulation, files and screenshots](m22-verification.md). Latest temporary preview http://127.0.0.1:3124/ uses an isolated production build. Existing demo on 3116 and Cloudflare were preserved. No switchover, commit, deployment or remote database work. Owner review should focus on the new tasting option, friendship and foodie distribution, optional fictional relationships and the Friend A illustration. Old drafts remain stored under their previous version. Review continuity before connected rollout. Historical counts and switchover notes above are not current approval.
+
+## M22.1 — Survey-First Gameplay, Desktop Polish and Demo Switchover (2026-12-14)
+
+Current resume point on `feat/database-free-demo` (preserving all pre-existing uncommitted/untracked work, `next-env.d.ts`, and `tsconfig.json`). No commit, push, merge, deployment, or remote database access was performed; IRMS on port `3000` and `cloudflared` (PID `14898`) were preserved untouched.
+
+### Implemented Changes
+1. **Desktop Layout Polish ([dream.css](file:///Users/pangkanlayanee/Projects/en66-reunion/src/features/story/dream.css), [phase2.css](file:///Users/pangkanlayanee/Projects/en66-reunion/src/features/registration/phase2.css)):**
+   - Added strictly desktop-scoped (`@media (min-width: 1024px)` and `>= 1600px`) layout refinements across `1280×720`–`2560×1440` while preserving M22 mobile styles:
+     - Removed excessive `margin-top: 320px` on Concert split card so stage and question sit side-by-side cleanly.
+     - Balanced Scene 4 (`Zone Map + Energy Tickets`) and Scene 7 (`BudgetDesk + CombinedBudgetPlanner`) with sticky stage previews and compact card padding so both price bands + confirm button fit comfortably.
+     - Refactored `PostgameHub` (`.persona-result-shell` 2-column showcase with stacked `.persona-compat-grid` + 4×2 `.hub-actions` grid) and widened `.wardrobe` / centered headers for ultrawide containment.
+2. **Survey-First Behavioral Polish ([story-dialogue.ts](file:///Users/pangkanlayanee/Projects/en66-reunion/src/features/story/story-dialogue.ts), [zone-flow.ts](file:///Users/pangkanlayanee/Projects/en66-reunion/src/features/story/zone-flow.ts)):**
+   - Preserved all `23` active questions (`en66-m22-23-v1`), options, custom inputs, rankings, and flow without adding mandatory screens; enriched concrete party dialogue in `table_challenge`, `closing`, and `Photobooth`/`Karaoke`/`Dance Floor` zone closures.
+3. **Personality Scoring V2.5 ([persona-scoring-v2.ts](file:///Users/pangkanlayanee/Projects/en66-reunion/src/features/story/persona-scoring-v2.ts), [persona-catalog.ts](file:///Users/pangkanlayanee/Projects/en66-reunion/src/features/story/persona-catalog.ts), [dream.ts](file:///Users/pangkanlayanee/Projects/en66-reunion/src/features/story/dream.ts), [persistence.ts](file:///Users/pangkanlayanee/Projects/en66-reunion/src/features/server/persistence.ts)):**
+   - Introduced deterministic `evaluatePersonalityV25` (`scoringVersion: "v2.5"`; `scorerSourceHash = "387ce9055fb04367a658e81f4411d4431ea4a8b40290a9357320153211135471"`) with within-group diminishing returns (`1.0× / 0.5× / 0.25×`), cross-situation consistency bonus (`+0.35 * (groupCount - 1)` for `groupCount >= 2`), and balanced evidence for `foodie`, `social`, and `sentimental` while preserving V2.0–V2.4, explicit romance consent, and non-behavioral survey exclusions.
+   - **12,000-Playthrough Paired Simulation ([m22-1-scoring-v25.test.ts](file:///Users/pangkanlayanee/Projects/en66-reunion/src/features/story/m22-1-scoring-v25.test.ts)):**
+     - **V2.4:** `foodie` 109, `music` 863, `social` 353, `chill` 2665, `adventure` 1876, `creativity` 774, `friendship` 3341, `romance` 220, `leadership` 256, `sentimental` 340, `competitive` 748, `wildcard` 455 (`0` unclassified).
+     - **V2.5:** `foodie` 245, `music` 1174, `social` 519, `chill` 2063, `adventure` 1971, `creativity` 622, `friendship` 2566, `romance` 197, `leadership` 289, `sentimental` 1119, `competitive` 881, `wildcard` 354 (`0` unclassified; all 12 personas `1.64%–21.38%`, all 12 representative profiles pass).
+4. **Authorized Local Demo Switchover (`127.0.0.1:3116`):**
+   - Backed up prior `.next-demo` to `/tmp/en66-m22-1-rollback/.next-demo-bak`, built verified `.next-demo`, and started EN66 demo bound to `127.0.0.1:3116` (PID `77169`, log `/tmp/en66-demo-3116.log`).
+   - Verified HTTP 200 on `/` and WebP assets, `404` on `/api/player/session`, `/api/organizer/session`, `/api/health?check=ready`, `/organizer`, `/privacy`, `/character-playground`, IRMS untouched on `3000`, and `cloudflared` (PID `14898`) running.
+
+### Verification Ledger
+- `npm test`: **PASS** (`76` passed files / `421` passed tests; `17` DB-gated files / `57` tests skipped when run without DB).
+- Isolated PostgreSQL 18.3 integration suite (`127.0.0.1:55489`, `/tmp/en66-m22-1-pg`, subsequently stopped and removed): **PASS** (`9/9` active server integration files / `19/19` tests across `persistence`, `local-registration`, `organizer`, `player-api`, `preference-regression`, `event-lifecycle`, `organizer-analytics`, `popularity`, `privacy-operations`; `m192-privacy.integration.test.ts` skipped).
+- `npm run typecheck`: **PASS** (`0` errors).
+- `npm run lint`: **PASS** (`0` errors, `0` warnings).
+- Playwright E2E (`asset-integrity.spec.ts`, `database-free-demo.spec.ts`, `m20-feedback.spec.ts` on `mobile-chrome` & `desktop-chrome` against isolated `.next-m22-1-verify` on `3129`, and `database-free-demo.spec.ts` + `m20-feedback.spec.ts` against live `.next-demo` on `3116`): **PASS**.
+- `git diff --check`: **PASS**.
+- **NOT RUN:** Connected Supabase staging, Vercel deployment, physical mobile devices, and live public `trycloudflare.com` URL check (tunnel URL not exposed in `cloudflared` process args).
+
+## M22.2 — Network and Asset Loading Optimization (2026-12-14)
+
+Current resume point on `feat/database-free-demo` (preserving all pre-existing uncommitted/untracked work, `next-env.d.ts`, `tsconfig.json`, 23 active questions, Persona V2.5, IRMS on port `3000`, and `cloudflared` PID `57836`). Live database-free demo on `127.0.0.1:3116` (PID `92974`) and `https://pointer-diverse-equations-learners.trycloudflare.com` verified.
+
+### Measured Root Cause
+- **Quick Tunnel Edge Behavior (`cf-cache-status: DYNAMIC`):** `*.trycloudflare.com` does not edge-cache static assets, so every cold-cache asset pays origin-through-tunnel TTFB (`~119–808 ms` depending on concurrency/latency). `/images/*` already sends `Cache-Control: public, max-age=86400, stale-while-revalidate=604800`, so warm replay already transfers `0 KB` with `0` HTTP 304s.
+- **Application Bottlenecks Found:**
+  1. Late discovery of homepage hero (`prom-scene-*.webp`) via CSS background rules.
+  2. `dream-game.tsx` preloaded only `sceneCompositionConfig[scene + 1]?.backgroundImage`, leaving NPCs, Zone Map (`floorplan-v1.webp`), food/catering, budget ledger, and outfit switches unpreloaded until render.
+  3. `exploration-map.tsx` served `floorplan-v1.webp` through `/_next/image` (causing `735 ms` TTFB WebP→JPEG re-encoding over tunnel).
+  4. `prepared-character.tsx` unconditionally rendered `<mask><image href={asset.furMask} /></mask>` even when `config.fur === "light"`, fetching unused PNG masks (`~9–11 KB` + `~418 ms` TTFB each).
+
+### Targeted Changes
+- [asset-preload.ts](file:///Users/pangkanlayanee/Projects/en66-reunion/src/features/shared/asset-preload.ts) & [asset-preload.test.ts](file:///Users/pangkanlayanee/Projects/en66-reunion/src/features/shared/asset-preload.test.ts): Added bounded, deduplicated idle-scheduled progressive preloader (`maxConcurrent: 2` mobile / `3` desktop), cancellation on scene skip, and `Save-Data` / `2g` opt-out.
+- [prepared-character.tsx](file:///Users/pangkanlayanee/Projects/en66-reunion/src/features/character-playground/prepared-character.tsx): Skip `<mask>` and `furMask` fetch when `config.fur === "light"`; add `decoding="async"` on `PreparedNpcCharacter`.
+- [exploration-map.tsx](file:///Users/pangkanlayanee/Projects/en66-reunion/src/features/story/exploration-map.tsx): Add `unoptimized` and `fetchPriority="high"` to `floorplan-v1.webp`.
+- [layout.tsx](file:///Users/pangkanlayanee/Projects/en66-reunion/src/app/layout.tsx): Add responsive `<link rel="preload" as="image">` for `/images/prom-scene-mobile.webp` (`max-width: 600px`) and `/images/prom-scene-desktop.webp` (`min-width: 601px`).
+- [opening-game.tsx](file:///Users/pangkanlayanee/Projects/en66-reunion/src/features/story/opening-game.tsx), [phase2.tsx](file:///Users/pangkanlayanee/Projects/en66-reunion/src/features/registration/phase2.tsx), [dream-game.tsx](file:///Users/pangkanlayanee/Projects/en66-reunion/src/features/story/dream-game.tsx): Wire bounded progressive preloading for next opening beat, wardrobe outfit sprites, and next-scene assets (`buildScenePreloadUrls`).
+
+### Comparable Before / After Metrics (Playwright + CDP)
+|Profile|Homepage Total (Before → After)|Play1 Median Scene Wait (Before → After)|Replay Median / Transfer|
+|---|---|---|---|
+|`localhost-desktop`|`116 ms` → `104 ms`|`10 ms` → `3 ms` (`-70.0%`)|`1 ms` / `0 KB`|
+|`localhost-mobile-throttled` (1.6 Mbps, 150 ms RTT)|`1,423 ms` → `1,412 ms`|`420 ms` → `3 ms` (`-99.3%`)|`1 ms` / `0 KB`|
+|`tunnel-desktop`|`1,785 ms` → `1,402 ms` (`-21.5%`)|`292 ms` → `11 ms` (`-96.2%`)|`1 ms` / `0 KB`|
+|`tunnel-mobile` (Pixel 5)|`785 ms` → `698 ms` (`-11.1%`)|`128 ms` → `14 ms` (`-89.1%`)|`1 ms` / `0 KB`|
+
+- **Wardrobe:** Requests dropped `17 → 11` (`1,803 KB → 1,750 KB`) by skipping unused `furMask` on `light` fur; outfit-switch wait on `tunnel-mobile` dropped from `146–214 ms` to `27–34 ms` on preloaded outfits (`ชุดราตรี`, `ชุดสุดหล่อ`, `ชุดสุดสวย`).
+
+### Verification Ledger
+- `npm test`: **PASS** (`77` passed files / `425` passed tests; `17` DB-gated files / `57` tests skipped without PG).
+- `npm run typecheck`: **PASS** (`0` errors).
+- `npm run lint`: **PASS** (`0` errors, `0` warnings).
+- `git diff --check`: **PASS**.
+- Isolated `.next-m22-2-verify` (port `3130`, deleted after check) + Playwright E2E (`asset-integrity.spec.ts`, `database-free-demo.spec.ts`, `m20-feedback.spec.ts` on `mobile-chrome` & `desktop-chrome`): **PASS** (`8/8`).
+- Live switchover on `127.0.0.1:3116` (rollback backup at `/tmp/en66-m22-2-rollback/.next-demo-bak`) + `https://pointer-diverse-equations-learners.trycloudflare.com`: **PASS** (HTTP `200` on `/` and images; HTTP `404` on `/api/*`, `/organizer`, `/privacy`, `/character-playground`; IRMS `3000` and `cloudflared` PID `57836` untouched).
+- **NOT RUN:** Physical mobile devices, connected Supabase staging, Vercel deployment.
+
+## Opening Cinematic Layout and Interaction Polish (2026-12-14)
+
+Scoped to `/preview` ([opening-game.tsx](file:///Users/pangkanlayanee/Projects/en66-reunion/src/features/story/opening-game.tsx), [opening.css](file:///Users/pangkanlayanee/Projects/en66-reunion/src/features/story/opening.css), [cinematic.ts](file:///Users/pangkanlayanee/Projects/en66-reunion/src/features/story/cinematic.ts)) and pre-survey cinematic sequences in [phase2.tsx](file:///Users/pangkanlayanee/Projects/en66-reunion/src/features/registration/phase2.tsx) / [phase2.css](file:///Users/pangkanlayanee/Projects/en66-reunion/src/features/registration/phase2.css); homepage (`/`), registration form, wardrobe editor, Guest Pass, 23-question survey, and Persona V2.5 scoring are preserved untouched.
+
+### Targeted Changes
+- **Upper-Middle Safe Zone & Left/Right Speech Bubbles ([en66-theme.css](file:///Users/pangkanlayanee/Projects/en66-reunion/src/features/shared/en66-theme.css), [opening-game.tsx](file:///Users/pangkanlayanee/Projects/en66-reunion/src/features/story/opening-game.tsx), [phase2.tsx](file:///Users/pangkanlayanee/Projects/en66-reunion/src/features/registration/phase2.tsx), [cinematic.ts](file:///Users/pangkanlayanee/Projects/en66-reunion/src/features/story/cinematic.ts)):** Moved ordinary narration, thoughts, and dialogue (`data-narrative-zone="upper-middle"`) above the bear's head across all opening scenes and `Phase2` dressing-intro/closing transitions. Placed NPC speech bubbles (`เพื่อน A`, `speaker` added to Scene 4 reaction) on the left (`data-speaker-side="left"`) and player speech bubbles (`เรา`) on the right (`data-speaker-side="right"`) via shared `SpeechBubble`.
+- **Centered Gold Interactive Actions ([opening.css](file:///Users/pangkanlayanee/Projects/en66-reunion/src/features/story/opening.css), [phase2.css](file:///Users/pangkanlayanee/Projects/en66-reunion/src/features/registration/phase2.css)):** Centered meaningful checkpoints (`ส่ง Final_Project_FINAL_จริงๆ_v19.zip`, `เปิดแจ้งเตือน EN66`, `เปิดไฟล์แนบคำเชิญ`, choices, invitation panel, and `เปิด EN66 Guest Registration`) in the scene (`data-center-stage`) and reserved gold `.primary`/`.phase2-primary` styling for meaningful actions.
+- **Standardized Left-Aligned Purple Bottom Nav ([playback-controls.tsx](file:///Users/pangkanlayanee/Projects/en66-reunion/src/features/story/playback-controls.tsx), [en66-theme.css](file:///Users/pangkanlayanee/Projects/en66-reunion/src/features/shared/en66-theme.css)):** Added shared `OpeningControlBar` (`data-opening-nav="true"`) anchored to `env(safe-area-inset-bottom)` with a fixed 3-column left-aligned grid (`7.75rem 2.75rem 6.25rem`: `[skip] [▶/⏸] [ต่อไป →]`) and purple `#524a78`/`#413a63` button styling across `OpeningGame` and `Phase2` (`intro`, `dressing-intro`, `closing`) so controls never shift horizontally.
+- **Text-Length-Aware Auto-Advance ([pacing.ts](file:///Users/pangkanlayanee/Projects/en66-reunion/src/features/story/pacing.ts), [opening-game.tsx](file:///Users/pangkanlayanee/Projects/en66-reunion/src/features/story/opening-game.tsx), [phase2.tsx](file:///Users/pangkanlayanee/Projects/en66-reunion/src/features/registration/phase2.tsx)):** Added `openingBeatDelay` (accounting for Thai grapheme length, `+500 ms` chat typing buffer, and multiline invitation timing up to `8.5 s` at `1×`) and converted `Phase2` to `createPacer` (preserving remaining time across pause/speed changes and resetting pause state after interactive checkpoints).
+
+### Click Count Comparison (Mandatory vs Optional Next Clicks)
+- **Before (Manual `ต่อไป →` path across Opening Scenes 0–4 + Phase2 `intro`..`closing`):** `9` mandatory actions (`3` opening actions + `2` opening choices + `1` attachment open + `1` registration submit + `1` Guest Pass confirm + `1` Guest Pass `ต่อไป →`) + **`39` optional `ต่อไป →` clicks** (`28` passive opening beats + `7` Phase2 `intro` chat + `5` `dressing-intro` + `4` `closing` minus auto-transitions = `44` manual `ต่อไป →` clicks at `0` wait, or `9` mandatory clicks when waiting on autoplay).
+- **After (Default auto-advance with `OpeningControlBar`):** **`9` mandatory interactions** (`5` in `OpeningGame`: 3 actions + 2 choices; `4` in `Phase2`: attachment + registration submit + Guest Pass confirm + Guest Pass `ต่อไป →`) and **`0` required manual `ต่อไป →` clicks** (optional `ต่อไป →`, `Pause/Play`, `1×/1.5×/2×`, and `ข้าม...` remain available at all times; audio deferred).
+
+### Verification Ledger
+- `npm test` (including [opening-polish.test.tsx](file:///Users/pangkanlayanee/Projects/en66-reunion/src/features/story/opening-polish.test.tsx)): **PASS** (`78` passed files / `430` passed tests; `17` DB-gated files / `57` tests skipped without PG).
+- `npm run typecheck`: **PASS** (`0` errors).
+- `npm run lint`: **PASS** (`0` errors, `0` warnings).
+- Isolated production build (`.next-opening-verify`, subsequently removed; `next-env.d.ts` & `tsconfig.json` restored): **PASS**.
+- Playwright E2E against `http://127.0.0.1:3131` (`E2E_DEMO=1`):
+  - [opening-cinematic-polish.spec.ts](file:///Users/pangkanlayanee/Projects/en66-reunion/tests/e2e/opening-cinematic-polish.spec.ts): **PASS** (`8/8` across `375×667`, `390×844`, `1280×800`, and `2×` autoplay `5+4=9` click check).
+  - [opening-full-skip.spec.ts](file:///Users/pangkanlayanee/Projects/en66-reunion/tests/e2e/opening-full-skip.spec.ts) & [asset-integrity.spec.ts](file:///Users/pangkanlayanee/Projects/en66-reunion/tests/e2e/asset-integrity.spec.ts): **PASS** (`18/18`).
+  - [opening.spec.ts](file:///Users/pangkanlayanee/Projects/en66-reunion/tests/e2e/opening.spec.ts) (`all narrative choices|automatic chat`): **PASS** (`4/4`).
+  - [database-free-demo.spec.ts](file:///Users/pangkanlayanee/Projects/en66-reunion/tests/e2e/database-free-demo.spec.ts): **PASS** (`2/2`).
+- `git diff --check`: **PASS**; live demo `127.0.0.1:3116` (`HTTP 200`), `cloudflared`, and IRMS `3000` verified untouched.
+- **NOT RUN:** Physical iPhone Safari testing, non-demo DB E2E (`m13-11-refinements.spec.ts` non-demo registration label under `EN66_DEMO_MODE=1`), and audio implementation (deferred by owner).
+
+## Opening Cinematic — Corrective UI/UX Pass (2026-12-14)
+
+Refined `/preview` ([opening-game.tsx](file:///Users/pangkanlayanee/Projects/en66-reunion/src/features/story/opening-game.tsx), [opening.css](file:///Users/pangkanlayanee/Projects/en66-reunion/src/features/story/opening.css)) and `Phase2` cinematic stages ([phase2.tsx](file:///Users/pangkanlayanee/Projects/en66-reunion/src/features/registration/phase2.tsx), [phase2.css](file:///Users/pangkanlayanee/Projects/en66-reunion/src/features/registration/phase2.css)) plus shared controls/theme ([playback-controls.tsx](file:///Users/pangkanlayanee/Projects/en66-reunion/src/features/story/playback-controls.tsx), [en66-theme.css](file:///Users/pangkanlayanee/Projects/en66-reunion/src/features/shared/en66-theme.css)):
+
+- **Screenshot-1 Bottom Navigation:** Replaced the left-clustered 3-column purple bar with a distributed `.opening-nav-bar` (`justify-content: space-between`): purple Pause/Play at bottom-left (`.opening-toggle-btn`, `44×44px`) and gold rounded `ต่อไป →` at bottom-right (`.opening-next-btn`, `width: auto; max-width: fit-content; flex: 0 0 auto;` without `.primary` width leak), with secondary skip (`ข้ามฉาก` / `ข้ามแชต` / `ข้ามบทสนทนา`) separated into the scene header (`.opening-secondary-skip`).
+- **Character-Anchored Narration & 17–19px Thai Text:** Anchored `OpeningGame` narration and left/right speech bubbles directly above the bear's head using `position: absolute` and scene-specific bottom offsets (`desk: 69%`, `bed: 66.5%`, `phone: 75%`), and anchored `Phase2` dressing-room dialogue `12px` above the bear's head; Thai text uses `clamp(1.0625rem, 4.5vw, 1.1875rem)` (`17–19px`, `line-height: 1.58`) with zero short-viewport shrinking.
+- **Removed Redundant Outer Boxes:** Removed decorative purple gold-bordered outer cards around `.opening-action-card`, `.opening-choice-card`, and `.phase2-attachment-stage` while keeping centered gold CTAs and necessary narration panels (`.invitation-panel`), and padded `.opening-center-stage` (`padding-block: clamp(7rem, 24dvh, 13rem) 0.75rem`) below the bear's face.
+- **Restored Dressing-Room Bear Size & Placement:** Removed the `max-height: 700px` shrink rule and restored original `clamp(165px, 44vw, 225px)` sizing and floor placement (`165×248` at `375×667`, `172×257` at `390×844`, `225×338` at `1280×800`).
+- **Verification (Chromium + WebKit Mobile Audit):**
+  - `npm test` (`78` passed files / `430` passed tests, including `opening-polish.test.tsx` `5/5`; `17` DB-gated files skipped): **PASS**
+  - `npm run typecheck` (`0` errors), `npm run lint` (`0` errors, `0` warnings), `git diff --check`: **PASS**
+  - Isolated production build (`.next-opening-verify` on port `3131`, subsequently removed; `next-env.d.ts` & `tsconfig.json` restored): **PASS**
+  - Playwright E2E (`E2E_DEMO=1`, `http://127.0.0.1:3131`): `opening-cinematic-polish.spec.ts` (`6/6` layout tests across `375×667`, `390×844`, `1280×800`), `opening-full-skip.spec.ts` + `opening.spec.ts` (`18/18`): **PASS**
+  - WebKit mobile (`375×667`, `390×664` iOS Safari, `390×844`) & Chromium desktop (`1280×800`) visual audit (`scratch/opening-v3-after/`): `ต่อไป →` verified `100px` wide at bottom-right across all scenes; narration/bubbles verified immediately above the bear's head with zero header/bear overlap.
+  - Live port `3116` (`HTTP 200`), IRMS `3000`, `cloudflared` untouched; physical iPhone Safari **NOT RUN**.
+
+## M23 — Party Designer Studio, Selective Logistics Grouping, 3 Behavioral Scenarios, Scoring V2.6, Mysterious Oracle Booth & EN66 Oracle Cards (2026-12-15)
+
+Implemented the full M23 gameplay & presentation upgrade on `feat/database-free-demo` while preserving all 23 active survey question IDs (`catalogVersion: "en66-m22-23-v1"`), backward-compatible V2.0–V2.5 scoring, database-free demo isolation, and all 12 animal persona identities (`persona-portraits-v1.webp`):
+
+- **Party Designer Studio ([party-designer-studio.tsx](file:///Users/pangkanlayanee/Projects/en66-reunion/src/features/story/party-designer-studio.tsx), [dream-game.tsx](file:///Users/pangkanlayanee/Projects/en66-reunion/src/features/story/dream-game.tsx), [dream.css](file:///Users/pangkanlayanee/Projects/en66-reunion/src/features/story/dream.css)):**
+  - Combined `venue` (moved visually into Scene 2 via `displaySceneOf`), `theme`, and `dress` onto one real-time interactive studio screen (`[data-party-designer-studio="true"]`) with a sticky layered preview (`overflow-x: clip` on `.dream-screen` so `position: sticky` stays pinned on mobile & desktop) composed of existing Venue WebP background + `ThemeStageOverlay` + live Dress Code pill (zero new combo image assets).
+  - Preserved free venue+theme combinations, custom theme/dress inputs, `themePopularity` display in connected mode, `เสื้อช็อป` rejection, and 3 independent planning answers with a single confirmation button (`ยืนยันบรรยากาศงาน →`).
+- **Selective Logistics Grouping ([party-designer-studio.tsx](file:///Users/pangkanlayanee/Projects/en66-reunion/src/features/story/party-designer-studio.tsx), [dream-game.tsx](file:///Users/pangkanlayanee/Projects/en66-reunion/src/features/story/dream-game.tsx)):**
+  - Scene 0 combines `period` + `days` (`CombinedSchedulePlanner`, 1 confirm button, `18:00–22:00 น.` preserved).
+  - Scene 1 keeps `area` (`AreaHighlightMap`) separate and combines `transport` + `transport_needs` (`CombinedTravelPlanner`, sharing `TravelEnvironment` live preview, 1 confirm button).
+- **3 Behavioral Scenarios & Scoring V2.6 ([dream.ts](file:///Users/pangkanlayanee/Projects/en66-reunion/src/features/story/dream.ts), [story-dialogue.ts](file:///Users/pangkanlayanee/Projects/en66-reunion/src/features/story/story-dialogue.ts), [story.ts](file:///Users/pangkanlayanee/Projects/en66-reunion/src/features/contracts/story.ts), [story-encoding.ts](file:///Users/pangkanlayanee/Projects/en66-reunion/src/features/contracts/story-encoding.ts), [persona-scoring-v2.ts](file:///Users/pangkanlayanee/Projects/en66-reunion/src/features/story/persona-scoring-v2.ts), [persistence.ts](file:///Users/pangkanlayanee/Projects/en66-reunion/src/features/server/persistence.ts)):**
+  - Added `behavioralScenarios`: `solo_friend` (Scene 3), `stage_spotlight` (Scene 5), and `last_15_min` (Scene 8), with immediate same-page NPC reactions (`scenarioReply`) and full `validateStory` / `encodeStory` roundtrip support.
+  - Added deterministic `evaluatePersonalityV26` (`scoringVersion: "v2.6"`, updated `scorerSourceHash` in `persistence.ts`) incorporating `SCENARIO_MATRIX_V26` while preserving `evaluatePersonalityV2`–`V25`, explicit romance consent (`relationship === "romance"` weighted `4.2`), and non-scoring exclusion of logistics/budget/free-text.
+- **Mysterious Oracle Booth & EN66 Oracle Cards ([oracle-booth.tsx](file:///Users/pangkanlayanee/Projects/en66-reunion/src/features/story/oracle-booth.tsx), [persona-catalog.ts](file:///Users/pangkanlayanee/Projects/en66-reunion/src/features/story/persona-catalog.ts), [personality-card.tsx](file:///Users/pangkanlayanee/Projects/en66-reunion/src/features/story/personality-card.tsx), [result-share.tsx](file:///Users/pangkanlayanee/Projects/en66-reunion/src/features/story/result-share.tsx), [result-export.ts](file:///Users/pangkanlayanee/Projects/en66-reunion/src/features/story/result-export.ts)):**
+  - Added `OracleBooth` (`ซุ้มลึกลับ`) before `PostgameHub` where choosing any of 3 face-down tarot cards deterministically reveals the player's scored persona (zero randomization, no birthday/zodiac/PII).
+  - Enriched all 12 personas with `oracle` metadata (`romanNumeral`, `cardTitle`, `subtitle`, `fortune`, `luckyMission`) and upgraded `PersonalityCard`, `ResultSharePreview`, and `exportCardText` into EN66 Oracle Cards with entertainment-only disclaimer.
+- **Verification Ledger:**
+  - `npm test`: **PASS** (`80` passed files / `438` passed tests, including `m23-scoring-v26.test.ts` `5/5` with 12,000-run simulation + all 12 persona fixtures, `m23-studio-and-oracle.test.tsx` `3/3`, `foundation.test.ts` `3/3`; `17` DB-gated files / `57` tests skipped without PostgreSQL).
+  - `npm run typecheck`: **PASS** (`0` errors).
+  - `npm run lint`: **PASS** (`0` errors, `0` warnings).
+  - Isolated production build (`.next-m23-verify`, subsequently removed; `next-env.d.ts` & `tsconfig.json` restored): **PASS**.
+  - Playwright E2E against isolated `http://127.0.0.1:3132` (`E2E_DEMO=1`, `EN66_DEMO_MODE=1`):
+    - [m23-party-designer-and-oracle.spec.ts](file:///Users/pangkanlayanee/Projects/en66-reunion/tests/e2e/m23-party-designer-and-oracle.spec.ts): **PASS** (`2/2` across `mobile-chrome` & `desktop-chrome`).
+    - [database-free-demo.spec.ts](file:///Users/pangkanlayanee/Projects/en66-reunion/tests/e2e/database-free-demo.spec.ts): **PASS** (`2/2` across `mobile-chrome` & `desktop-chrome`, verifying PNG downloads, replay, and 404 blocking on API/organizer/privacy/QA routes).
+  - Visual screenshot inspection (`/tmp/en23-screenshots/`): **PASS** (mobile & desktop Party Designer Studio, Scenario card, Oracle Booth, revealed card, and EN66 Oracle Card).
+  - `git diff --check`: **PASS**; port `3116`, `.next-demo`, IRMS `3000`, and `cloudflared` left untouched per owner instruction.
+  - **NOT RUN:** PostgreSQL-gated integration tests (`17` files skipped without PG) and physical iPhone Safari testing.
+
+## M23.1 — Clean Question Cards, Deep Character Analysis First & Separate Oracle Booth (2026-12-15)
+
+- **Decluttered Question & Scenario Cards ([dream-game.tsx](file:///Users/pangkanlayanee/Projects/en66-reunion/src/features/story/dream-game.tsx)):** Removed the yellow scene kicker (`sceneNames[scene]`) and redundant `interactionNames` labels from active question/encounter/scenario cards, collapsed `.scenario-story` from 4 stacked lines into a single clean `<h2>` prompt, prevented next-question `leadIn` speech bubbles from leaking over behavioral scenarios, and tightened `table_challenge` into one heading.
+- **Deep Character Personality First ([persona-catalog.ts](file:///Users/pangkanlayanee/Projects/en66-reunion/src/features/story/persona-catalog.ts), [personality-card.tsx](file:///Users/pangkanlayanee/Projects/en66-reunion/src/features/story/personality-card.tsx), [dream.css](file:///Users/pangkanlayanee/Projects/en66-reunion/src/features/story/dream.css)):** Added `deepTraits` (`socialStyle`, `hiddenStrength`, `secretQuirk`, `energySignature`) to all 12 personas and rendered them directly on `PersonalityCard` (`[data-deep-analysis="true"]`) immediately upon finishing Scene 9, removing raw answer-trace dumps (`ดูที่มาจากการเลือกของคุณ`, `card.evidence`, `moments`) and inline fortunes.
+- **Separate Interactive Oracle Booth ([postgame-hub.tsx](file:///Users/pangkanlayanee/Projects/en66-reunion/src/features/story/postgame-hub.tsx), [oracle-booth.tsx](file:///Users/pangkanlayanee/Projects/en66-reunion/src/features/story/oracle-booth.tsx)):** Moved `OracleBooth` to a dedicated `"oracle"` view inside `PostgameHub` (with a prominent invitation card right below `PersonalityCard` and a hub menu tile), adding `nightOmen` (`ลางดีชวนลุ้นคืนนี้`) alongside `คำทำนายประจำคืน`, `ภารกิจนำโชค`, and `ไพ่คู่หูนำโชค`.
+- **Verification:** `npm test` (`80` passed files / `438` passed tests; `17` DB-gated skipped), `npm run typecheck` (`0` errors), `npm run lint` (`0` errors, `0` warnings), isolated `.next-m23-verify` build + Playwright E2E (`m23-party-designer-and-oracle.spec.ts` `2/2`, `database-free-demo.spec.ts` `2/2` on `127.0.0.1:3132`), screenshot visual audit, and `git diff --check` all **PASS**.
+
+## M23.2 — Distinct Behavioral Scenarios & Attendance Display Labels (2026-12-15)
+
+- **Replaced Overlapping Behavioral Scenarios ([dream.ts](file:///Users/pangkanlayanee/Projects/en66-reunion/src/features/story/dream.ts), [story-dialogue.ts](file:///Users/pangkanlayanee/Projects/en66-reunion/src/features/story/story-dialogue.ts), [persona-scoring-v2.ts](file:///Users/pangkanlayanee/Projects/en66-reunion/src/features/story/persona-scoring-v2.ts), [persistence.ts](file:///Users/pangkanlayanee/Projects/en66-reunion/src/features/server/persistence.ts)):**
+  - Replaced Scene 5 `stage_spotlight` (previously stage-challenge, which overlapped with `table_challenge`) with a concert blackout scenario: *"ระหว่างคอนเสิร์ต ไฟเวทีดับกะทันหันกลางเพลงฮิต ทั้งห้องเงียบไปสองวิ คุณจะทำอะไร?"*.
+  - Replaced Scene 8 `last_15_min` (previously closing 15 minutes, which overlapped with Scene 8's 5-minute `closing` question) with an after-party dilemma: *"จบงานหลักแล้ว เพื่อนชวนไปนั่งต่อรอบดึก ทั้งที่พรุ่งนี้คุณมีธุระตอนเช้า คุณจะ..."*.
+  - Updated `SCENARIO_MATRIX_V26` (`scorerSourceHash` recomputed) and `m23-scoring-v26.test.ts` (all 12 personas reachable across 12,000 playthroughs, all 12 fixtures passing).
+- **Updated `attendance` Display Labels ([dream-game.tsx](file:///Users/pangkanlayanee/Projects/en66-reunion/src/features/story/dream-game.tsx), [preference-editor.tsx](file:///Users/pangkanlayanee/Projects/en66-reunion/src/features/story/preference-editor.tsx)):** Mapped canonical `attendance` options in the UI to `"ไปแน่นอน"`, `"อาจจะไป ขึ้นกับเงื่อนไข"`, and `"ไม่น่าไป"` while keeping stored `questions` values and `catalogVersion` unchanged.
+- **Verification:** `npm test` (`80/80` passed / `438` tests; `17` DB-gated skipped), `npm run typecheck` (`0` errors), `npm run lint` (`0` errors, `0` warnings), isolated `.next-m23-verify` build, `m23-party-designer-and-oracle.spec.ts` (`2/2` on `127.0.0.1:3132`), and `git diff --check` all **PASS**; port `3116`, `.next-demo`, IRMS `3000`, and `cloudflared` untouched.
+
+## M23.3 — Mobile Cast Audit & Direct Fanned Shimmering Oracle Deck (2026-12-15)
+
+- **Mobile (`390×844`) Cast Size Audit & Fix:**
+  - Audited Bear and NPC bounding boxes relative to viewport height across Scenes 2–6. Found `scene-6-narrative` Bear at `168×252 (30% vh)` due to `.dream-screen[data-presentation-mode="narrative"] .scene-stage[data-composition="activities"][data-has-actors="true"] .scene-actor .avatar-render` (`width: clamp(164px, 43vw, 218px)`), whereas Scenes 2–4 rendered Bear at `137×205 (24% vh)` and NPCs at `187px (22% vh)`.
+  - Added mobile override in `src/features/story/dream.css` (`@media (max-width: 700px)`) unifying `activities` narrative Bear to `width: clamp(124px, 35vw, 148px)` (`137×205`, `24% vh`), with `clippedTop: false` and `overlapsHeader: false` across all audited scenes.
+- **Direct Single Borderless 3D Oracle Card on `PostgameHub`:**
+  - Generated and optimized tarot card-back artwork `public/images/phase3/oracle-card-back-v1.webp` (`420×630`, `57K` WebP) and added it to Scene 8 preload in `src/features/shared/asset-preload.ts`.
+  - Updated `src/features/story/oracle-booth.tsx`, `src/features/story/postgame-hub.tsx`, and `src/features/story/dream.css` so `PostgameHub` (`#en66-oracle-section`) renders a single large, borderless, centered tarot card (`clamp(208px, 60vw, 256px)`, `padding: 0`, `border: 0`) directly below `PersonalityCard`, with multi-layered 3D drop/ambient shadow, elliptical floor shadow, top-left specular relief (`oracle-depth-glaze`), diagonal iridescent foil sweep (`oracle-foil-sheen`), floating depth (`oracle-card-float`), twinkling sparkles (`oracle-twinkle`), 1-tap reveal to `[data-oracle-card="true"]`, and `ดูด้านหลังไพ่อีกครั้ง`.
+  - Updated tests in `src/features/story/m23-studio-and-oracle.test.tsx` and `tests/e2e/m23-party-designer-and-oracle.spec.ts`.
+- **Verification:** `npx vitest run src/features/story/m23-studio-and-oracle.test.tsx` (`3/3` passed; earlier full run `80` files passed / `17` DB-gated skipped), `npm run typecheck` (`0` errors), `npm run lint` (`0` errors, `0` warnings), isolated `.next-m23-verify` build with `NEXT_PUBLIC_EN66_DEMO_MODE=1 EN66_DEMO_MODE=1` (cleaned up after), Playwright E2E `m23-party-designer-and-oracle.spec.ts` + `asset-integrity.spec.ts` (`6` passed on `127.0.0.1:3132`), visual screenshot inspection (`single-oracle-mobile-chrome.png`, `single-oracle-desktop-chrome.png`, `oracle-revealed-mobile-chrome.png`, `scene-6-narrative.png`), and `git diff --check` all **PASS**; port `3116`, `.next-demo`, IRMS `3000`, and `cloudflared` untouched.
+
+## M23.4 — Updated 12 Persona Names, Scoring V2.7 & Shareable Summary Layout (2026-12-15)
+
+- **12 Engineering-Pun Persona Names & Deeper Traits (`src/features/story/persona-catalog.ts`):**
+  - Updated all 12 display names (`วิศวกรสายตัก`, `นักร้องเดซิเบลแตก`, `เอ็กโทรแว้ด`, `อินเวอร์เตอร์`, `ตัวเปิดโอเวอร์โหลด`, `ตากล้องไม่ยอมกิน`, `คานรับน้ำหนักแก๊ง`, `เซ็นเซอร์จับใจสั่น`, `PM โต๊ะจีน`, `ฮาร์ดดิสก์ประจำรุ่น`, `เกียร์ห้าไม่มีเบรก`, `บั๊กประจำงาน`), enriched `deepTraits`, and updated all compatibility descriptions while preserving stable `id`s and sprite order.
+- **Personality Scoring V2.7 (`src/features/story/persona-scoring-v2.ts`):**
+  - Added `evaluatePersonalityV27` (`v2.7`, `scorerSourceHash` updated in `src/features/server/persistence.ts`) aligned with the updated persona meanings (`อินเวอร์เตอร์` quiet small-group socializing, `เอ็กโทรแว้ด` cross-table mingling, `ตากล้องไม่ยอมกิน` photo/creative moments, `คานรับน้ำหนักแก๊ง` group support, `ตัวเปิดโอเวอร์โหลด` jumping in first) while leaving `v2.0`–`v2.6` untouched. Wired into `dream.ts`, `session.ts`, `dream-game.tsx`, `postgame-hub.tsx`, `player-api.ts`, and `persistence.ts`.
+- **Summary Layout, Clean Share Dropdown & Upgraded PNG Export:**
+  - Updated `personality-card.tsx`, `postgame-hub.tsx`, `result-export.ts`, and `dream.css`: moved demo notice to bottom footer, added single `บันทึกภาพ / แชร์` dropdown with downward chevron (`บันทึกรูป IG Story (9:16)`, `บันทึกรูปโพสต์ (4:5)`, `แชร์ภาพตอนนี้`), zero emojis, no vibe bars, Oracle 3D card untouched, and upgraded allowlisted PNG export (`shareOrDownloadResultImage`). Added dev-only `/result-preview` shortcut (`src/app/result-preview/page.tsx`, `src/features/story/result-preview.tsx`).
+- **Verification:** `npx vitest run --testTimeout=15000` (`81` files passed / `17` DB-gated skipped; `441` tests passed / `57` skipped, including `m23-scoring-v27.test.ts` 12k simulation), `npm run typecheck` (`0` errors), `npm run lint` (`0` errors, `0` warnings), isolated `.next-m23-verify` build (cleaned up after), Playwright E2E `m23-party-designer-and-oracle.spec.ts` + `asset-integrity.spec.ts` (`6` passed on `127.0.0.1:3132`), visual screenshots (`redesigned-summary-mobile-chrome.png`, `redesigned-summary-desktop-chrome.png`), and `git diff --check` all **PASS**; legacy `tests/e2e/m14-3-persona-result-card.spec.ts` timed out in its pre-M23 `completeStoryToPostgame` helper at `ยืนยัน →`. Port `3116`, `.next-demo`, IRMS `3000`, and `cloudflared` untouched.
+
+## M23.5 — Real-Life Deep Personality Insights & Exported Share Image Fix (2026-12-15)
+
+- **Real-Life Deep Personality Insights (`src/features/story/persona-catalog.ts`, `src/features/story/personality-card.tsx`):**
+  - Added `coreIdentity` and rewrote `description` + `deepTraits` (`socialStyle`, `hiddenStrength`, `secretQuirk`, `energySignature`) across all 12 personas to speak deeply to who the player is in real life (interpersonal style, unseen strengths, inner sensitivities/contradictions, life rhythm) rather than recapping party-game actions.
+  - Updated `PersonalityCard` deep-analysis headings to `ตัวตนของคุณเวลาอยู่กับผู้คน`, `จุดแข็งลึก ๆ ที่คนรอบตัวไว้ใจ`, `มุมอ่อนไหวและด้านที่ซ่อนไว้ข้างใน`, and `วิธีคิดและจังหวะชีวิตที่เป็นคุณ`.
+- **Exported PNG Fix & Upgrade (`src/features/story/result-export.ts`):**
+  - Fixed iOS Safari/WebKit Thai text off-center bug caused by `ctx.textAlign = "center"` + `fillText(..., maxWidth)` by implementing explicit width-measuring `drawCenteredLine`, `Intl.Segmenter("th")` `wrapThaiText`, and `drawCenteredWrappedBlock` (`textAlign = "left"`, no `maxWidth` arg).
+  - Removed the `roundRect` dark/gold box around the companion bear, adjusted `personalityExportLayout`, and added 3 centered trait pills, quote, `ตัวตนของคุณ` (`coreIdentity` block), and `ตามหาคู่หู: ...` pill for both `9:16` and `4:5`.
+- **Verification:** `npx vitest run src/features/story/m23-studio-and-oracle.test.tsx src/features/story/result-share.test.tsx src/features/story/m23-scoring-v27.test.ts src/features/story/personality-card.test.tsx` (`12/12` passed), `npm run typecheck` (`0` errors), `npm run lint` (`0` errors), isolated `.next-m23-verify` build (cleaned up after), Playwright E2E `m23-party-designer-and-oracle.spec.ts` + `asset-integrity.spec.ts` (`6` passed on `127.0.0.1:3132`, including downloading and visually inspecting actual `exported-story-9x16.png` and `exported-feed-4x5.png`), and `git diff --check` all **PASS**. Port `3116`, `.next-demo`, IRMS `3000`, and `cloudflared` untouched.
+
+## P0–P2 — Production Readiness Gates & Integration Verification (2026-12-19)
+
+Completed on `feat/database-free-demo` without modifying any live layout or UI components (preserving M23.5 / Scoring V2.7, Demo mode, and game audio controls):
+
+- **P0 — Repo Hygiene & QA Route Guard:**
+  - Added `.next-audio-review/` to `.gitignore` and `.next-audio-review/**` to `eslint.config.mjs`.
+  - Gated `/result-preview` inside `src/qa-access.ts`, `src/features/server/demo-mode.ts`, and `src/proxy.ts` (`demo-mode.test.ts` RED → GREEN).
+- **P1 — Disposable PostgreSQL Integration Verification (`127.0.0.1:55489`):**
+  - Applied all 14 Prisma migrations to fresh synthetic test databases (cluster stopped and removed afterward).
+  - Updated stale Scoring V2.5 / V2.6 assertions in `src/features/server/player-api.integration.test.ts` and `src/features/server/persistence.integration.test.ts` to Scoring V2.7.
+  - Verified **9/9** active PostgreSQL server integration test files (**19/19 tests**) **PASS** (`persistence`, `local-registration`, `preference-regression`, `player-api`, `organizer`, `event-lifecycle`, `organizer-analytics`, `popularity`, `privacy-operations`).
+- **P2 — Fail-Closed Supabase Production Gate:**
+  - Updated `src/features/server/database-target.ts` and `src/features/server/environment.ts` so Supabase supports `mode: "production"` **only** when all fail-closed checks pass: `EN66_ENVIRONMENT=production`, `EN66_SYNTHETIC_DATA_ONLY=0`, `EN66_DATA_POLICY_VERSION=m19.2`, `EN66_PRODUCTION_COLLECTION_APPROVED=1`, `EN66_RETENTION_POLICY_APPROVED=1`, valid `EN66_PRIVACY_APPROVAL_REFERENCE`, non-synthetic `EN66_PRIVACY_NOTICE_VERSION` & `EN66_PRIVACY_NOTICE_TEXT`, strict TLS, 4 distinct least-privilege DB roles, and matching `en66_private.target_identity` (`environment='production'`, `synthetic_only=false`). Existing `preview`/`synthetic` and Demo gates remain intact.
+- **Verification Ledger:**
+  - `npm run typecheck`: **PASS** (`0` errors).
+  - `npm run lint` (`eslint .`): **PASS** (`0` errors, `0` warnings).
+  - Targeted unit/gate tests (`database-target`, `environment`, `demo-mode`, `game-music`): **PASS** (`20/20`).
+  - Full unit suite prior to P2 (non-DB): **PASS** (`82/99` files, `444` passed, `17` DB-gated skipped).
+  - Real PostgreSQL server integration suite: **PASS** (`9/9` active files, `19/19` tests).
+  - **NOT RUN:** Vercel deployment, remote Supabase production target setup, load testing (501–800 concurrent users), and physical iPhone Safari check.

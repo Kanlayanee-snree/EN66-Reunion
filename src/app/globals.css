@@ -3,7 +3,7 @@
 * { box-sizing: border-box; }
 body { margin: 0; font-family: "Noto Sans Thai", Tahoma, sans-serif; background: #292543; color: #fff0d9; }
 .prom-screen { position: relative; min-height: 100svh; display: grid; place-items: center; overflow: hidden; padding: 3rem 1.25rem; background: #292543; }
-.prom-backdrop { position: absolute; inset: 0; background: url('/images/prom-scene-desktop.png') center / cover no-repeat; }
+.prom-backdrop { position: absolute; inset: 0; background: url('/images/prom-scene-desktop.webp') center / cover no-repeat; }
 .prom-shade { position: absolute; inset: 0; background: radial-gradient(ellipse at center, #292543b5 0%, #29254376 35%, #29254318 75%); }
 .title-content, .preview-card { position: relative; z-index: 1; text-align: center; width: min(100%, 650px); text-shadow: 0 2px 12px #161329; }
 .eyebrow { color: #f5d49a; font-size: .72rem; font-weight: 700; letter-spacing: .2em; }
@@ -29,5 +29,5 @@ h1 { margin: 0; line-height: 1.17; }
 .preview-card p:not(.eyebrow):not(.kicker) { line-height: 1.9; margin-top: 1rem; }
 .back-ticket { min-height: 56px; font-weight: bold; }
 @keyframes twinkle { from { opacity: .35; transform: translateY(4px); } to { opacity: 1; transform: translateY(-5px); } }
-@media (max-width: 600px) { .prom-screen { align-items: start; padding: 5rem 1.25rem 20rem; } .prom-backdrop { background-image: url('/images/prom-scene-mobile.png'); background-position: center top; } .prom-shade { background: linear-gradient(#29254338,#29254399 40%,#29254300 75%); } .kicker { margin-top: 1.5rem; } .preview-card { margin-top: 4rem; } }
+@media (max-width: 600px) { .prom-screen { align-items: start; padding: 5rem 1.25rem 20rem; } .prom-backdrop { background-image: url('/images/prom-scene-mobile.webp'); background-position: center top; } .prom-shade { background: linear-gradient(#29254338,#29254399 40%,#29254300 75%); } .kicker { margin-top: 1.5rem; } .preview-card { margin-top: 4rem; } }
 @media (prefers-reduced-motion: reduce) { .ambient-lights { animation: none; } .ticket { transition: none; } .ticket:hover { transform: none; } }

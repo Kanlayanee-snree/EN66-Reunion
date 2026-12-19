@@ -58,9 +58,9 @@ describe("M13.13 — artwork-aware character grounding coordinate transform", ()
 describe("M13.13 — pre-dressing-room background wiring", () => {
   it("uses the enhanced dressing-room artwork with mobile focal framing that shows furnishings", () => {
     const phase2Css = readFileSync(resolve(process.cwd(), "src/features/registration/phase2.css"), "utf8");
-    expect(phase2Css).toContain("/images/phase2/dressing-room-m13-12.png");
+    expect(phase2Css).toContain("/images/phase2/dressing-room-m13-12.webp");
     expect(phase2Css).toContain("88% 74%");
     const dreamCss = readFileSync(resolve(process.cwd(), "src/features/story/dream.css"), "utf8");
-    expect(dreamCss).toContain("/images/phase2/dressing-room-m13-12.png");
+    expect(dreamCss).toContain("/images/phase2/dressing-room-m13-12.webp");
   });
 });

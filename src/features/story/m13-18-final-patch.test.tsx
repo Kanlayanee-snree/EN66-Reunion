@@ -37,7 +37,7 @@ describe("M13.18 Scene 7 dialogue-only character enlargement target", () => {
   it("maps Scene 2 private-car travel visual to the versioned M14.1 venue-matched RHD EV interior for both preview and background", () => {
     const spec = resolveTravelVisual("รถส่วนตัว");
     expect(spec.kind).toBe("private");
-    expect(spec.backgroundImage).toBe("/images/m12/travel-private-car-ev-m14-1.jpg");
-    expect(spec.previewImage).toBe("/images/m12/travel-private-car-ev-m14-1.jpg");
+    expect(spec.backgroundImage).toBe("/images/m12/travel-private-car-ev-m14-1.webp");
+    expect(spec.previewImage).toBe("/images/m12/travel-private-car-ev-m14-1.webp");
   });
 });

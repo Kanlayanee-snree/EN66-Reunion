@@ -2,22 +2,22 @@
   font-family: "Sarabun", "IBM Plex Sans Thai", "Noto Sans Thai", "Sukhumvit Set", "Thonburi", Tahoma, sans-serif;
   min-height: 100svh;
   padding: 1rem clamp(0.9rem, 3.5vw, 3.5rem) 2.2rem;
-  background: linear-gradient(#29254366, #292543c4), url('/images/prom-scene-desktop.png') center top / cover no-repeat;
+  background: linear-gradient(#29254366, #292543c4), url('/images/prom-scene-desktop.webp') center top / cover no-repeat;
   background-color: #211c3a;
   color: #fff0d9;
   position: relative;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
-.dream-scene-0 { background-image: linear-gradient(#1f1b3866, #1f1b38c9), url('/images/opening/room.png'); background-position: right center; }
-.dream-scene-1 { background-image: linear-gradient(#1f1b385c, #1f1b38c4), url('/images/phase3/travel.png'); background-position: center center; }
-.dream-scene-2 { --mobile-scene: url('/images/phase3/entrance-v2.png'); background-image: linear-gradient(#1f1b3848, #1f1b38bd), var(--mobile-scene); background-position: center center; }
-.dream-scene-3 { --mobile-scene: url('/images/phase3/scene-food-floor-v1.png'); background-image: linear-gradient(#1f1b3848, #1f1b38bd), var(--mobile-scene); background-position: center center; }
-.dream-scene-4 { --mobile-scene: url('/images/phase3/scene-exploration-floor-v1.png'); background-image: linear-gradient(#1f1b3848, #1f1b38bd), var(--mobile-scene); background-position: center center; }
-.dream-scene-5 { --mobile-scene: url('/images/phase3/scene-stage-floor-v1.png'); background-image: linear-gradient(#1f1b3844, #1f1b38c2), var(--mobile-scene); }
-.dream-scene-6 { --mobile-scene: url('/images/phase3/scene-activity-floor-v1.png'); background-image: linear-gradient(#1f1b3848, #1f1b38bd), var(--mobile-scene); background-position: center center; }
-.dream-scene-7 { background-image: linear-gradient(#1f1b384a, #1f1b38c4), url('/images/phase3/treasurer-v2.png'); }
-.dream-scene-8 { background-image: linear-gradient(#1f1b3848, #1f1b38c2), url('/images/phase3/farewell-v1.png'); background-position: center center; }
-.dream-scene-9 { background-image: linear-gradient(#1f1b3866, #1f1b38c9), url('/images/opening/room.png'); background-position: left center; }
+.dream-scene-0 { background-image: linear-gradient(#1f1b3866, #1f1b38c9), url('/images/opening/room.webp'); background-position: right center; }
+.dream-scene-1 { background-image: linear-gradient(#1f1b385c, #1f1b38c4), url('/images/phase3/travel.webp'); background-position: center center; }
+.dream-scene-2 { --mobile-scene: url('/images/phase3/entrance-v2.webp'); background-image: linear-gradient(#1f1b3848, #1f1b38bd), var(--mobile-scene); background-position: center center; }
+.dream-scene-3 { --mobile-scene: url('/images/phase3/scene-food-floor-v1.webp'); background-image: linear-gradient(#1f1b3848, #1f1b38bd), var(--mobile-scene); background-position: center center; }
+.dream-scene-4 { --mobile-scene: url('/images/phase3/scene-exploration-floor-v1.webp'); background-image: linear-gradient(#1f1b3848, #1f1b38bd), var(--mobile-scene); background-position: center center; }
+.dream-scene-5 { --mobile-scene: url('/images/phase3/scene-stage-floor-v1.webp'); background-image: linear-gradient(#1f1b3844, #1f1b38c2), var(--mobile-scene); }
+.dream-scene-6 { --mobile-scene: url('/images/phase3/scene-activity-floor-v1.webp'); background-image: linear-gradient(#1f1b3848, #1f1b38bd), var(--mobile-scene); background-position: center center; }
+.dream-scene-7 { background-image: linear-gradient(#1f1b384a, #1f1b38c4), url('/images/phase3/treasurer-v2.webp'); }
+.dream-scene-8 { background-image: linear-gradient(#1f1b3848, #1f1b38c2), url('/images/phase3/farewell-v1.webp'); background-position: center center; }
+.dream-scene-9 { background-image: linear-gradient(#1f1b3866, #1f1b38c9), url('/images/opening/room.webp'); background-position: left center; }
 
 /* Sleek translucent top HUD bar */
 .dream-header {
@@ -535,14 +535,14 @@
   .dream-scene-4:not(.dream-zone-active),
   .dream-scene-6,
   .dream-scene-8 {
-    background-image: linear-gradient(to bottom, rgba(28, 22, 52, 0.22) 0%, rgba(28, 22, 52, 0.48) 55%, rgba(24, 19, 44, 0.72) 100%), var(--mobile-scene, url('/images/phase3/farewell-v1.png'));
+    background-image: linear-gradient(to bottom, rgba(28, 22, 52, 0.22) 0%, rgba(28, 22, 52, 0.48) 55%, rgba(24, 19, 44, 0.72) 100%), var(--mobile-scene, url('/images/phase3/farewell-v1.webp'));
     background-size: 100% 100%, cover;
     background-position: center center, center 44%;
     background-repeat: no-repeat;
     background-color: #241e3f;
   }
   .dream-scene-8 {
-    --mobile-scene: url('/images/phase3/farewell-v1.png');
+    --mobile-scene: url('/images/phase3/farewell-v1.webp');
   }
   .dream-concert {
     background-image: linear-gradient(to bottom, rgba(28, 22, 52, 0.26) 0%, rgba(28, 22, 52, 0.52) 60%, rgba(24, 19, 44, 0.76) 100%), var(--mobile-scene);
@@ -621,7 +621,7 @@
   background-color: #241e3f;
 }
 .dream-concert-reveal {
-  --mobile-scene: url('/images/phase3/scene-stage-floor-v1.png');
+  --mobile-scene: url('/images/phase3/scene-stage-floor-v1.webp');
 }
 .dream-treasurer .dream-character {
   display: none;
@@ -1088,7 +1088,7 @@
   aspect-ratio: 1;
   border: 2.5px solid #f4ca83;
   border-radius: 1.1rem;
-  background-image: url('/images/phase3/persona-portraits-v1.png');
+  background-image: url('/images/phase3/persona-portraits-v1.webp');
   background-size: 400% 300%;
   box-shadow: 0 6px 16px rgba(17, 13, 35, 0.55);
 }
@@ -1204,14 +1204,14 @@
 .hub-menu-card strong { color: #f4ca83; font-size: 1rem; line-height: 1.3; }
 .hub-menu-card span { font-size: 0.8rem; line-height: 1.4; }
 .hub-menu-card:hover::before { transform: scale(1.035); }
-.hub-menu-poster { --hub-art: url('/images/phase3/entrance-v2.png'); }
-.hub-menu-memory { --hub-art: url('/images/phase3/zone-photo.png'); }
-.hub-menu-connection { --hub-art: url('/images/phase3/zone-game.png'); }
-.hub-menu-encounter { --hub-art: url('/images/phase3/zone-karaoke.png'); }
-.hub-menu-avatar { --hub-art: url('/images/phase2/dressing-room-m13-12.png'); }
-.hub-menu-roam { --hub-art: url('/images/phase3/floorplan-v1.png'); }
-.hub-menu-preferences { --hub-art: url('/images/phase3/treasurer-v2.png'); }
-.hub-menu-replay { --hub-art: url('/images/phase3/scene-stage-floor-v1.png'); }
+.hub-menu-poster { --hub-art: url('/images/phase3/entrance-v2.webp'); }
+.hub-menu-memory { --hub-art: url('/images/phase3/zone-photo.webp'); }
+.hub-menu-connection { --hub-art: url('/images/phase3/zone-game.webp'); }
+.hub-menu-encounter { --hub-art: url('/images/phase3/zone-karaoke.webp'); }
+.hub-menu-avatar { --hub-art: url('/images/phase2/dressing-room-m13-12.webp'); }
+.hub-menu-roam { --hub-art: url('/images/phase3/floorplan-v1.webp'); }
+.hub-menu-preferences { --hub-art: url('/images/phase3/treasurer-v2.webp'); }
+.hub-menu-replay { --hub-art: url('/images/phase3/scene-stage-floor-v1.webp'); }
 
 @media (max-width: 700px) {
   .hub-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -1648,7 +1648,7 @@
 .venue-environment-selected { animation:m3-arrive .45s ease-out both; }
 .m3-venue .dream-header,.m3-venue .dream-layout { position:relative; z-index:1; }
 .travel-environment { width:100%; min-height:clamp(16rem,38vw,32rem); display:grid; place-items:center; position:relative; overflow:hidden; border-radius:1rem; background:#49436d; }
-.travel-environment-public { background:linear-gradient(#29254322,#29254355),url('/images/phase3/travel.png') center / cover no-repeat; }
+.travel-environment-public { background:linear-gradient(#29254322,#29254355),url('/images/phase3/travel.webp') center / cover no-repeat; }
 .travel-environment p { max-width:24rem; margin:1rem; padding:1rem; color:#fff0d9; background:#292543dd; border-radius:.7rem; }
 .travel-window-light { position:absolute; inset:0; background:linear-gradient(100deg,transparent 35%,#fff0d922 50%,transparent 65%); animation:m3-passing 3s ease-in-out infinite; }
 @keyframes m3-arrive { from { opacity:.35; } to { opacity:1; } }
@@ -1807,7 +1807,7 @@
 .zone-cast-npc { height:50%; max-width:23%; filter:drop-shadow(0 5px 4px #29254380); }
 .scene-world-objects .zone-beat-content { position:absolute; left:clamp(1rem,3vw,3rem); bottom:1.5rem; width:min(24rem,35%); padding:1rem; background:#292543ed; }
 .zone-beat-content button { margin:.375rem .5rem .375rem 0; }
-.zone-photo-strip-frame { background: url('/images/phase3/zone-photo.png') 72% 48% / cover no-repeat; }
+.zone-photo-strip-frame { background: url('/images/phase3/zone-photo.webp') 72% 48% / cover no-repeat; }
 .zone-camera-complete { background:transparent; animation:none; }
 .zone-camera-complete .zone-photo-strip { max-width:min(55%,360px); transform:rotate(-3deg); }
 @media(max-width:700px) {
@@ -1844,8 +1844,8 @@
 .booth-chest-fg { right:1%; bottom:2%; height:24%; }
 .zone-experience:has(.booth-camera-fg) .zone-cast-layer { justify-content:center; padding:0 10% 10%; }
 .zone-camera-complete:has(.zone-photo-strip) { inset:0; background:#292543; }
-.zone-camera-complete .zone-photo-strip { position:relative; width:min(100%,1000px); max-width:none; aspect-ratio:1376 / 768; padding:0; border:0; border-radius:0; box-shadow:none; transform:none; background:url('/images/phase3/m9b-v2/photobooth-tabletop-print.png') center / 100% 100% no-repeat; }
-.zone-photo-strip-frame { position:absolute; left:36.92%; top:21.09%; width:26.02%; height:48.18%; aspect-ratio:auto; padding:0; background:url('/images/phase3/m9b-v2/photobooth-backdrop-clean.png') center / cover; border-radius:0; }
+.zone-camera-complete .zone-photo-strip { position:relative; width:min(100%,1000px); max-width:none; aspect-ratio:1376 / 768; padding:0; border:0; border-radius:0; box-shadow:none; transform:none; background:url('/images/phase3/m9b-v2/photobooth-tabletop-print.webp') center / 100% 100% no-repeat; }
+.zone-photo-strip-frame { position:absolute; left:36.92%; top:21.09%; width:26.02%; height:48.18%; aspect-ratio:auto; padding:0; background:url('/images/phase3/m9b-v2/photobooth-backdrop-clean.webp') center / cover; border-radius:0; }
 .memory-photo { position:relative; height:20rem; }
 .memory-photo .zone-camera { position:absolute; inset:0; }
 @media(max-width:700px) { .booth-camera-fg {height:32%;} .booth-chest-fg {height:17%;} .zone-experience:has(.booth-camera-fg) .zone-cast-layer {padding:0 8% 12%;} .zone-camera-complete .zone-photo-strip {max-width:none;} }
@@ -1916,7 +1916,7 @@
 .persona-hero-medallion { width:clamp(148px,19vw,190px); height:clamp(148px,19vw,190px); flex:none; border-radius:50%; padding:5px; background:linear-gradient(135deg,#f4ca83,#d8a85b,#fff0d9); box-shadow:0 0 28px rgba(244,202,131,.35); display:grid; place-items:center; }
 .persona-hero-medallion .persona-portrait { width:100%; height:100%; border-radius:50%; border:3px solid #292543; }
 .persona-hero-fallback { width:148px; height:148px; border-radius:50%; display:grid; place-items:center; font-size:3rem; color:#f4ca83; background:#292543; border:2px solid #f4ca83; }
-.persona-companion-badge { position:relative; flex:none; width:62px; height:93px; padding:.2rem; border-radius:.65rem; background:rgba(34,29,59,.92); border:1.5px solid #f4ca83; box-shadow:0 6px 14px rgba(15,11,30,.55); }
+.persona-companion-badge { position:relative; flex:none; width:68px; height:102px; padding:0; border:0; background:transparent; box-shadow:none; filter:drop-shadow(0 8px 16px rgba(10,7,24,.65)); }
 .persona-companion-badge .avatar-render { width:100%; height:100%; }
 .persona-body { display:flex; flex-direction:column; gap:.45rem; }
 .persona-kicker { color:#f4ca83; letter-spacing:.04em; font-weight:700; font-size:.78rem; }
@@ -2456,19 +2456,56 @@
   gap: .28rem;
   overflow: hidden;
 }
+.budget-ledger-label {
+  font-size: clamp(0.68rem, 1.9vw, 0.8rem);
+  font-weight: 700;
+  color: #5b4d78;
+}
+.budget-ledger-price {
+  display: block;
+  font-size: clamp(0.95rem, 3.3vw, 1.25rem);
+  font-weight: 800;
+  line-height: 1.2;
+  color: #292543;
+}
+.budget-ledger-price:not(.is-filled) {
+  font-size: clamp(0.76rem, 2.2vw, 0.9rem);
+  font-weight: 600;
+  color: #6b6380;
+}
+.budget-ledger-price.is-invalid {
+  color: #b4233c;
+}
+.budget-ledger-pages .budget-ledger-disclosure,
+.budget-desk.budget-desk-painted .budget-ledger-disclosure {
+  display: block;
+  margin-top: .35rem;
+  padding-right: 14%;
+  font-size: clamp(0.66rem, 1.75vw, 0.76rem);
+  line-height: 1.35;
+  color: #4b3d70;
+  white-space: normal;
+}
+.encounter-narrative {
+  margin: .35rem 0 .65rem;
+  color: var(--ink-soft, #4b435c);
+  line-height: 1.55;
+}
 .budget-ledger-pages strong { color: #292543; font-size: 1.02em; }
 .budget-ledger-pages .budget-confirmed-receipt {
   background: transparent;
   border: none;
   padding: 0;
+  margin-top: 0;
   color: #292543;
+  animation: none;
 }
 .budget-ledger-hint { margin: 0; color: #5b4c78; font-size: .92em; }
 
 /* Painted Golden-Foil EN66 Energy Ticket Stub */
 .energy-wallet .energy-ticket,
 .energy-wallet .energy-ticket.allocated {
-  background: url(/images/m12/energy-ticket.png) center / 100% 100% no-repeat;
+  background: url(/images/m12/energy-ticket.webp) center / 100% 100% no-repeat;
   border: none;
   color: #292543;
   padding: .6rem 1.05rem .6rem 3.1rem;
@@ -2527,7 +2564,7 @@
   height: 112px;
   padding: .25rem .4rem 0;
   border-radius: .35rem;
-  background: url(/images/phase3/m9b-v2/photobooth-backdrop-clean.png) center / cover no-repeat;
+  background: url(/images/phase3/m9b-v2/photobooth-backdrop-clean.webp) center / cover no-repeat;
   overflow: hidden;
 }
 .farewell-photo-frame .avatar-render { width: 54px; height: 84px; }
@@ -3044,7 +3081,7 @@
 .zone-experience[data-zone-kind="Photobooth"][data-zone-beat="resolution"] .zone-stage-frame {
   background-image:
     linear-gradient(180deg, rgba(24, 18, 46, .28), rgba(24, 18, 46, .62)),
-    url(/images/phase3/zone-photo.png) !important;
+    url(/images/phase3/zone-photo.webp) !important;
   background-position: center 42%;
 }
 .zone-experience[data-zone-kind="Photobooth"][data-zone-beat="resolution"] .zone-visual.zone-camera {
@@ -3090,7 +3127,7 @@
   overflow: hidden;
   background:
     linear-gradient(180deg, rgba(20, 16, 40, .28) 0%, rgba(20, 16, 40, .06) 52%, rgba(20, 16, 40, .52) 100%),
-    url(/images/phase3/scene-stage-floor-v1.png) center 78% / cover no-repeat;
+    url(/images/phase3/scene-stage-floor-v1.webp) center 78% / cover no-repeat;
   border: 1.5px solid rgba(244, 202, 131, .42);
   box-shadow: 0 14px 32px rgba(10, 8, 24, .58);
   display: flex;
@@ -3103,7 +3140,7 @@
   justify-content: center;
   background:
     linear-gradient(180deg, rgba(20, 16, 40, .62) 0%, rgba(20, 16, 40, .74) 100%),
-    url(/images/phase3/scene-stage-floor-v1.png) center 78% / cover no-repeat;
+    url(/images/phase3/scene-stage-floor-v1.webp) center 78% / cover no-repeat;
 }
 .concert-stage-viewport .concert-header-compact {
   align-self: center;
@@ -3218,6 +3255,9 @@
   gap: 6.5%;
   font-size: clamp(.72rem, 2.85vw, .88rem);
   line-height: 1.36;
+}
+.budget-desk.budget-desk-painted .budget-ledger-price {
+  font-size: clamp(0.92rem, 3.6vw, 1.22rem);
 }
 
 /* P1: Scene 9 Compact Farewell Scrapbook Filmstrip & Collectible Ribbons */
@@ -3738,7 +3778,7 @@
 }
 
 .travel-environment-friends {
-  background: linear-gradient(#29254318, #29254348), url('/images/phase3/friends-carpool-arrival-m9a.jpg') center / cover no-repeat;
+  background: linear-gradient(#29254318, #29254348), url('/images/phase3/friends-carpool-arrival-m9a.webp') center / cover no-repeat;
 }
 
 .travel-cabin-scene {
@@ -6048,4 +6088,1129 @@
   padding: 0.1rem 0.45rem;
   font-size: 0.7rem;
   cursor: pointer;
+}
+
+/* ==========================================================================
+   M20 — Combined Budget Planning Scene & Compact Live Notebook Summary
+   ========================================================================== */
+
+.budget-notebook-summary {
+  width: min(100%, 460px);
+  margin: 0 auto;
+  padding: 0.9rem 1rem;
+  border-radius: 1.05rem;
+  background: rgba(34, 29, 59, 0.9);
+  border: 1.5px solid rgba(244, 202, 131, 0.55);
+  box-shadow: 0 12px 32px rgba(14, 10, 28, 0.55);
+  color: #fff4e3;
+}
+
+.budget-notebook-summary-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.65rem;
+}
+
+.budget-notebook-summary-head strong {
+  font-size: 0.92rem;
+  color: #fff4e3;
+}
+
+.budget-notebook-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+
+.budget-summary-band {
+  display: grid;
+  gap: 0.2rem;
+  padding: 0.65rem 0.7rem;
+  border-radius: 0.8rem;
+  background: rgba(55, 50, 85, 0.55);
+  border: 1px solid rgba(169, 155, 213, 0.35);
+}
+
+.budget-summary-band.is-filled {
+  border-color: rgba(244, 202, 131, 0.68);
+  background: rgba(65, 56, 98, 0.78);
+}
+
+.budget-summary-band.is-invalid {
+  border-color: #f48b8b;
+  background: rgba(110, 42, 62, 0.55);
+}
+
+.budget-summary-label {
+  font-size: 0.76rem;
+  color: #d8cce8;
+  font-weight: 600;
+}
+
+.budget-summary-price {
+  font-size: clamp(1.12rem, 3.6vw, 1.38rem);
+  font-weight: 800;
+  color: #f4ca83;
+  line-height: 1.25;
+}
+
+.budget-summary-band:not(.is-filled) .budget-summary-price {
+  color: #b8add0;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.budget-summary-desc {
+  font-size: 0.74rem;
+  color: #cfc3e2;
+  line-height: 1.35;
+}
+
+.budget-summary-warning {
+  margin: 0.55rem 0 0;
+  font-size: 0.82rem;
+  color: #ffb8b8;
+  font-weight: 600;
+}
+
+.budget-summary-footnote {
+  margin: 0.6rem 0 0;
+  font-size: 0.76rem;
+  color: #d8cce8;
+  line-height: 1.4;
+}
+
+.combined-budget-planner {
+  display: grid;
+  gap: 1.05rem;
+}
+
+.budget-question-block {
+  display: grid;
+  gap: 0.45rem;
+  padding: 0.85rem;
+  border-radius: 0.95rem;
+  background: rgba(34, 29, 59, 0.55);
+  border: 1px solid rgba(169, 155, 213, 0.38);
+}
+
+.budget-question-tag {
+  display: inline-block;
+  width: fit-content;
+  padding: 0.16rem 0.55rem;
+  border-radius: 999px;
+  background: rgba(244, 202, 131, 0.16);
+  border: 1px solid rgba(244, 202, 131, 0.42);
+  color: #f4ca83;
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+
+.budget-question-block h3 {
+  margin: 0;
+  font-size: 1rem;
+  color: #fff4e3;
+}
+
+.budget-question-block .dream-hint {
+  margin: 0;
+}
+
+.budget-card-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.48rem;
+}
+
+.budget-price-card {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  min-height: 46px;
+  padding: 0.55rem 0.65rem;
+}
+
+.budget-card-price {
+  font-size: 0.96rem;
+  font-weight: 700;
+}
+
+.budget-price-card:disabled {
+  opacity: 0.38;
+  text-decoration: line-through;
+}
+
+.budget-range-alert {
+  margin: 0.25rem 0 0;
+  color: #ffb8b8;
+  font-weight: 600;
+  font-size: 0.86rem;
+}
+
+.budget-non-additive {
+  margin: 0;
+  text-align: center;
+}
+
+@media (max-width: 420px) {
+  .budget-notebook-summary-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.zone-allocated {
+  position: absolute;
+  right: -3px;
+  top: -5px;
+  padding: 2px 4px;
+  border-radius: 50%;
+  background: #f4ca83;
+  color: #292543;
+  font-size: 0.7rem;
+}
+
+:is(.dream-card, .scene-world-objects) .zone-hotspot[data-zone-selected="true"] {
+  background: #f4ca83;
+  color: #292543;
+}
+
+.unified-activity-controls .golden-ticket-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(0.25rem, 1vw, 0.6rem);
+  align-items: stretch;
+}
+
+.unified-activity-controls .energy-wallet.golden-ticket-list .energy-ticket.golden-ticket-card[data-ticket-style="art-deco-keepsake"] {
+  grid-template-columns: minmax(0, 1fr) 4px clamp(20px, 3vw, 36px);
+  width: 100%;
+  min-height: 58px;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+.unified-activity-controls .golden-ticket-card[data-ticket-style="art-deco-keepsake"] .golden-ticket-main {
+  padding: 0.4rem;
+}
+
+.unified-activity-controls .golden-ticket-admit {
+  display: none;
+}
+
+.unified-activity-controls .golden-ticket-card[data-ticket-style="art-deco-keepsake"] :is(.golden-ticket-activity, .golden-ticket-placeholder, .golden-ticket-serial) {
+  font-size: clamp(0.68rem, 2.6vw, 0.86rem);
+  overflow-wrap: anywhere;
+}
+
+.unified-activity-controls .golden-ticket-medallion {
+  width: clamp(12px, 3vw, 21px);
+  height: auto;
+}
+
+.unified-activity-controls .energy-stations {
+  margin-top: 0.65rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.unified-activity-controls .energy-stations button {
+  min-height: 44px;
+}
+
+@media (min-width: 701px) {
+  .dream-scene-4 .dream-layout-staged:has(.unified-activity-controls) {
+    align-items: start;
+  }
+
+  .dream-scene-4 .dream-layout-staged:has(.unified-activity-controls) .scene-stage {
+    min-height: 0;
+  }
+}
+
+/* Keep the optional conversation below the actors, even with larger Thai text. */
+.scene-world-objects .zone-experience[data-zone-beat="resolution"]:has([data-relationship-choice]) {
+  min-height: 0;
+  background: #211c3b;
+}
+.scene-world-objects .zone-experience[data-zone-beat="resolution"]:has([data-relationship-choice]) .zone-stage-frame {
+  height: clamp(270px, 48dvh, 440px);
+  min-height: 0;
+}
+.scene-world-objects .zone-experience[data-zone-beat="resolution"]:has([data-relationship-choice]) .zone-cast-layer {
+  bottom: 3%;
+}
+.scene-world-objects .zone-experience[data-zone-beat="resolution"]:has([data-relationship-choice]) .zone-beat-content {
+  position: relative;
+  inset: auto;
+  margin: .5rem;
+}
+.scene-world-objects .zone-beat-content [data-relationship-choice][aria-pressed="true"] {
+  background: #f4ca83;
+  border-color: #fff0d9;
+  color: #292543;
+}
+.scene-world-objects .zone-beat-content [data-relationship-choice][aria-pressed="true"]::before {
+  content: "✓ ";
+}
+
+/* ==========================================================================
+   M22.1 — Desktop Layout Polish (strictly >= 1024px; mobile M22 preserved)
+   ========================================================================== */
+@media (min-width: 1024px) {
+  .dream-header {
+    width: min(100%, 1360px);
+    margin-inline: auto;
+  }
+
+  .dream-layout[data-scene-layout="centered"] {
+    max-width: 1120px;
+    padding-top: clamp(0.75rem, 2.5vh, 1.75rem);
+  }
+
+  .dream-layout[data-scene-layout="centered"] > .dream-card[data-layer="question-card"] {
+    width: min(100%, 42rem);
+    padding: 1.35rem 1.75rem;
+  }
+
+  .dream-layout[data-scene-layout="split"] {
+    grid-template-columns: minmax(0, 1.18fr) minmax(380px, 470px);
+    gap: 1.75rem;
+    max-width: 1280px;
+    align-items: start;
+  }
+
+  /* Concert stage + question card sit side-by-side instead of pushed 320px down */
+  .dream-concert .dream-layout[data-scene-layout="split"] > .dream-card[data-layer="question-card"] {
+    margin-top: 0;
+  }
+
+  /* Scene 4 Unified Zone Map + Energy Tickets */
+  .dream-scene-4 .dream-layout[data-scene-layout="split"] {
+    grid-template-columns: minmax(420px, 1.05fr) minmax(420px, 1.15fr);
+    max-width: 1320px;
+  }
+
+  .dream-scene-4 .dream-layout[data-scene-layout="split"] > .scene-stage {
+    position: sticky;
+    top: 1rem;
+  }
+
+  /* Scene 7 Combined Budget + Ledger Notebook */
+  .dream-scene-7 .dream-layout[data-scene-layout="split"] {
+    grid-template-columns: minmax(0, 1.1fr) minmax(430px, 520px);
+    max-width: 1280px;
+  }
+
+  .dream-scene-7 .dream-layout[data-scene-layout="split"] > .scene-stage {
+    position: sticky;
+    top: 1rem;
+  }
+
+  .dream-scene-7 .dream-card[data-layer="question-card"] {
+    padding: 1.15rem 1.45rem;
+  }
+
+  .dream-scene-7 .dream-card[data-layer="question-card"] h2 {
+    margin-bottom: 0.55rem;
+    font-size: 1.35rem;
+  }
+
+  .dream-scene-7 .combined-budget-planner {
+    gap: 0.75rem;
+  }
+
+  .dream-scene-7 .budget-question-block {
+    padding: 0.75rem 0.9rem;
+    gap: 0.45rem;
+  }
+
+  .dream-scene-7 .budget-question-block h3 {
+    font-size: 0.96rem;
+    margin: 0;
+  }
+
+  /* Result & Postgame Hub showcase */
+  .dream-layout[data-scene-layout="finished"] > .dream-card[data-layer="question-card"] {
+    width: min(100%, 1180px);
+    margin: 0 auto;
+    padding: 1.65rem 2rem;
+  }
+
+  .persona-result-shell {
+    display: grid;
+    grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.94fr);
+    gap: 1.5rem;
+    align-items: start;
+  }
+
+  .persona-result-shell .persona-compat-section {
+    margin-top: 0;
+  }
+
+  .persona-result-shell .persona-compat-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .postgame-hub .hub-actions {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.75rem;
+    margin-top: 1.25rem;
+  }
+}
+
+@media (min-width: 1600px) {
+  .dream-header {
+    width: min(100%, 1440px);
+  }
+
+  .dream-layout[data-scene-layout="split"],
+  .dream-scene-4 .dream-layout[data-scene-layout="split"],
+  .dream-scene-7 .dream-layout[data-scene-layout="split"] {
+    max-width: 1400px;
+  }
+}
+
+/* ==========================================================================
+   M23 — Party Designer Studio, Combined Logistics, Behavioral Scenarios,
+   Mysterious Oracle Booth & EN66 Oracle Cards
+   ========================================================================== */
+
+.combined-schedule-planner,
+.combined-travel-planner {
+  display: grid;
+  gap: 1rem;
+}
+
+.combined-group-section {
+  display: grid;
+  gap: 0.5rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid rgba(244, 202, 131, 0.18);
+}
+
+.combined-group-section h3,
+.party-studio-section h3 {
+  margin: 0;
+  font-size: 1.02rem;
+  color: #f4ca83;
+}
+
+.dream-card.is-party-designer {
+  width: min(100%, 1040px);
+}
+
+.party-designer-studio {
+  display: grid;
+  gap: 1rem;
+}
+
+.party-studio-header h2 {
+  margin: 0 0 0.25rem;
+}
+
+.party-studio-grid {
+  display: grid;
+  gap: 1rem;
+  align-items: start;
+}
+
+.party-studio-preview {
+  position: sticky;
+  top: 0.45rem;
+  z-index: 6;
+  border-radius: 1rem;
+  overflow: hidden;
+  border: 1.5px solid rgba(244, 202, 131, 0.55);
+  background: #1b1633;
+  box-shadow: 0 12px 28px rgba(12, 9, 26, 0.62);
+}
+
+.party-studio-canvas {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: 200px;
+  overflow: hidden;
+  background: #231d3d;
+}
+
+.party-studio-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.party-studio-empty-pill {
+  position: absolute;
+  left: 0.65rem;
+  bottom: 0.65rem;
+  z-index: 3;
+  padding: 0.22rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  background: rgba(24, 19, 44, 0.84);
+  color: #fff0d9;
+  border: 1px solid rgba(244, 202, 131, 0.45);
+}
+
+.party-studio-meta {
+  display: grid;
+  gap: 0.35rem;
+  padding: 0.6rem 0.8rem 0.7rem;
+  background: linear-gradient(180deg, rgba(30, 24, 54, 0.96), rgba(22, 17, 41, 0.99));
+}
+
+.party-studio-summary-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.9rem;
+  color: #fff4e4;
+}
+
+.party-studio-venue-label {
+  color: #f4ca83;
+}
+
+.party-studio-dot {
+  opacity: 0.6;
+}
+
+.party-studio-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.party-studio-dress-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.18rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  background: rgba(169, 155, 213, 0.18);
+  border: 1px solid rgba(244, 202, 131, 0.36);
+  color: #fff0d9;
+}
+
+.party-studio-controls {
+  display: grid;
+  gap: 1.1rem;
+  min-width: 0;
+}
+
+.party-studio-controls .interaction-dress {
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+}
+
+.party-studio-controls .interaction-dress button {
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: break-word;
+}
+
+.party-studio-section {
+  display: grid;
+  gap: 0.5rem;
+  padding-top: 0.8rem;
+  border-top: 1px solid rgba(244, 202, 131, 0.18);
+}
+
+.party-studio-venue-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 0.55rem;
+}
+
+.party-studio-venue-btn {
+  display: grid;
+  gap: 0.2rem;
+  text-align: left;
+  align-content: start;
+}
+
+.party-studio-venue-btn small {
+  font-size: 0.8rem;
+  opacity: 0.86;
+  line-height: 1.35;
+}
+
+@media (min-width: 860px) {
+  .party-studio-grid {
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+    gap: 1.35rem;
+  }
+
+  .party-studio-preview {
+    top: 1rem;
+  }
+
+  .party-studio-canvas {
+    aspect-ratio: 4 / 3;
+    max-height: 300px;
+  }
+}
+
+.scenario-story {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.scenario-kicker {
+  margin: 0;
+  font-size: 0.85rem;
+  color: #f4ca83;
+  letter-spacing: 0.04em;
+}
+
+/* Mysterious Oracle Booth */
+.oracle-booth {
+  display: grid;
+  gap: 1rem;
+  text-align: center;
+  padding: 0.5rem 0 0.75rem;
+}
+
+.oracle-booth-kicker {
+  margin: 0;
+  font-size: 0.9rem;
+  letter-spacing: 0.08em;
+  color: #f4ca83;
+}
+
+.oracle-booth h2 {
+  margin: 0;
+  font-size: clamp(1.25rem, 3.2vw, 1.65rem);
+  color: #fff4e4;
+}
+
+@media (max-width: 700px) {
+  .dream-screen[data-presentation-mode="narrative"] .scene-stage[data-composition="activities"][data-has-actors="true"] .scene-actor .avatar-render {
+    width: clamp(124px, 35vw, 148px);
+  }
+}
+
+.postgame-oracle-section {
+  margin: 1.15rem 0 0.4rem;
+  padding: 1.1rem 0.9rem 1.25rem;
+  border-radius: 1.15rem;
+  border: 1.5px solid rgba(244, 202, 131, 0.48);
+  background: radial-gradient(circle at 50% 18%, rgba(244, 202, 131, 0.14), transparent 62%), linear-gradient(170deg, rgba(39, 30, 72, 0.9), rgba(21, 16, 42, 0.95));
+  box-shadow: 0 14px 36px rgba(10, 7, 24, 0.45);
+}
+
+.oracle-deck-stage {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 0.9rem;
+  padding: 0.85rem 0 0.5rem;
+  overflow: visible;
+}
+
+.oracle-sparkle {
+  position: absolute;
+  color: #f4ca83;
+  font-size: 1rem;
+  pointer-events: none;
+  animation: oracle-twinkle 2.8s ease-in-out infinite;
+}
+
+.oracle-sparkle.s1 { top: 0.35rem; left: 12%; animation-delay: 0s; }
+.oracle-sparkle.s2 { top: 1.4rem; right: 11%; font-size: 1.25rem; color: #e2d4ff; animation-delay: 0.9s; }
+.oracle-sparkle.s3 { bottom: 3.1rem; left: 14%; font-size: 0.9rem; animation-delay: 1.5s; }
+.oracle-sparkle.s4 { bottom: 3.4rem; right: 14%; font-size: 1.05rem; color: #fff1cc; animation-delay: 2.1s; }
+
+@keyframes oracle-twinkle {
+  0%, 100% { opacity: 0.28; transform: scale(0.85) rotate(0deg); }
+  50% { opacity: 1; transform: scale(1.24) rotate(18deg); }
+}
+
+.oracle-single-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  padding: 0.45rem 0 1.45rem;
+}
+
+.oracle-card-floor-shadow {
+  position: absolute;
+  bottom: 0.1rem;
+  left: 50%;
+  width: clamp(168px, 48vw, 220px);
+  height: 30px;
+  transform: translateX(-50%);
+  border-radius: 999px;
+  background: radial-gradient(ellipse at center, rgba(4, 2, 14, 0.9) 0%, rgba(169, 134, 240, 0.26) 48%, transparent 78%);
+  filter: blur(9px);
+  pointer-events: none;
+  animation: oracle-shadow-breathe 5.2s ease-in-out infinite;
+}
+
+@keyframes oracle-shadow-breathe {
+  0%, 100% { transform: translateX(-50%) scaleX(1) scaleY(1); opacity: 0.92; }
+  50% { transform: translateX(-50%) scaleX(0.88) scaleY(0.86); opacity: 0.65; }
+}
+
+.dream-card .oracle-booth button.oracle-tarot-back,
+.oracle-booth button.oracle-tarot-back {
+  position: relative;
+  appearance: none;
+  border: 0;
+  padding: 0;
+  min-height: 0;
+  border-radius: 1.15rem;
+  width: clamp(208px, 60vw, 256px);
+  aspect-ratio: 2 / 3;
+  color: #fff0d9;
+  cursor: pointer;
+  display: block;
+  flex: 0 0 auto;
+  overflow: visible;
+  background: transparent;
+}
+
+.oracle-tarot-surface {
+  position: absolute;
+  inset: 0;
+  border-radius: 1.15rem;
+  overflow: hidden;
+  background: #181231;
+  display: block;
+  box-shadow:
+    0 26px 46px -10px rgba(4, 2, 14, 0.9),
+    0 14px 26px -6px rgba(13, 8, 34, 0.78),
+    -8px -6px 26px rgba(255, 232, 186, 0.14),
+    10px 14px 34px rgba(140, 108, 224, 0.22),
+    0 0 42px rgba(244, 202, 131, 0.22);
+  animation: oracle-card-float 5.2s ease-in-out infinite;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+}
+
+@keyframes oracle-card-float {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-9px);
+  }
+}
+
+.dream-card .oracle-booth button.oracle-tarot-back:hover:not(:disabled) .oracle-tarot-surface,
+.dream-card .oracle-booth button.oracle-tarot-back:focus-visible .oracle-tarot-surface,
+.oracle-booth button.oracle-tarot-back:hover:not(:disabled) .oracle-tarot-surface,
+.oracle-booth button.oracle-tarot-back:focus-visible .oracle-tarot-surface {
+  transform: translateY(-12px) scale(1.035);
+  box-shadow:
+    0 34px 58px -10px rgba(4, 2, 14, 0.94),
+    0 18px 34px -6px rgba(244, 202, 131, 0.3),
+    -10px -8px 32px rgba(255, 240, 204, 0.24),
+    0 0 54px rgba(244, 202, 131, 0.34),
+    0 0 78px rgba(176, 148, 244, 0.26);
+}
+
+.dream-card .oracle-booth button.oracle-tarot-back:active:not(:disabled) .oracle-tarot-surface,
+.oracle-booth button.oracle-tarot-back:active:not(:disabled) .oracle-tarot-surface {
+  transform: translateY(-4px) scale(0.99);
+}
+
+.oracle-card-back-art {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* 3D directional lighting glaze without any outer frame */
+.oracle-depth-glaze {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  background:
+    linear-gradient(125deg, rgba(255, 248, 232, 0.24) 0%, rgba(255, 244, 214, 0.04) 24%, rgba(244, 202, 131, 0.16) 44%, rgba(255, 252, 244, 0.22) 48%, rgba(196, 174, 255, 0.15) 54%, transparent 66%, rgba(6, 3, 16, 0.44) 100%),
+    radial-gradient(circle at 20% 14%, rgba(244, 202, 131, 0.2), transparent 44%),
+    radial-gradient(circle at 82% 86%, rgba(126, 98, 210, 0.16), transparent 48%);
+  box-shadow:
+    inset 1px 1px 1px rgba(255, 248, 232, 0.42),
+    inset -2px -4px 14px rgba(6, 3, 16, 0.56),
+    inset 0 -22px 32px rgba(6, 3, 16, 0.44);
+  pointer-events: none;
+}
+
+/* Layered iridescent diagonal light sweep */
+.oracle-foil-sheen {
+  position: absolute;
+  inset: -35%;
+  z-index: 2;
+  background: linear-gradient(
+    122deg,
+    transparent 24%,
+    rgba(190, 174, 255, 0.14) 36%,
+    rgba(255, 247, 224, 0.36) 46%,
+    rgba(244, 202, 131, 0.5) 51%,
+    rgba(176, 224, 255, 0.24) 56%,
+    rgba(218, 194, 255, 0.14) 63%,
+    transparent 74%
+  );
+  mix-blend-mode: screen;
+  transform: translateX(-125%) rotate(10deg);
+  animation: oracle-foil-sheen 4.6s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.oracle-foil-sheen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    122deg,
+    transparent 42%,
+    rgba(255, 255, 255, 0.26) 50%,
+    transparent 58%
+  );
+  transform: translateX(-22%);
+}
+
+@keyframes oracle-foil-sheen {
+  0%, 16% { transform: translateX(-130%) rotate(10deg); }
+  58%, 100% { transform: translateX(135%) rotate(10deg); }
+}
+
+.oracle-tap-caption {
+  display: inline-block;
+  font-size: 0.88rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: #f4ca83;
+  text-shadow: 0 2px 10px rgba(10, 6, 24, 0.7);
+}
+
+.oracle-reveal-stage {
+  display: grid;
+  gap: 1rem;
+  justify-items: center;
+  animation: oracle-flip-in 0.36s ease-out both;
+}
+
+@keyframes oracle-flip-in {
+  from {
+    opacity: 0;
+    transform: scale(0.94) rotateY(14deg) translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) rotateY(0deg) translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .oracle-tarot-surface,
+  .oracle-card-floor-shadow,
+  .oracle-foil-sheen,
+  .oracle-sparkle {
+    transition: none;
+    animation: none;
+  }
+  .oracle-reveal-stage {
+    animation: none;
+  }
+}
+
+.oracle-revealed-card {
+  width: min(100%, 440px);
+  padding: 1.15rem 1.1rem;
+  border-radius: 1.15rem;
+  border: 2px solid rgba(244, 202, 131, 0.78);
+  background: radial-gradient(circle at 50% 24%, rgba(244, 202, 131, 0.16), transparent 60%), linear-gradient(170deg, #322858, #1e1839);
+  display: grid;
+  gap: 0.6rem;
+  justify-items: center;
+}
+
+.oracle-revealed-ribbon {
+  display: grid;
+  gap: 0.15rem;
+}
+
+.oracle-revealed-ribbon span {
+  font-size: 0.78rem;
+  letter-spacing: 0.09em;
+  color: #f4ca83;
+}
+
+.oracle-revealed-ribbon strong {
+  font-size: 1.05rem;
+  color: #fff4e4;
+}
+
+.oracle-revealed-portrait {
+  width: 112px;
+  height: 112px;
+  border-radius: 999px;
+  overflow: hidden;
+  border: 3px solid #f4ca83;
+}
+
+.oracle-revealed-portrait .persona-portrait {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.oracle-revealed-card h3 {
+  margin: 0;
+  font-size: 1.35rem;
+  color: #f4ca83;
+}
+
+.oracle-revealed-subtitle {
+  margin: 0;
+  font-size: 0.92rem;
+  color: #e6d8f5;
+}
+
+.oracle-revealed-fortune {
+  margin: 0;
+  font-size: 0.96rem;
+  line-height: 1.55;
+  color: #fff4e4;
+}
+
+.oracle-proceed-btn {
+  width: min(100%, 340px);
+}
+
+/* EN66 Oracle Card enhancements inside PersonalityCard */
+.persona-oracle-arcana {
+  margin: 0.15rem 0 0;
+  font-size: 1.02rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #f4ca83;
+}
+
+.oracle-reading-grid {
+  display: grid;
+  gap: 0.65rem;
+  margin: 0.75rem 0;
+  text-align: left;
+}
+
+.oracle-reading-item {
+  padding: 0.7rem 0.85rem;
+  border-radius: 0.85rem;
+  background: rgba(25, 20, 48, 0.62);
+  border: 1px solid rgba(244, 202, 131, 0.34);
+  display: grid;
+  gap: 0.25rem;
+}
+
+.oracle-reading-label {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #f4ca83;
+}
+
+.oracle-reading-item p {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  color: #fff4e4;
+}
+
+/* M23.1 — Deep Character Analysis + Separate Oracle Booth Invitation */
+.persona-deep-analysis {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0.85rem 0 0.65rem;
+  text-align: left;
+}
+
+.persona-deep-item {
+  padding: 0.78rem 0.9rem;
+  border-radius: 0.9rem;
+  background: rgba(24, 18, 48, 0.72);
+  border: 1px solid rgba(244, 202, 131, 0.18);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  display: grid;
+  gap: 0.28rem;
+}
+
+.persona-deep-label {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #f4ca83;
+}
+
+.persona-deep-item p {
+  margin: 0;
+  font-size: 0.91rem;
+  line-height: 1.52;
+  color: #fff4e4;
+}
+
+.oracle-invite-banner {
+  margin: 1rem 0 0.25rem;
+  padding: 1rem 1.1rem;
+  border-radius: 1rem;
+  border: 1.5px solid rgba(244, 202, 131, 0.62);
+  background: radial-gradient(circle at 85% 20%, rgba(244, 202, 131, 0.16), transparent 55%), linear-gradient(160deg, rgba(49, 38, 86, 0.92), rgba(27, 21, 52, 0.96));
+  display: grid;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.oracle-invite-copy {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.oracle-invite-copy strong {
+  color: #f4ca83;
+  font-size: 1rem;
+}
+
+.oracle-invite-copy p {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.48;
+  color: #efe5fa;
+}
+
+.oracle-invite-btn {
+  width: 100%;
+}
+
+.oracle-fortune-grid {
+  width: 100%;
+  display: grid;
+  gap: 0.6rem;
+  margin: 0.35rem 0;
+  text-align: left;
+}
+
+.oracle-back-link {
+  justify-self: center;
+  background: transparent;
+  border: 1px solid rgba(244, 202, 131, 0.45);
+  color: #f4ca83;
+  padding: 0.5rem 1.1rem;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+@media (min-width: 720px) {
+  .persona-deep-analysis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .oracle-invite-banner {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 1rem;
+  }
+
+  .oracle-invite-btn {
+    width: auto;
+    white-space: nowrap;
+  }
+}
+
+/* M23.4 — Summary Share Dropdown, Arcana Subtitle & Footer Notice */
+.persona-arcana-sub {
+  margin: -0.2rem 0 0.45rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: #cbb8eb;
+}
+
+.persona-hero-share-slot {
+  margin: 0.85rem 0 1rem;
+  display: grid;
+  justify-items: center;
+}
+
+.persona-share-dropdown {
+  width: min(100%, 340px);
+  display: grid;
+  gap: 0.45rem;
+}
+
+.dream-card .persona-share-dropdown button.persona-share-trigger {
+  width: 100%;
+  min-height: 48px;
+  padding: 0.72rem 1.15rem;
+  border-radius: 0.95rem;
+  border: 1px solid #fff0d9;
+  background: linear-gradient(180deg, #fae0a8, #e6b461);
+  color: #24193d;
+  font-weight: 800;
+  font-size: 0.98rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  box-shadow: 0 8px 22px rgba(244, 202, 131, 0.3);
+}
+
+.persona-share-chevron {
+  transition: transform 0.2s ease;
+  flex: none;
+}
+
+.persona-share-chevron.is-open {
+  transform: rotate(180deg);
+}
+
+.persona-share-menu {
+  display: grid;
+  gap: 0.4rem;
+  padding: 0.45rem;
+  border-radius: 0.95rem;
+  background: rgba(24, 18, 48, 0.96);
+  border: 1px solid rgba(244, 202, 131, 0.36);
+  box-shadow: 0 14px 32px rgba(8, 5, 20, 0.65);
+}
+
+.dream-card .persona-share-menu button {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.55rem 0.9rem;
+  border-radius: 0.7rem;
+  border: 1px solid rgba(188, 169, 219, 0.26);
+  background: rgba(45, 36, 80, 0.85);
+  color: #fff4e4;
+  font-weight: 600;
+  font-size: 0.92rem;
+  text-align: center;
+}
+
+.dream-card .persona-share-menu button:hover:not(:disabled) {
+  border-color: #f4ca83;
+  background: rgba(62, 50, 108, 0.94);
+}
+
+.persona-share-status {
+  margin: 0.1rem 0 0;
+  font-size: 0.82rem;
+  color: #f4ca83;
+  text-align: center;
+}
+
+.postgame-footer-notice {
+  margin: 1rem 0 0;
+  font-size: 0.78rem;
+  line-height: 1.55;
+  color: rgba(230, 216, 245, 0.72);
+  text-align: center;
 }

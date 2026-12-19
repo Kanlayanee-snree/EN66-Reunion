@@ -83,11 +83,11 @@ for (const entry of ["skip", "normal", "autoplay"] as const) test(`${entry} open
     if (narrow) expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
     if (scene === 0 || scene === 9) {
       const background=await page.locator(".dream-screen").evaluate(element=>getComputedStyle(element).backgroundImage);
-      expect(background).toContain("/images/opening/room.png");
+      expect(background).toContain("/images/opening/room.webp");
     }
-    if (scene === 3) await expect.poll(()=>page.locator(".dream-screen").evaluate(element=>getComputedStyle(element).backgroundImage)).toContain("scene-food-floor-v1.png");
-    if (scene === 4) await expect.poll(()=>page.locator(".dream-screen").evaluate(element=>getComputedStyle(element).backgroundImage)).toContain("scene-exploration-floor-v1.png");
-    if (scene === 2) await expect.poll(()=>page.locator(".dream-screen").evaluate(element=>getComputedStyle(element).backgroundImage)).toContain("entrance-v2.png");
+    if (scene === 3) await expect.poll(()=>page.locator(".dream-screen").evaluate(element=>getComputedStyle(element).backgroundImage)).toContain("scene-food-floor-v1.webp");
+    if (scene === 4) await expect.poll(()=>page.locator(".dream-screen").evaluate(element=>getComputedStyle(element).backgroundImage)).toContain("scene-exploration-floor-v1.webp");
+    if (scene === 2) await expect.poll(()=>page.locator(".dream-screen").evaluate(element=>getComputedStyle(element).backgroundImage)).toContain("entrance-v2.webp");
     if (scene === 2 && entry === "skip") {
       await expect(page.locator('.scene-stage [data-layer="atmosphere"]')).toHaveCount(1);
       await expect(page.locator('.scene-stage [data-layer="foreground"]')).toHaveCount(1);
@@ -96,10 +96,10 @@ for (const entry of ["skip", "normal", "autoplay"] as const) test(`${entry} open
       expect(grounding).toBeLessThan(.12);
     }
     if ([2, 5, 8].includes(scene)) expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(()=>window.innerWidth));
-    if (scene === 5) await expect.poll(()=>page.locator(".dream-screen").evaluate(element=>getComputedStyle(element).backgroundImage)).toContain("scene-stage-floor-v1.png");
-    if (scene === 6) await expect.poll(()=>page.locator(".dream-screen").evaluate(element=>getComputedStyle(element).backgroundImage)).toContain("scene-activity-floor-v1.png");
-    if (scene === 7) await expect.poll(()=>page.locator(".dream-screen").evaluate(element=>getComputedStyle(element).backgroundImage)).toContain("treasurer-v2.png");
-    if (scene === 8) await expect.poll(()=>page.locator(".dream-screen").evaluate(element=>getComputedStyle(element).backgroundImage)).toContain("farewell-v1.png");
+    if (scene === 5) await expect.poll(()=>page.locator(".dream-screen").evaluate(element=>getComputedStyle(element).backgroundImage)).toContain("scene-stage-floor-v1.webp");
+    if (scene === 6) await expect.poll(()=>page.locator(".dream-screen").evaluate(element=>getComputedStyle(element).backgroundImage)).toContain("scene-activity-floor-v1.webp");
+    if (scene === 7) await expect.poll(()=>page.locator(".dream-screen").evaluate(element=>getComputedStyle(element).backgroundImage)).toContain("treasurer-v2.webp");
+    if (scene === 8) await expect.poll(()=>page.locator(".dream-screen").evaluate(element=>getComputedStyle(element).backgroundImage)).toContain("farewell-v1.webp");
     if (scene === 8 && entry === "skip") {
       const originalViewport=page.viewportSize()!;
       if (info.project.name === "desktop-chrome") await page.setViewportSize({width:1000,height:550});
@@ -333,7 +333,7 @@ for (const entry of ["skip", "normal", "autoplay"] as const) test(`${entry} open
       }
       if (id === "genres" || id === "performance") await expect(page.getByText("เวทีคอนเสิร์ตคืนนี้",{exact:true})).toBeVisible();
       if (id === "genres") {
-        await expect.poll(()=>page.locator(".dream-screen").evaluate(element=>getComputedStyle(element).backgroundImage)).toContain("scene-stage-floor-v1.png");
+        await expect.poll(()=>page.locator(".dream-screen").evaluate(element=>getComputedStyle(element).backgroundImage)).toContain("scene-stage-floor-v1.webp");
         await expect(page.getByLabel("เวทีคอนเสิร์ต",{exact:true})).toBeVisible();
         await expect(page.locator(".dream-concert")).toHaveCSS("background-size",/cover/);
         if (info.project.name === "desktop-chrome") expect(await page.locator(".dream-card").evaluate(element=>element.getBoundingClientRect().top + window.scrollY)).toBeGreaterThan(300);
@@ -398,7 +398,7 @@ for (const entry of ["skip", "normal", "autoplay"] as const) test(`${entry} open
         await expect(page.locator('.zone-stage-npc')).toHaveCount(0);
         await expect(page.locator('.scene-stage .exploration-floorplan')).toHaveCount(0);
         await expect(page.locator('.dream-card .zone-experience')).toHaveCount(0);
-        await expect.poll(()=>page.locator(".zone-stage-frame").evaluate(element=>getComputedStyle(element).backgroundImage)).toContain("photobooth-backdrop-clean.png");
+        await expect.poll(()=>page.locator(".zone-stage-frame").evaluate(element=>getComputedStyle(element).backgroundImage)).toContain("photobooth-backdrop-clean.webp");
         await expect(page.locator(".zone-stage-frame > img")).toHaveCount(2);
         await expect(page.locator(".zone-stage-frame > img[alt=\"ภาพสถานที่สมมติ Photobooth\"]")).toHaveCount(0);
         await captureVisual(page, {path:`screenshots/${screenshotPrefix}-${entry}-booth-${info.project.name}-arrival.png`,fullPage:true});
@@ -430,7 +430,7 @@ for (const entry of ["skip", "normal", "autoplay"] as const) test(`${entry} open
           await page.getByRole("button",{name:"เก็บช่วงเวลานี้"}).click();
           await expect(page.locator('[data-photo-strip="personalized"]')).toBeVisible();
           photoOutfit=await page.locator('.zone-photo-bear').getAttribute('data-prepared-outfit');
-          await expect.poll(()=>page.locator('.zone-photo-strip-frame').evaluate(element=>getComputedStyle(element).backgroundImage)).toContain('photobooth-backdrop-clean.png');
+          await expect.poll(()=>page.locator('.zone-photo-strip-frame').evaluate(element=>getComputedStyle(element).backgroundImage)).toContain('photobooth-backdrop-clean.webp');
           await captureVisual(page, {path:`screenshots/${screenshotPrefix}-${entry}-booth-${info.project.name}-photo-result.png`,fullPage:true});
           await page.getByRole("button",{name:"กลับไปดูแผนที่"}).click();
           await page.getByRole("button",{name:"สำรวจ Photobooth (เยี่ยมชมแล้ว)"}).click();
@@ -461,7 +461,7 @@ for (const entry of ["skip", "normal", "autoplay"] as const) test(`${entry} open
           await expect.poll(()=>singer.getAttribute("href")).not.toBe(pausedFrame);
           await captureVisual(page, {path:`screenshots/${screenshotPrefix}-${entry}-sing-${info.project.name}.png`,fullPage:true});
         }
-        await expect.poll(()=>page.locator(".zone-stage-frame").evaluate(element=>getComputedStyle(element).backgroundImage)).toContain("zone-karaoke.png");
+        await expect.poll(()=>page.locator(".zone-stage-frame").evaluate(element=>getComputedStyle(element).backgroundImage)).toContain("zone-karaoke.webp");
         await page.getByRole("button",{name:"กลับไปดูแผนที่"}).click();
         await expect(page.getByRole("button",{name:"Karaoke",exact:true})).toHaveAttribute("aria-pressed","false");
         if (entry === "skip") for (const [zone,file] of [["Game Zone","game"],["Chill Zone","chill"],["Food Zone","food"],["Dance Floor","dance"]]) {

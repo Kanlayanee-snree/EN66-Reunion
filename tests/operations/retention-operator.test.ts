@@ -13,7 +13,7 @@ const ownerUrl=process.env.EN66_RETENTION_OWNER_TEST_URL,operatorUrl=process.env
  try{
   expect(await db.participant.count()).toBe(0);
   const bootstrap=await issueRegistrationBootstrap(db);await registerLocal(db,bootstrap.token,{name:'synthetic-operator-fixture',major:'Soft-En',luckyDraw:true,digits:'0042',noticeVersion:'local-synthetic-v1',acknowledged:true});
-  const run=await createDraft(db,bootstrap.token,initialAvatar),answers=Object.fromEntries(questions.filter(q=>q.id!=='artist_premium'&&q.id!=='suggestions').map(q=>[q.id,q.type==='text'?(q.optional?[]:['ตัวอย่าง']):[q.options![0]]]));
+  const run=await createDraft(db,bootstrap.token,initialAvatar),answers=Object.fromEntries(questions.filter(q=>!q.retired&&q.id!=='artist_premium'&&q.id!=='suggestions').map(q=>[q.id,q.type==='text'?(q.optional?[]:['ตัวอย่าง']):[q.options![0]]]));
   await saveDraft(db,bootstrap.token,run.id,0,{answers,story:{events:[]},avatar:initialAvatar});await finalize(db,bootstrap.token,run.id,1,'operator-retention-fixture');
   await db.eventPolicy.create({data:{id:'en66',actualEndsAt:new Date('2020-01-01T15:00:00Z')}});
   await expect(ops.participant.create({data:{major:'Soft-En'}})).rejects.toThrow();

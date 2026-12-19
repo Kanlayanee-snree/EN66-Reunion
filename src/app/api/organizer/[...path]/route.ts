@@ -4,6 +4,7 @@ import { randomBytes,randomUUID } from 'node:crypto';
 import { NextRequest,NextResponse } from 'next/server';
 import { z } from 'zod';
 import { serverEnvironment } from '../../../../features/server/environment';
+import { isDemoServer } from '../../../../features/server/demo-mode';
 import { validateWriteRequest } from '../../../../features/server/http-boundary';
 import { allowRequest,credentialHash,resolveOrganizer,verifyPassword,safeCsv,type OrganizerPermission } from '../../../../features/server/organizer';
 import { publishPopularity } from '../../../../features/server/popularity';
@@ -16,6 +17,7 @@ const cookie=process.env.NODE_ENV==='production'?'__Host-en66_organizer':'en66_o
 const reply=(data:unknown,status=200)=>NextResponse.json(data,{status,headers:{'Cache-Control':'no-store','X-Robots-Tag':'noindex, nofollow','X-Request-Id':data&&typeof data==='object'&&'requestId' in data?String(data.requestId):randomUUID()}});
 function config(req:NextRequest){const cfg=serverEnvironment(process.env);if(!cfg||req.headers.get('host')!==new URL(cfg.origin).host)return null;return cfg;}
 async function handle(req:NextRequest,context:{params:Promise<{path:string[]}>}){
+ if(isDemoServer(process.env))return new NextResponse('Not found',{status:404});
  const requestId=randomUUID();
  try{
   const cfg=config(req);if(!cfg)return reply({error:'unavailable'},503);

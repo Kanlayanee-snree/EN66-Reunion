@@ -2,18 +2,18 @@ import { expect, test, type Page } from "@playwright/test";
 import { captureVisual } from "./artifacts";
 
 const APPROVED_PERSONA_NAMES = [
-  "นักล่าบุฟเฟต์",
-  "นักร้องที่ไม่ได้รับเชิญ",
-  "ดาวกระจายทุกโต๊ะ",
-  "สายชิลแบต 1%",
-  "ตัวเปิดประจำแก๊ง",
-  "ครีเอเตอร์ประจำรุ่น",
-  "เดอะแบกประจำแก๊ง",
-  "นักแอบชอบมืออาชีพ",
-  "CEO แห่งโต๊ะจีน",
-  "คลังประวัติศาสตร์ประจำรุ่น",
-  "ตัวตึงสายเกม",
-  "ตัวละครลับประจำงาน",
+  "วิศวกรสายตัก",
+  "นักร้องเดซิเบลแตก",
+  "เอ็กโทรแว้ด",
+  "อินเวอร์เตอร์",
+  "ตัวเปิดโอเวอร์โหลด",
+  "ตากล้องไม่ยอมกิน",
+  "คานรับน้ำหนักแก๊ง",
+  "เซ็นเซอร์จับใจสั่น",
+  "PM โต๊ะจีน",
+  "ฮาร์ดดิสก์ประจำรุ่น",
+  "เกียร์ห้าไม่มีเบรก",
+  "บั๊กประจำงาน",
 ];
 
 const RETIRED_PERSONA_NAMES = [
@@ -33,7 +33,7 @@ const RETIRED_PERSONA_NAMES = [
 
 async function completeStoryToPostgame(page: Page) {
   await page.goto("/start");
-  await page.getByLabel(/ชื่อหรือชื่อเล่น/).fill("ตัวอย่าง");
+  await page.getByLabel(/ชื่อหรือชื่อเล่น|ชื่อสมมติหรือชื่อเล่นสมมติ/).fill("ตัวอย่าง");
   await page.getByLabel(/สาขาวิศวกรรม/).selectOption("วิศวกรรมคอมพิวเตอร์");
   await page.getByRole("button", { name: "ไปแต่งตัวกัน" }).click();
   await page.getByRole("button", { name: "ข้ามบทสนทนา" }).click();

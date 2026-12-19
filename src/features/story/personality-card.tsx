@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { AvatarRenderer } from "../avatar/avatar-renderer";
 import type { AvatarConfig } from "../avatar/config";
 import type { FutureResult } from "./dream";
@@ -16,23 +17,20 @@ export function PersonaPortrait({ id }: { id: PersonaId }) {
   );
 }
 
-/** Collectible personality result card + curated companion section (M14.3). */
+/** Deep character personality result card + separate companion section (M23.1). */
 export function PersonalityCard({
   name,
   avatar,
   card,
-  moments,
+  shareAction,
 }: {
   name: string;
   avatar: AvatarConfig;
   card: FutureResult["personaCard"];
-  moments: readonly string[];
+  moments?: readonly string[];
+  shareAction?: ReactNode;
 }) {
   const profile = personas.find((item) => item.id === card.personaId);
-  const shown = card.personaScores
-    .filter((item) => item.score > 0)
-    .sort((a, b) => b.score - a.score);
-
   const likeMindedProfile = profile
     ? personas.find((item) => item.id === profile.compatibility.likeMinded.id)
     : undefined;
@@ -41,14 +39,16 @@ export function PersonalityCard({
     : undefined;
 
   return (
-    <div className="persona-result-shell" data-persona-result="v2.1">
+    <div className="persona-result-shell" data-persona-result="v2.7">
       <section
         className="persona-preview persona-collectible persona-result-card"
         data-persona-focus="hero"
-        aria-label="การ์ดบุคลิกจากเรื่องสมมติ"
+        aria-label="การ์ดคาแรกเตอร์และนิสัยจากเรื่องสมมติ"
       >
         <header className="persona-card-top">
-          <span className="persona-brand-mark">✦ EN66 · คืนรวมรุ่น ✦</span>
+          <span className="persona-brand-mark">
+            {profile ? `✦ EN66 · NIGHT PERSONA · NO. ${profile.oracle.romanNumeral} ✦` : "✦ EN66 · คาแรกเตอร์ประจำคืนนี้ ✦"}
+          </span>
           <p className="persona-reveal-heading">คืนนี้คุณคือ...</p>
         </header>
 
@@ -85,6 +85,9 @@ export function PersonalityCard({
           <h2 className="persona-result-name">
             <ThaiText text={profile?.name ?? "คืนในแบบของคุณ"} />
           </h2>
+          {profile && (
+            <p className="persona-arcana-sub">{profile.oracle.cardTitle.toUpperCase()}</p>
+          )}
 
           {profile ? (
             <>
@@ -108,11 +111,35 @@ export function PersonalityCard({
                 </p>
                 <span className="persona-quote-mark" aria-hidden="true">”</span>
               </blockquote>
+
+              {shareAction && <div className="persona-hero-share-slot">{shareAction}</div>}
+
+              <div className="persona-deep-analysis" data-deep-analysis="true" aria-label="วิเคราะห์นิสัยเชิงลึก">
+                <div className="persona-deep-item">
+                  <span className="persona-deep-label">✦ ตัวตนของคุณเวลาอยู่กับผู้คน</span>
+                  <p><ThaiText text={profile.deepTraits.socialStyle} /></p>
+                </div>
+                <div className="persona-deep-item">
+                  <span className="persona-deep-label">✦ จุดแข็งลึก ๆ ที่คนรอบตัวไว้ใจ</span>
+                  <p><ThaiText text={profile.deepTraits.hiddenStrength} /></p>
+                </div>
+                <div className="persona-deep-item">
+                  <span className="persona-deep-label">✦ มุมอ่อนไหวและด้านที่ซ่อนไว้ข้างใน</span>
+                  <p><ThaiText text={profile.deepTraits.secretQuirk} /></p>
+                </div>
+                <div className="persona-deep-item">
+                  <span className="persona-deep-label">✦ วิธีคิดและจังหวะชีวิตที่เป็นคุณ</span>
+                  <p><ThaiText text={profile.deepTraits.energySignature} /></p>
+                </div>
+              </div>
             </>
           ) : (
-            <p className="persona-desc">
-              {name} · <ThaiText text="คุณเลือกจังหวะของคืนนี้ได้ด้วยตัวเอง ลองแวะกิจกรรมหรือตอบเรื่องราวเพิ่มเติมเพื่อค้นพบตัวละครของคุณ" />
-            </p>
+            <>
+              <p className="persona-desc">
+                {name} · <ThaiText text="คุณเลือกจังหวะของคืนนี้ได้ด้วยตัวเอง ลองแวะกิจกรรมหรือตอบเรื่องราวเพิ่มเติมเพื่อค้นพบตัวละครของคุณ" />
+              </p>
+              {shareAction && <div className="persona-hero-share-slot">{shareAction}</div>}
+            </>
           )}
 
           {card.secondaryPersonas.length > 0 && (
@@ -125,29 +152,7 @@ export function PersonalityCard({
               />
             </p>
           )}
-          {card.evidence.length > 0 && (
-            <p className="persona-evidence">
-              <ThaiText text={`เพราะคุณเลือกในเรื่อง: ${card.evidence.join(" · ")}`} />
-            </p>
-          )}
-          {shown.length > 0 && (
-            <details className="persona-details">
-              <summary>ดูที่มาจากการเลือกของคุณ</summary>
-              <ul>
-                {shown.map((item) => (
-                  <li key={item.id}>
-                    {personas.find((persona) => persona.id === item.id)?.name}:{" "}
-                    <ThaiText text={item.evidence.join(" · ")} />
-                  </li>
-                ))}
-              </ul>
-            </details>
-          )}
-          {moments.length > 0 && (
-            <p className="persona-moments">
-              <ThaiText text={`ช่วงเวลาที่จำได้: ${moments.slice(0, 2).join(" · ")}`} />
-            </p>
-          )}
+
           <small className="persona-disclaimer">
             บุคลิกจากเรื่องสมมติเพื่อความบันเทิง · ไม่ใช่แบบทดสอบทางจิตวิทยา
           </small>

@@ -18,7 +18,7 @@ if(url){const u=new URL(url);if(u.hostname!=='127.0.0.1'||u.port!=='55489'||!/^\
   try{
    expect(await db.participant.count()).toBe(0);
    const food=questions.find(q=>q.id==='food')!.options!,attendance=questions.find(q=>q.id==='attendance')!.options!;
-   const base=Object.fromEntries(questions.filter(q=>q.id!=='artist_premium'&&q.id!=='suggestions').map(q=>[q.id,q.type==='text'?(q.optional?[]:['ตัวอย่าง']):[q.options![0]]]));
+   const base=Object.fromEntries(questions.filter(q=>!q.retired&&q.id!=='artist_premium'&&q.id!=='suggestions').map(q=>[q.id,q.type==='text'?(q.optional?[]:['ตัวอย่าง']):[q.options![0]]]));
    for(let i=0;i<3;i++){
     const bootstrap=await issueRegistrationBootstrap(db);await registerLocal(db,bootstrap.token,{name:'synthetic-fixture-'+i,major:i===2?'EBM':'iPEN',luckyDraw:i===0,digits:i===0?'0042':'',noticeVersion:'local-synthetic-v1',acknowledged:true});
     const artists=i===1?[]:i===0?['Artist One','Artist Two']:['Artist Two','Artist One'];
@@ -28,7 +28,7 @@ if(url){const u=new URL(url);if(u.hostname!=='127.0.0.1'||u.port!=='55489'||!/^\
    }
    const username='synthetic-analytics',password='synthetic-analytics-passphrase';await db.organizer.create({data:{username,passwordHash:await hashPassword(password),role:'admin'}});
    const login=await invoke('login','','',{username,password});expect(login.status).toBe(200);const cookie=login.headers.get('set-cookie')!.split(';')[0];
-   const response=await invoke('overview','',cookie);expect(response.status).toBe(200);const summary=await response.json();expect(summary.questions).toHaveLength(26);expect(summary.questions.every((q:{status:string;answered:number|null})=>q.status==='suppressed'&&q.answered===null)).toBe(true);
+   const response=await invoke('overview','',cookie);expect(response.status).toBe(200);const summary=await response.json();expect(summary.questions).toHaveLength(27);expect(summary.questions.every((q:{status:string;answered:number|null})=>q.status==='suppressed'&&q.answered===null)).toBe(true);
    for(const query of ['major=iPEN','attendance='+encodeURIComponent(attendance[0]),'from=2099-01-01T00%3A00%3A00Z'])expect((await invoke('overview',query,cookie)).status).toBe(400);
    expect((await invoke('participants','search=synthetic-fixture-0',cookie)).status).not.toBe(200);
    expect((await invoke('export','kind=accepted',cookie)).status).toBe(400);

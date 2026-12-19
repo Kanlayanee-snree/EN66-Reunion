@@ -37,7 +37,7 @@ const enabled=process.env.EN66_LOAD==='1';
    ownershipProbes++;const start=performance.now();const response=await fetch(origin+'/api/player/runs/'+foreign[1],{headers:{origin,cookie}});latency.push(performance.now()-start);const payload=await response.json();
    if(response.status!==404||payload.error!=='not_found'||Object.keys(payload).some(key=>key!=='error'))ownershipFailures++;
   }}
-  const answers=Object.fromEntries(questions.filter(q=>q.id!=='artist_premium'&&q.id!=='suggestions').map(q=>[q.id,q.type==='text'?(q.optional?[]:['ตัวอย่าง']):[q.options![0]]]));
+  const answers=Object.fromEntries(questions.filter(q=>!q.retired&&q.id!=='artist_premium'&&q.id!=='suggestions').map(q=>[q.id,q.type==='text'?(q.optional?[]:['ตัวอย่าง']):[q.options![0]]]));
   for(let checkpoint=0;checkpoint<3;checkpoint++){
    await new Promise(resolve=>setTimeout(resolve,1000+Math.random()*2000));
    await request('runs/'+run.id,'PATCH',{revision:checkpoint,answers,story:{events:[]},avatar:initialAvatar,checkpoint:{scene:checkpoint===2?9:checkpoint*3,encounterDone:true,relationshipDone:true,replayExplorationDone:true,replayEnergyDone:true}});

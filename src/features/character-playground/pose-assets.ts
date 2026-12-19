@@ -65,16 +65,16 @@ export const preparedNpcAssets = {
  pim: {
   id: "pim",
   name: "พิม",
-  cast: "/images/npc/m9b/pim/cast.png",
-  setup: "/images/npc/m9b/pim/setup_upside_down.png",
-  capture: "/images/npc/m9b/pim/capture_peace.png",
-  result: "/images/npc/m9b/pim/result_photo.png",
+  cast: "/images/npc/m9b/pim/cast.webp",
+  setup: "/images/npc/m9b/pim/setup_upside_down.webp",
+  capture: "/images/npc/m9b/pim/capture_peace.webp",
+  result: "/images/npc/m9b/pim/result_photo.webp",
  },
- khao: { id: "khao", name: "ข้าว", cast: "/images/npc/m9b/khao/cast.png" },
- note: { id: "note", name: "โน้ต", cast: "/images/npc/m9b/note/cast.png" },
- ton: { id: "ton", name: "ต้น", cast: "/images/npc/m9b/ton/cast.png" },
- mek: { id: "mek", name: "เมฆ", cast: "/images/npc/m9b/mek/cast.png" },
- prae: { id: "prae", name: "แพร", cast: "/images/npc/m9b/prae/cast.png" },
+ khao: { id: "khao", name: "ข้าว", cast: "/images/npc/m9b/khao/cast.webp" },
+ note: { id: "note", name: "โน้ต", cast: "/images/npc/m9b/note/cast.webp" },
+ ton: { id: "ton", name: "ต้น", cast: "/images/npc/m9b/ton/cast.webp" },
+ mek: { id: "mek", name: "เมฆ", cast: "/images/npc/m9b/mek/cast.webp" },
+ prae: { id: "prae", name: "แพร", cast: "/images/npc/m9b/prae/cast.webp" },
 } as const;
 
 export type PreparedAnimationName = "wave" | "walk" | "sing" | "dance";

@@ -3,7 +3,7 @@ import { PrismaClient } from "@prisma/client";
 import { createParticipant, createDraft, getDraft, saveDraft, finalize, issueSession, resolveSession, revokeSession } from "./persistence";
 import { questions } from "../story/dream";
 import { activeStoryRelationship, type DreamState } from "../story/dream";
-import { evaluatePersonalityV21 } from "../story/persona-scoring-v2";
+import { evaluatePersonalityV27 } from "../story/persona-scoring-v2";
 import { initialAvatar } from "../avatar/config";
 const dbUrl=process.env.EN66_TEST_DATABASE_URL;
 if (dbUrl) {
@@ -40,7 +40,8 @@ suite("real PostgreSQL persistence",()=>{
    await expect(saveDraft(db,live.token,run.id,0,{answers:{},story:{events:[]},avatar:initialAvatar,seed:66})).rejects.toThrow();
    await expect(saveDraft(db,live.token,run.id,0,{answers:{},story:{events:[]},avatar:initialAvatar,score:{selectedPersonaId:"foodie"}})).rejects.toThrow();
    await expect(db.acceptedResponse.create({data:{participantId:p.id,playthroughId:run.id}})).rejects.toThrow();
-   const answers=Object.fromEntries(questions.filter(q=>q.id!=="artist_premium" && q.id!=="suggestions").map(q=>[q.id,q.type==="text"?(q.optional?[]:["ตัวอย่าง"]):[q.options![0]]]));
+   const answers=Object.fromEntries(questions.filter(q=>!q.retired&&q.id!=="artist_premium" && q.id!=="suggestions").map(q=>[q.id,q.type==="text"?(q.optional?[]:["ตัวอย่าง"]):[q.options![0]]]));
+   await expect(saveDraft(db,live.token,run.id,0,{answers:{...answers,zones:["Karaoke"]},story:{events:[]},avatar:initialAvatar})).rejects.toThrow("Retired answer");
    const checkpoint={scene:9,encounterDone:true,relationshipDone:true,replayExplorationDone:false,replayEnergyDone:false};
    const rev=await saveDraft(db,live.token,run.id,0,{answers,story:{events:[]},avatar:initialAvatar,checkpoint});
    expect((await getDraft(db,live.token,run.id)).revision).toBe(rev);
@@ -54,7 +55,8 @@ suite("real PostgreSQL persistence",()=>{
    const snapshot=completed.scoreInput as {state:DreamState;seed:number};
    expect(snapshot.state.planning).not.toHaveProperty("budget_max");
    expect(snapshot.state.planning).not.toHaveProperty("attendance");
-   expect(evaluatePersonalityV21(snapshot.state,activeStoryRelationship(snapshot.state)?.kind??null,snapshot.seed)).toEqual(JSON.parse(completed.score as string));
+   expect(Object.keys(snapshot.state.planning).sort()).toEqual(["closing","energy","table_challenge"]);
+   expect(evaluatePersonalityV27(snapshot.state,activeStoryRelationship(snapshot.state)?.kind??null,snapshot.seed)).toEqual(JSON.parse(completed.score as string));
    const replay=await createDraft(db,live.token,initialAvatar);
    expect(replay.seed).not.toBe(run.seed);
    await expect(finalize(db,live.token,replay.id,0,"unfinished-replay",true)).rejects.toThrow("Incomplete playthrough");

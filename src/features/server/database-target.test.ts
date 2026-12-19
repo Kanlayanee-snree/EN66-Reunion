@@ -52,3 +52,30 @@ it('does not let a named-database production bootstrap bypass Supabase synthetic
  const {productionBootstrapAuthorized}=await import('./organizer');
  expect(productionBootstrapAuthorized({url:new URL('postgresql://en66_bootstrap_stage:synthetic@db.abcdefghijklmnopqrst.supabase.co:5432/en66_production_fixture?sslmode=require&sslaccept=strict'),confirmation:'en66_production_fixture',operator:'en66_bootstrap_stage',approvalReference:'synthetic-only-reference',explicitFlag:true})).toBe(false);
 });
+
+it('accepts Supabase production only when all fail-closed privacy, policy, and DB marker checks pass',async()=>{
+ const prod={
+  ...fixture,
+  EN66_ENVIRONMENT:'production',
+  EN66_SYNTHETIC_DATA_ONLY:'0',
+  EN66_DATA_POLICY_VERSION:'m19.2',
+  EN66_PRODUCTION_COLLECTION_APPROVED:'1',
+  EN66_RETENTION_POLICY_APPROVED:'1',
+  EN66_PRIVACY_APPROVAL_REFERENCE:'owner-approval-ref-01',
+  EN66_PRIVACY_NOTICE_VERSION:'en66-notice-v1',
+  EN66_PRIVACY_NOTICE_TEXT:'Synthetic unit-test fixture for the production privacy notice validation gate. No real participant data is collected by this test.',
+  EN66_APP_ORIGIN:'https://en66-reunion.example',
+ };
+ const target=supabaseTarget(prod,'runtime');
+ expect(target).toMatchObject({provider:'supabase',purpose:'runtime',environment:'production',syntheticOnly:false});
+ expect(serverEnvironment(prod)).toMatchObject({mode:'production',noticeVersion:'en66-notice-v1',databaseTarget:{environment:'production',syntheticOnly:false}});
+ for(const key of ['EN66_DATA_POLICY_VERSION','EN66_PRODUCTION_COLLECTION_APPROVED','EN66_RETENTION_POLICY_APPROVED','EN66_PRIVACY_APPROVAL_REFERENCE','EN66_PRIVACY_NOTICE_VERSION','EN66_PRIVACY_NOTICE_TEXT']){
+  expect(serverEnvironment({...prod,[key]:''})).toBeNull();
+ }
+ expect(serverEnvironment({...prod,EN66_SYNTHETIC_DATA_ONLY:'1'})).toBeNull();
+ expect(serverEnvironment({...prod,EN66_PRIVACY_NOTICE_VERSION:'local-synthetic-v1'})).toBeNull();
+ const prodRow={database:'postgres',role:'en66_app_stage',sessionRole:'en66_app_stage',schema:'public',projectRef:ref,targetId:prod.EN66_SUPABASE_TARGET_ID,environment:'production',syntheticOnly:false,owner:'en66_migrate_stage',unsafeRole:false,member:false,ownsApplication:false};
+ const query=(row:Record<string,unknown>)=>({$queryRaw:async()=>[row]});
+ await expect(assertSupabaseIdentity(query(prodRow),target!)).resolves.toBeUndefined();
+ await expect(assertSupabaseIdentity(query({...prodRow,environment:'preview',syntheticOnly:true}),target!)).rejects.toThrow('Database target identity mismatch');
+});

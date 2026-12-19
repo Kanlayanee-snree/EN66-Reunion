@@ -10,7 +10,7 @@ describe("travel and venue environments",()=>{
  });
  it("keeps the venue environment independent from question controls",()=>{
   const html=renderToStaticMarkup(<VenueEnvironment choice="ห้องจัดเลี้ยงโรงแรม"/>);
-  expect(html).toContain("venue-hotel-v1.png");expect(html).not.toContain("dream-card");
+  expect(html).toContain("venue-hotel-v1.webp");expect(html).not.toContain("dream-card");
  });
  it("distinguishes transport choices without inventing an option for unsure",()=>{
   expect(resolveTravelEnvironment("รถสาธารณะ")).toBe("public");
@@ -35,21 +35,21 @@ describe("travel and venue environments",()=>{
 it('registers the matching shuttle foreground with a supported seated avatar',()=>{
  const html=renderToStaticMarkup(<TravelEnvironment choice="รถสาธารณะ" avatar={initialAvatar}/>);
  expect(html).toContain('data-registered-stage="shuttle"');
- expect(html).toContain('shuttle_seat_fg.png');
- expect(html.indexOf('data-prepared-outfit')).toBeLessThan(html.indexOf('shuttle_seat_fg.png'));
+ expect(html).toContain('shuttle_seat_fg.webp');
+ expect(html.indexOf('data-prepared-outfit')).toBeLessThan(html.indexOf('shuttle_seat_fg.webp'));
 });
 
 it('replaces the crude geometric private-car road map with the painted twilight cabin illustration',()=>{
  const html=renderToStaticMarkup(<TravelEnvironment choice="รถส่วนตัว"/>);
  expect(html).not.toContain('travel-route-scene');
  expect(html).toContain('data-travel-illustration="private-cabin"');
- expect(html).toContain('/images/m12/travel-private-car-ev-m14-1.jpg');
+ expect(html).toContain('/images/m12/travel-private-car-ev-m14-1.webp');
 });
 
 it('renders a clearly visible selected venue preview card above the question card on mobile',()=>{
  const html=renderToStaticMarkup(<VenuePreviewShowcase choice="ห้องจัดเลี้ยงโรงแรม"/>);
  expect(html).toContain('data-venue-preview-card="true"');
- expect(html).toContain('venue-hotel-v1.png');
+ expect(html).toContain('venue-hotel-v1.webp');
  expect(html).toContain('ห้องจัดเลี้ยงโรงแรม');
  const empty=renderToStaticMarkup(<VenuePreviewShowcase choice="ยังไม่แน่ใจ"/>);
  expect(empty).toContain('data-venue-preview-card="neutral"');

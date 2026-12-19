@@ -7,6 +7,7 @@ import { EnergyTickets } from "./party-interactions";
 import { DreamGame } from "./dream-game";
 import { initialAvatar } from "../avatar/config";
 import type { PlayerSession } from "../registration/registration";
+import type { LocalRun } from "../registration/player-api";
 
 const testSession: PlayerSession = {
   registration: {
@@ -94,4 +95,27 @@ describe("M13.16 Selective narrative character framing vs unaffected question la
     const html = renderToStaticMarkup(<DreamGame playerSession={testSession} avatar={initialAvatar} />);
     expect(html).toContain('data-presentation-mode="narrative"');
   });
+});
+
+it("resumes an older replay at the unified activity without allocating the original survey answer", () => {
+  const replayRun: LocalRun = {
+    id: "replay-fixture",
+    revision: 1,
+    seed: 66,
+    avatar: initialAvatar,
+    state: {
+      answers: { energy: ["เต้น"] },
+      story: { events: [] },
+      isReplay: true,
+      checkpoint: { scene: 6, encounterDone: false, relationshipDone: false, replayExplorationDone: true, replayEnergyDone: false },
+    },
+  };
+  const html = renderToStaticMarkup(<DreamGame playerSession={testSession} avatar={initialAvatar} initialPersistedRun={replayRun} />);
+  expect(html).toContain('data-question-id="energy"');
+  expect(html).toContain('class="exploration-hub"');
+  expect(html).toContain('data-ticket-count="0"');
+  expect(html).toContain('data-station="ชิมอาหาร"');
+  expect(html).toContain('data-zone="Dance Floor" data-zone-selected="false"');
+  expect(html).not.toContain('data-relationship-choice=');
+  expect(html).not.toContain("สำรวจเสร็จแล้ว");
 });

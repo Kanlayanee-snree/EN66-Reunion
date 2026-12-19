@@ -6,13 +6,13 @@ type DrinkKind = "water" | "coffee" | "mocktail" | "alcohol" | "unsure" | "empty
 export function beverageAppearance(value?: string): { kind: DrinkKind; color: string; label: string; src?: string } {
   switch (value) {
     case "น้ำเปล่าและน้ำอัดลม":
-      return { kind: "water", color: "#9bd7eb", label: "น้ำเปล่า · โซดา", src: "/images/m12/drink-water.png" };
+      return { kind: "water", color: "#9bd7eb", label: "น้ำเปล่า · โซดา", src: "/images/m12/drink-water.webp" };
     case "ชาและกาแฟ":
-      return { kind: "coffee", color: "#7a4e3c", label: "ชา · กาแฟร้อน", src: "/images/m12/drink-coffee.png" };
+      return { kind: "coffee", color: "#7a4e3c", label: "ชา · กาแฟร้อน", src: "/images/m12/drink-coffee.webp" };
     case "ม็อกเทล":
-      return { kind: "mocktail", color: "#eb8fa3", label: "ม็อกเทลซิกเนเจอร์", src: "/images/m12/drink-mocktail.png" };
+      return { kind: "mocktail", color: "#eb8fa3", label: "ม็อกเทลซิกเนเจอร์", src: "/images/m12/drink-mocktail.webp" };
     case "แอลกอฮอล์จ่ายแยกเมื่อกฎหมายอนุญาต":
-      return { kind: "alcohol", color: "#e8be6c", label: "เครื่องดื่มผู้ใหญ่ (จ่ายแยก)", src: "/images/m12/drink-alcohol.png" };
+      return { kind: "alcohol", color: "#e8be6c", label: "เครื่องดื่มผู้ใหญ่ (จ่ายแยก)", src: "/images/m12/drink-alcohol.webp" };
     case "ไม่แน่ใจ":
       return { kind: "unsure", color: "transparent", label: "ยังไม่ระบุ" };
     default:

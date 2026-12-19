@@ -1,5 +1,11 @@
 # EN66: คืนนี้มีเรื่อง
 
+## เดโมสำหรับเพื่อน (ไม่ใช้ฐานข้อมูล)
+
+รัน `npm run demo` เพื่อสร้าง production build แยกใน `.next-demo` และเปิดเฉพาะ `127.0.0.1:3116` (หากพอร์ตไม่ว่าง จะเลือก 3117–3120 และแจ้งพอร์ตจริง) ใช้ชื่อสมมติเท่านั้น ข้อมูลเกมอยู่ในหน่วยความจำของแท็บและหายเมื่อรีเฟรช ไม่มี Lucky Draw หรือการเก็บเลขนักศึกษา เส้นทาง API, ผู้จัดงาน, หน้า privacy แบบเชื่อมต่อ และ QA ถูกปิดในโหมดนี้ ตัวอย่างสถิติในเกมเป็นข้อมูลสมมติ ดู [ขั้นตอน Tunnel สำหรับเจ้าของ](docs/supabase-vercel-runbook-th.md#เดโมผ่าน-cloudflare-tunnel-ทำภายหลังด้วยตัวเอง) ก่อนเปิดให้เพื่อนใช้ ห้ามใช้เดโมเป็นหลักฐานว่าพร้อมเปิดรับข้อมูลจริง
+
+โหมดนี้แยกจากการตั้งค่า Supabase และไม่ต้องมี `DATABASE_URL` หรือ credential ใด ๆ ระบบไม่เปิด tunnel ให้เอง โปรดดู [handoff](docs/handoff.md) สำหรับสถานะการตรวจล่าสุด
+
 Mobile-first interactive comedy adventure and reunion-preference research project for Engineering cohort 66. Phase 2 adds a local, in-memory registration, dressing room and fictional Guest Pass. Information entered is not persisted or sent to a backend.
 
 Phase 1.1 adds a five-scene local cinematic opening with fictional submission, chat and branching narrative choices. Use the controls to advance, complete text, or skip a scene; the opening continues to the local registration flow.

@@ -4,10 +4,10 @@ import { Prisma, type PrismaClient } from "@prisma/client";
 import { z } from "zod";
 import { registrationValid, type Registration } from "../registration/registration";
 import { accessoryOptions, expressionOptions, furOptions, outfitOptions, type AvatarConfig } from "../avatar/config";
-import { catalogVersion, validateAnswers } from "../contracts/catalog";
+import { catalogVersion, retiredUnchanged, validateAnswers } from "../contracts/catalog";
 import { validateStory } from "../contracts/story";
 import { activeStoryRelationship, questions } from "../story/dream";
-import { evaluatePersonalityV21 } from "../story/persona-scoring-v2";
+import { evaluatePersonalityV27 } from "../story/persona-scoring-v2";
 import { hashCredential, issueCredential } from "./credentials";
 
 const avatarSchema=z.strictObject({fur:z.string(),outfit:z.string(),expression:z.string(),accessory:z.string()}).superRefine((v,c)=>{
@@ -18,11 +18,11 @@ const registrationSchema=z.strictObject({name:z.string().max(160),major:z.string
 const checkpointSchema=z.strictObject({scene:z.number().int().min(0).max(9),encounterDone:z.boolean(),relationshipDone:z.boolean(),replayExplorationDone:z.boolean(),replayEnergyDone:z.boolean()});
 const draftSchema=z.strictObject({answers:z.record(z.string(),z.array(z.string())),story:z.unknown(),avatar:avatarSchema,photos:z.array(avatarSchema).max(400).optional(),fictionalEnergy:z.array(z.string()).optional(),checkpoint:checkpointSchema.optional()});
 const storedStateSchema=z.strictObject({answers:z.unknown(),story:z.unknown(),isReplay:z.boolean().optional(),baseAcceptedRunId:z.string().uuid().optional(),photos:z.array(avatarSchema).max(400).optional(),fictionalEnergy:z.array(z.string()).optional(),checkpoint:checkpointSchema.optional()});
-const finalResultSchema=z.strictObject({runId:z.string().uuid(),scoringVersion:z.literal("v2.1"),selectedPersonaId:z.string().nullable(),acceptedRevision:z.number().int().positive().optional()});
+const finalResultSchema=z.strictObject({runId:z.string().uuid(),scoringVersion:z.enum(["v2.0","v2.1","v2.2","v2.3","v2.4","v2.5","v2.6","v2.7"]),selectedPersonaId:z.string().nullable(),acceptedRevision:z.number().int().positive().optional()});
 const hash=(v:string)=>createHash("sha256").update(v).digest("hex");
 const catalogHash=hash(JSON.stringify(questions));
 // Fingerprint of the currently reviewed source; archive the complete release for long-term reproducibility.
-export const scorerSourceHash="a652fb2f4a50cbc661bda012b7d3fde9276b30a429ddd3372a8622b641824dd7";
+export const scorerSourceHash="cfa87e674b363e8ccd7a43f105416fc5b0a238e4188a404a3233c759f043ff9b";
 const json=(v:unknown)=>v as Prisma.InputJsonValue;
 
 export async function createParticipant(db:PrismaClient,registration:Registration) {
@@ -56,7 +56,7 @@ export async function createDraft(db:PrismaClient,token:string,avatar:AvatarConf
  return db.$transaction(async tx=>{
   await tx.$queryRaw`SELECT id FROM "Participant" WHERE id = ${participantId}::uuid FOR UPDATE`;
   const accepted=await tx.acceptedResponse.findUnique({where:{participantId},include:{playthrough:{select:{state:true}}}});
-  if(reuseExisting){const draft=await tx.playthrough.findFirst({where:{participantId,status:"draft"},orderBy:{createdAt:"desc"}});if(draft){const state=storedStateSchema.parse(draft.state);if(state.isReplay ? Boolean(accepted && state.baseAcceptedRunId===accepted.playthroughId) : !accepted)return draft;}}
+  if(reuseExisting){const draft=await tx.playthrough.findFirst({where:{participantId,questionnaireVersionId:catalogVersion,status:"draft"},orderBy:{createdAt:"desc"}});if(draft){const state=storedStateSchema.parse(draft.state);if(state.isReplay ? Boolean(accepted && state.baseAcceptedRunId===accepted.playthroughId) : !accepted)return draft;}}
   const previous=await tx.playthrough.findFirst({where:{participantId},orderBy:{createdAt:"desc"},select:{seed:true}});
   let seed=randomInt(1,2147483647);while(seed===previous?.seed)seed=randomInt(1,2147483647);
   const version=await tx.questionnaireVersion.upsert({where:{id:catalogVersion},create:{id:catalogVersion,contentHash:catalogHash},update:{}});
@@ -69,7 +69,7 @@ export async function createDraft(db:PrismaClient,token:string,avatar:AvatarConf
 }
 export async function getDraft(db:PrismaClient,token:string,runId:string) {
  const participantId=await requireOwner(db,token);
- const run=await db.playthrough.findFirst({where:{id:runId,participantId,status:"draft"},select:{id:true,revision:true,seed:true,avatar:true,state:true}});
+ const run=await db.playthrough.findFirst({where:{id:runId,participantId,questionnaireVersionId:catalogVersion,status:"draft"},select:{id:true,revision:true,seed:true,avatar:true,state:true}});
  if(!run)throw new Error("Unavailable");
  return run;
 }
@@ -79,9 +79,10 @@ export async function saveDraft(db:PrismaClient,token:string,runId:string,revisi
  const valid=validateAnswers(draft.answers,"draft");if(!valid.success)throw new Error(valid.reason);
  return db.$transaction(async tx=>{
   await tx.$queryRaw`SELECT id FROM "Participant" WHERE id = ${participantId}::uuid FOR UPDATE`;
-  const run=await tx.playthrough.findFirst({where:{id:runId,participantId,revision,status:"draft"},select:{seed:true,state:true}});
+  const run=await tx.playthrough.findFirst({where:{id:runId,participantId,revision,questionnaireVersionId:catalogVersion,status:"draft"},select:{seed:true,state:true}});
   if(!run)throw new Error("Draft conflict or unavailable");
   const prior=storedStateSchema.parse(run.state);
+  if(!prior.isReplay && !retiredUnchanged(valid.state.planning,{}))throw new Error("Retired answer");
   if(prior.isReplay){
    const accepted=await tx.acceptedResponse.findUnique({where:{participantId},include:{playthrough:{select:{state:true}}}});
    if(!accepted || accepted.playthroughId!==prior.baseAcceptedRunId)throw new Error("Accepted response conflict");
@@ -90,7 +91,7 @@ export async function saveDraft(db:PrismaClient,token:string,runId:string,revisi
   }
   if(draft.fictionalEnergy!==undefined && (!prior.isReplay || !validateAnswers({energy:draft.fictionalEnergy},"draft").success))throw new Error("Invalid replay activity");
   validateStory(draft.story,run.seed);
-  const updated=await tx.playthrough.updateMany({where:{id:runId,participantId,revision,status:"draft"},data:{revision:{increment:1},avatar:json(draft.avatar),state:json({answers:valid.state.planning,story:draft.story,isReplay:Boolean(prior.isReplay),...(prior.baseAcceptedRunId?{baseAcceptedRunId:prior.baseAcceptedRunId}:{}),...((draft.photos??prior.photos)?{photos:draft.photos??prior.photos}:{}),...((draft.fictionalEnergy??prior.fictionalEnergy)?{fictionalEnergy:draft.fictionalEnergy??prior.fictionalEnergy}:{}),...((draft.checkpoint??prior.checkpoint)?{checkpoint:draft.checkpoint??prior.checkpoint}:{})})}});
+  const updated=await tx.playthrough.updateMany({where:{id:runId,participantId,revision,questionnaireVersionId:catalogVersion,status:"draft"},data:{revision:{increment:1},avatar:json(draft.avatar),state:json({answers:valid.state.planning,story:draft.story,isReplay:Boolean(prior.isReplay),...(prior.baseAcceptedRunId?{baseAcceptedRunId:prior.baseAcceptedRunId}:{}),...((draft.photos??prior.photos)?{photos:draft.photos??prior.photos}:{}),...((draft.fictionalEnergy??prior.fictionalEnergy)?{fictionalEnergy:draft.fictionalEnergy??prior.fictionalEnergy}:{}),...((draft.checkpoint??prior.checkpoint)?{checkpoint:draft.checkpoint??prior.checkpoint}:{})})}});
   if(updated.count!==1)throw new Error("Draft conflict or unavailable");
   return revision+1;
  });
@@ -114,11 +115,11 @@ export async function finalize(db:PrismaClient,token:string,runId:string,revisio
    const accepted=await tx.acceptedResponse.findUnique({where:{participantId},select:{playthroughId:true}});
    if(!accepted || accepted.playthroughId!==raw.baseAcceptedRunId)throw new Error("Accepted response conflict");
   }
-  const answers=validateAnswers(raw.answers,"final");if(!answers.success)throw new Error(answers.reason);
+  const answers=validateAnswers(raw.answers,raw.isReplay?"accepted":"final");if(!answers.success)throw new Error(answers.reason);
   const state={...answers.state,story:validateStory(raw.story,run.seed)};
-  const scoreKeys=new Set(["partner","closing","performance","zones","theme","dress","catering","genres","energy","priorities"]);
+  const scoreKeys=new Set(["table_challenge","closing","energy"]);
   const scoreState={...state,planning:{...Object.fromEntries(Object.entries(state.planning).filter(([key])=>scoreKeys.has(key))),...(raw.isReplay && raw.fictionalEnergy?{energy:raw.fictionalEnergy}:{})}};
-  const score=evaluatePersonalityV21(scoreState,activeStoryRelationship(scoreState)?.kind??null,run.seed);
+  const score=evaluatePersonalityV27(scoreState,activeStoryRelationship(scoreState)?.kind??null,run.seed);
   // Preserve exact IEEE-754 serialization: PostgreSQL JSONB numeric conversion can alter a last bit.
   await tx.playthrough.update({where:{id:runId},data:{status:"completed",submittedAt:new Date(),score:json(JSON.stringify(score)),scoreInput:json({state:scoreState,seed:run.seed,questionnaireVersion:catalogVersion,catalogHash,scorerSourceHash}),scoringVersion:score.scoringVersion}});
   const accepted=await tx.acceptedResponse.upsert({where:{participantId},create:{participantId,playthroughId:runId},update:{playthroughId:runId,revision:{increment:1}}});
@@ -144,7 +145,7 @@ export async function updateAcceptedPreferences(
   if (!/^[A-Za-z0-9_-]{8,128}$/.test(key) || !Number.isSafeInteger(expectedRevision) || expectedRevision < 1) {
     throw new Error("Invalid operation");
   }
-  const valid = validateAnswers(answersInput, "final");
+  const valid = validateAnswers(answersInput, "accepted");
   if (!valid.success) throw new Error(valid.reason);
   const requestHash = hash(JSON.stringify({ participantId, expectedRevision, answers: valid.state.planning }));
   const operationKey = `pref_${key}`;
@@ -170,10 +171,22 @@ export async function updateAcceptedPreferences(
     if (accepted.revision !== expectedRevision) throw new Error("Response conflict");
 
     const prevState = storedStateSchema.parse(accepted.playthrough.state);
+    const previous = validateAnswers(prevState.answers,"draft");
+    if (!previous.success || !retiredUnchanged(valid.state.planning,previous.state.planning)) throw new Error("Retired answer");
+    if (previous.state.planning.table_challenge && !valid.state.planning.table_challenge) throw new Error("Missing role");
+    // Preserve the original score snapshot. Only a newly selected M22 activity
+    // requires attributing the edited survey to the expanded catalog.
+    let questionnaireVersionId = accepted.playthrough.questionnaireVersionId;
+    if (accepted.playthrough.questionnaireVersionId !== catalogVersion && valid.state.planning.energy?.includes("ชิมอาหาร"))
+    {
+      const version=await tx.questionnaireVersion.upsert({where:{id:catalogVersion},create:{id:catalogVersion,contentHash:catalogHash},update:{}});
+      if(version.contentHash!==catalogHash)throw new Error("Catalog version changed");
+      questionnaireVersionId=catalogVersion;
+    }
     const nextRun = await tx.playthrough.create({
       data: {
         participantId,
-        questionnaireVersionId: accepted.playthrough.questionnaireVersionId,
+        questionnaireVersionId,
         seed: accepted.playthrough.seed,
         status: "completed",
         kind: "preference_edit",

@@ -7,8 +7,8 @@ import { exportCardText, exportDimensions, exportGuestPassText, personalityExpor
 
 describe("local share preview", () => {
   it("builds allowlisted text for two distinct image exports and supports 4:5 feed and 9:16 story formats", () => {
-    expect(exportCardText("personality", "นักร้องที่ไม่ได้รับเชิญ")).toContain("นักร้องที่ไม่ได้รับเชิญ");
-    expect(exportCardText("poster", "นักร้องที่ไม่ได้รับเชิญ").join(" ")).toContain("Dream Party");
+    expect(exportCardText("personality", "นักร้องเดซิเบลแตก")).toContain("นักร้องเดซิเบลแตก");
+    expect(exportCardText("poster", "นักร้องเดซิเบลแตก").join(" ")).toContain("Dream Party");
     expect(exportCardText("poster", null)).not.toContain("0012");
     expect(exportDimensions("4:5")).toEqual({ width: 1080, height: 1350 });
     expect(exportDimensions("9:16")).toEqual({ width: 1080, height: 1920 });

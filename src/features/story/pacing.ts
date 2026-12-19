@@ -12,6 +12,15 @@ export function sceneReadingDelay(text:string, speed:Speed):number {
   const count=Array.from(new Intl.Segmenter("th",{granularity:"grapheme"}).segment(text)).length;
   return Math.round(Math.max(1800,1000+count*85)/speed);
 }
+/** Readable beat delay for opening and pre-survey cinematic sequences (accounts for chat typing & multiline cards). */
+export function openingBeatDelay(
+  kind: "narration" | "dialogue" | "thought" | "chat" | "reaction",
+  text: string,
+): number {
+  if (kind === "chat") return readingDelay(text, 1) + 500;
+  if (kind === "narration" && text.includes("\n")) return Math.min(8500, sceneReadingDelay(text, 1));
+  return readingDelay(text, 1);
+}
 
 /** One cancellable timer; remaining time is preserved across pause and speed changes. */
 export function createPacer(onAdvance: () => void) {

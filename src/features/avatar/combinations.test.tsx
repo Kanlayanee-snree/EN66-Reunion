@@ -54,7 +54,7 @@ describe("avatar layer combinations", () => {
     let count = 0;
     for (const fur of furOptions) for (const outfit of outfitOptions) for (const expression of expressionOptions) for (const accessory of accessoryOptions) {
       const markup = renderToStaticMarkup(<AvatarRenderer config={{ fur:fur.id, outfit:outfit.id, expression:expression.id, accessory:accessory.id }} legacy />);
-      expect(markup).toContain("bear-base.png");
+      expect(markup).toContain("bear-base.webp");
       expect(markup).toContain("avatar-layer");
       expect(markup).toContain("avatar-arm-occlusion");
       count++;

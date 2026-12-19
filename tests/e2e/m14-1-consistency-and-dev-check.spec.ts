@@ -50,9 +50,9 @@ test("M14.1 — zero runtime errors or Next.js dev issues on opening & /start, a
   await page.getByRole("button", { name: "รถส่วนตัว", exact: true }).click();
   await expect(page.locator(".scene-backdrop-layer")).toHaveAttribute(
     "data-backdrop-image",
-    "/images/m12/travel-private-car-ev-m14-1.jpg",
+    "/images/m12/travel-private-car-ev-m14-1.webp",
   );
-  const evImg = page.locator('img[src="/images/m12/travel-private-car-ev-m14-1.jpg"]').first();
+  const evImg = page.locator('img[src="/images/m12/travel-private-car-ev-m14-1.webp"]').first();
   await expect(evImg).toBeVisible();
   expect(await evImg.evaluate((el) => (el as HTMLImageElement).naturalWidth)).toBe(1024);
 

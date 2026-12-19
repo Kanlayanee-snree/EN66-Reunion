@@ -77,7 +77,7 @@ export function ConcertEnvironment({
           {(mode === "band" || mode === "karaoke") && (
             <div className="concert-performer concert-performer-lead">
               <Image
-                src={mode === "karaoke" ? "/images/npc/m9b-v3/note/offer_mic.png" : "/images/npc/m9b-v3/note/sing_cheer.png"}
+                src={mode === "karaoke" ? "/images/npc/m9b-v3/note/offer_mic.webp" : "/images/npc/m9b-v3/note/sing_cheer.webp"}
                 alt=""
                 width={220}
                 height={320}
@@ -98,7 +98,7 @@ export function ConcertEnvironment({
           {(mode === "band" || mode === "dj") && (
             <div className={`concert-performer concert-performer-side${mode === "dj" ? " concert-performer-dj" : ""}`}>
               <Image
-                src="/images/npc/m9b-v3/prae/invite_dance.png"
+                src="/images/npc/m9b-v3/prae/invite_dance.webp"
                 alt=""
                 width={220}
                 height={320}

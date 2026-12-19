@@ -23,7 +23,7 @@ if(url){const u=new URL(url);if(u.hostname!=='127.0.0.1'||u.port!=='55489'||!/^\
  };
  try{
   expect(await db.participant.count()).toBe(0);
-  const answers=Object.fromEntries(questions.filter(q=>q.id!=='artist_premium'&&q.id!=='suggestions').map(q=>[q.id,q.type==='text'?(q.optional?[]:['private raw theme']):[q.options![0]]]));
+  const answers=Object.fromEntries(questions.filter(q=>!q.retired&&q.id!=='artist_premium'&&q.id!=='suggestions').map(q=>[q.id,q.type==='text'?(q.optional?[]:['private raw theme']):[q.options![0]]]));
   const tokens:string[]=[];
   for(let i=0;i<10;i++){
    const b=await issueRegistrationBootstrap(db);tokens.push(b.token);

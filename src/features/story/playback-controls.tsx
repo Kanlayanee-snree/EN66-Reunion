@@ -110,3 +110,43 @@ export function PlaybackSpeedOverlay({
     </div>
   );
 }
+
+/**
+ * Authoritative Screenshot-1 bottom navigation for opening and pre-survey cinematic scenes:
+ * purple Play/Pause at bottom-left and gold rounded Next button at bottom-right.
+ * Skip controls remain secondary and separate in the scene header.
+ */
+export function OpeningControlBar({
+  showPlayback = true,
+  paused,
+  onTogglePause,
+  showNext = true,
+  onNext,
+  nextDisabled = false,
+  nextLabel = "ต่อไป →",
+}: {
+  showPlayback?: boolean;
+  paused: boolean;
+  onTogglePause: () => void;
+  showNext?: boolean;
+  onNext?: () => void;
+  nextDisabled?: boolean;
+  nextLabel?: string;
+}) {
+  return (
+    <div className="opening-nav-dock" data-opening-nav="true">
+      <div className="opening-nav-bar">
+        <div className="opening-nav-left">
+          {showPlayback && <PlaybackToggleButton paused={paused} onToggle={onTogglePause} className="opening-toggle-btn" />}
+        </div>
+        <div className="opening-nav-right">
+          {showNext && onNext && (
+            <button type="button" className="opening-next-btn" disabled={nextDisabled} onClick={onNext}>
+              {nextLabel}
+            </button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

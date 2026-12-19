@@ -112,9 +112,9 @@ test("travel preview and full-viewport backdrop stay synchronized across all thr
   await expect(page.locator('.dream-card[data-question-id="transport"]')).toBeVisible({ timeout: 10000 });
 
   for (const [label, expectedAsset] of [
-    ["รถสาธารณะ", "/images/phase3/travel.png"],
-    ["รถส่วนตัว", "/images/m12/travel-private-car-ev-m14-1.jpg"],
-    ["ไปกับเพื่อน", "/images/phase3/friends-carpool-arrival-m9a.jpg"],
+    ["รถสาธารณะ", "/images/phase3/travel.webp"],
+    ["รถส่วนตัว", "/images/m12/travel-private-car-ev-m14-1.webp"],
+    ["ไปกับเพื่อน", "/images/phase3/friends-carpool-arrival-m9a.webp"],
   ] as const) {
     await page.getByRole("button", { name: label, exact: true }).click();
     const backdropBg = await page.locator('[data-layer="backdrop"]').evaluate((el) => getComputedStyle(el).backgroundImage);
@@ -126,14 +126,14 @@ test("travel preview and full-viewport backdrop stay synchronized across all thr
   await expect(page.locator(".dream-screen")).not.toHaveAttribute("data-presentation-mode", "reaction", { timeout: 10000 });
   await expect(page.locator('.dream-card[data-question-id="transport_needs"]')).toBeVisible({ timeout: 10000 });
   const persistedBg = await page.locator('[data-layer="backdrop"]').evaluate((el) => getComputedStyle(el).backgroundImage);
-  expect(persistedBg).toContain("/images/phase3/friends-carpool-arrival-m9a.jpg");
+  expect(persistedBg).toContain("/images/phase3/friends-carpool-arrival-m9a.webp");
 
   // Edit previous answer -> switch to private car and verify synchronization
   await page.getByRole("button", { name: "แก้ไขคำตอบก่อนหน้า" }).click();
   await expect(page.locator('.dream-card[data-question-id="transport"]')).toBeVisible({ timeout: 10000 });
   await page.getByRole("button", { name: "รถส่วนตัว", exact: true }).click();
   const editedBg = await page.locator('[data-layer="backdrop"]').evaluate((el) => getComputedStyle(el).backgroundImage);
-  expect(editedBg).toContain("/images/m12/travel-private-car-ev-m14-1.jpg");
+  expect(editedBg).toContain("/images/m12/travel-private-car-ev-m14-1.webp");
 });
 
 test("entrance cast is horizontally centered and grounded on the floor plane", async ({ page }) => {

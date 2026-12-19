@@ -1,7 +1,9 @@
 import {supabaseTarget,isSupabaseHost} from './database-target';
 import {safeLocalDatabaseUrl} from './http-boundary';
+import {isDemoServer} from './demo-mode';
 /** Collection remains synthetic until owner-approved notice and production authorization exist. */
 export function serverEnvironment(env:Record<string,string|undefined>){
+ if(isDemoServer(env))return null;
  const url=env.DATABASE_URL??'';const origin=env.EN66_APP_ORIGIN??env.EN66_LOCAL_ORIGIN??'';
  try{
   const app=new URL(origin);const database=new URL(url);
@@ -9,6 +11,7 @@ export function serverEnvironment(env:Record<string,string|undefined>){
   if(env.EN66_DATABASE_PROVIDER==='supabase'||isSupabaseHost(database.hostname)){
    const target=supabaseTarget(env,'runtime');
    if(!target||app.protocol!=='https:'||['localhost','127.0.0.1','[::1]'].includes(app.hostname))return null;
+   if(target.environment==='production')return {url:target.url,origin,mode:'production' as const,databaseTarget:target,noticeVersion:env.EN66_PRIVACY_NOTICE_VERSION!,noticeText:env.EN66_PRIVACY_NOTICE_TEXT!};
    return {url:target.url,origin,mode:'preview' as const,databaseTarget:target};
   }
   if(env.EN66_DATABASE_PROVIDER&&env.EN66_DATABASE_PROVIDER!=='postgresql')return null;

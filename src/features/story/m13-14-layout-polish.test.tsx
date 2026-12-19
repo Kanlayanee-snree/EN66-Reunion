@@ -71,7 +71,9 @@ describe("M13.14 — Fictional qualifier removal & Scene 7 floor anchoring", () 
   it("removes 'ทุกคนเป็นตัวละครสมมติ' from the entrance prompt", () => {
     const encounters = chooseEncounters(66, initialDream());
     const entrance = encounters.find((item) => item.id === "entrance");
-    expect(entrance?.prompt).toBe("เมื่อถึงงาน คุณอยากมองหาใครก่อน?");
+    expect(entrance?.prompt).toBe(
+      "เพื่อนเก่าโบกมือจากโต๊ะริมเวที ฝั่งตรงข้ามมีคนคุ้นตา ส่วนกลุ่มข้าง ๆ ก็ขยับเก้าอี้ให้คุณพอดี",
+    );
     expect(entrance?.prompt).not.toContain("ทุกคนเป็นตัวละครสมมติ");
   });
 

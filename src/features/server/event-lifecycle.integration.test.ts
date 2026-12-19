@@ -63,7 +63,7 @@ if(url){const u=new URL(url);if(u.hostname!=='127.0.0.1'||u.port!=='55489'||!/^\
   };
   try{
    expect(await db.participant.count()).toBe(0);
-   const tokens:string[]=[];const answers=Object.fromEntries(questions.filter(q=>q.id!=='artist_premium'&&q.id!=='suggestions').map(q=>[q.id,q.type==='text'?(q.optional?[]:['synthetic category']):[q.options![0]]]));
+   const tokens:string[]=[];const answers=Object.fromEntries(questions.filter(q=>!q.retired&&q.id!=='artist_premium'&&q.id!=='suggestions').map(q=>[q.id,q.type==='text'?(q.optional?[]:['synthetic category']):[q.options![0]]]));
    for(let i=0;i<10;i++){
     const b=await issueRegistrationBootstrap(db);tokens.push(b.token);await registerLocal(db,b.token,{name:'synthetic only',major:'Soft-En',luckyDraw:i===0,digits:i===0?'0042':'',noticeVersion:'local-synthetic-v1',acknowledged:true});
     const run=await createDraft(db,b.token,initialAvatar);await saveDraft(db,b.token,run.id,0,{answers,story:{events:[]},avatar:initialAvatar});await finalize(db,b.token,run.id,1,'lifecycle-'+i);

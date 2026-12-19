@@ -304,3 +304,9 @@ Supabase resume closure: final exact-project/UUID permission SQL applied through
 - SUPERSEDED: missing-agent-credential/empty-public/no-ledger blocker and next actions to migrate/apply permissions/bootstrap. Historical evidence retained; no new agent cloud test or application-test rerun.
 - NEXT: review and publish latest code via owner-authorized Git workflow; then configure Vercel SYNTHETIC staging and perform cloud verification. Transaction-pooler runtime behavior and Vercel deployment remain NOT RUN.
 - Production NO-GO unchanged: security/dependency findings, legal/privacy acceptance, backup/export erasure and retention scheduling remain open; production collection disabled. This task changes documentation only, with consistency/diff/preservation checks.
+# Database-free friends demo — 2026-12-13
+
+- [x] Dedicated `feat/database-free-demo` branch from current verified code lineage; pre-existing Git work retained.
+- [x] Explicit memory-only demo mode, inherited database-credential isolation, server-side route denial, fictional names, no Lucky Draw/student-ID input, separate production build and loopback launcher.
+- [x] Existing V2.1 scoring, story, results, PNG export and replay reused; connected mode remains gated by the existing environment rules.
+- [ ] Owner opens a tunnel only after reviewing the demo and the Thai manual instructions; production remains NO-GO.

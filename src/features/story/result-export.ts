@@ -13,20 +13,117 @@ export function personalityExportLayout(format: ExportFormat = "4:5") {
   const { height: H } = exportDimensions(format);
   if (format === "9:16") {
     return {
-      medallion: { cx: 385, cy: Math.round(H * 0.40), radius: 225, halo: 16 },
-      companion: { x: 690, y: Math.round(H * 0.40) - 140, width: 220, height: 330 },
+      medallion: { cx: 380, cy: Math.round(H * 0.28), radius: 205, halo: 14 },
+      companion: { x: 660, y: Math.round(H * 0.28) - 135, width: 220, height: 330 },
     };
   }
   return {
-    medallion: { cx: 380, cy: Math.round(H * 0.39), radius: 210, halo: 14 },
-    companion: { x: 668, y: Math.round(H * 0.39) - 126, width: 212, height: 318 },
+    medallion: { cx: 380, cy: Math.round(H * 0.30), radius: 188, halo: 14 },
+    companion: { x: 650, y: Math.round(H * 0.30) - 122, width: 204, height: 306 },
   };
+}
+
+/**
+ * Safari/WebKit bug workaround: never combine `textAlign = "center"` with `fillText(..., maxWidth)`,
+ * which renders Thai script left-aligned from `centerX`. Instead, measure explicitly and draw with `textAlign = "left"`.
+ */
+function drawCenteredLine(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  centerX: number,
+  y: number,
+  maxWidth: number,
+  fontWeight: "bold" | "normal",
+  initialSize: number,
+  minSize = 18
+) {
+  let size = initialSize;
+  const setFont = (px: number) => {
+    ctx.font = `${fontWeight === "bold" ? "bold " : ""}${px}px "Sarabun", "Noto Sans Thai", sans-serif`;
+  };
+  setFont(size);
+  while (size > minSize && ctx.measureText(text).width > maxWidth) {
+    size -= 2;
+    setFont(size);
+  }
+  const width = ctx.measureText(text).width;
+  ctx.textAlign = "left";
+  ctx.fillText(text, Math.round(centerX - width / 2), y);
+}
+
+function segmentThaiWords(text: string): string[] {
+  if (typeof Intl !== "undefined" && "Segmenter" in Intl) {
+    const seg = new Intl.Segmenter("th", { granularity: "word" });
+    return Array.from(seg.segment(text), (part) => part.segment);
+  }
+  return text.split(/(\s+)/);
+}
+
+function wrapThaiText(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  maxWidth: number,
+  maxLines: number
+): string[] {
+  const tokens = segmentThaiWords(text);
+  const lines: string[] = [];
+  let current = "";
+
+  for (const token of tokens) {
+    const candidate = current + token;
+    if (ctx.measureText(candidate.trimEnd()).width <= maxWidth) {
+      current = candidate;
+    } else {
+      if (current.trim().length > 0) {
+        lines.push(current.trim());
+        current = token.trimStart();
+        if (lines.length >= maxLines) break;
+      } else {
+        // Fallback character split if a single unsegmented token exceeds maxWidth
+        let chunk = "";
+        for (const ch of token) {
+          if (ctx.measureText(chunk + ch).width > maxWidth && chunk.length > 0) {
+            lines.push(chunk);
+            chunk = ch;
+            if (lines.length >= maxLines) break;
+          } else {
+            chunk += ch;
+          }
+        }
+        current = lines.length >= maxLines ? "" : chunk;
+        if (lines.length >= maxLines) break;
+      }
+    }
+  }
+  if (current.trim().length > 0 && lines.length < maxLines) {
+    lines.push(current.trim());
+  }
+  return lines.slice(0, maxLines);
+}
+
+function drawCenteredWrappedBlock(
+  ctx: CanvasRenderingContext2D,
+  lines: string[],
+  centerX: number,
+  startY: number,
+  lineHeight: number
+) {
+  ctx.textAlign = "left";
+  lines.forEach((line, index) => {
+    const width = ctx.measureText(line).width;
+    ctx.fillText(line, Math.round(centerX - width / 2), startY + index * lineHeight);
+  });
 }
 
 /** Export content is deliberately allowlisted; never accept names or planning text. */
 export function exportCardText(kind: ExportKind, persona: Persona | null): string[] {
+  const matched = persona ? personas.find((item) => item.name === persona) : undefined;
   return kind === "personality"
-    ? ["EN66 · PERSONALITY CARD", persona ?? "คืนในแบบของคุณ", "เรื่องราวจากการเล่นสมมติ"]
+    ? [
+        "EN66 · NIGHT PERSONA",
+        persona ?? "คืนในแบบของคุณ",
+        matched ? matched.tagline : "เรื่องราวจากการเล่นสมมติ",
+      ]
     : ["EN66 · Dream Party", "คืนนี้มีเรื่อง", persona ?? "คืนในแบบของคุณ", "ภาพจำลอง · ยังไม่ใช่งานจริง"];
 }
 
@@ -58,12 +155,12 @@ function drawStar(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: numb
 }
 
 /** Draw only allowlisted fictional art and text in 4:5 (1080x1350) or 9:16 (1080x1920); all work stays in this browser. */
-export async function downloadResultImage(
+async function renderResultImageBlob(
   root: HTMLElement,
   kind: ExportKind,
   persona: Persona | null,
   format: ExportFormat = "4:5"
-): Promise<void> {
+): Promise<Blob> {
   const avatar = root.querySelector<HTMLElement>(".avatar-render");
   const preparedSvg = avatar?.querySelector<SVGSVGElement>("svg.avatar-prepared-svg") ?? null;
   const base = avatar?.querySelector<HTMLImageElement>(".avatar-base") ?? null;
@@ -332,7 +429,7 @@ export async function downloadResultImage(
   const mascotIndex = personas.findIndex((item) => item.name === persona);
   if (kind === "personality" && mascotIndex >= 0) {
     // Personality Card: Large persona illustration hero + clearly separated companion bear badge
-    const sheet = await loadImage("/images/phase3/persona-portraits-v1.png");
+    const sheet = await loadImage("/images/phase3/persona-portraits-v1.webp");
     const sw = sheet.naturalWidth / 4;
     const sh = sheet.naturalHeight / 3;
     const inset = 6;
@@ -366,18 +463,7 @@ export async function downloadResultImage(
     ctx.arc(cx, cy, radius, 0, Math.PI * 2);
     ctx.stroke();
 
-    // Framed companion bear badge cleanly separated to the right of the hero medallion
-    ctx.save();
-    const padX = 16, padY = 18, r = 24;
-    const bx = comp.x - padX, by = comp.y - padY, bw = comp.width + padX * 2, bh = comp.height + padY * 2;
-    ctx.beginPath();
-    ctx.roundRect(bx, by, bw, bh, r);
-    ctx.fillStyle = "rgba(34, 29, 59, 0.86)";
-    ctx.fill();
-    ctx.strokeStyle = "rgba(244, 202, 131, 0.85)";
-    ctx.lineWidth = 3;
-    ctx.stroke();
-    ctx.restore();
+    // Seamless companion bear cleanly separated to the right of the hero medallion (no outer box)
     await drawAvatarAt(comp.x, comp.y, comp.width, comp.height);
   } else {
     // Dream Party Poster: Large bear hero centerpiece + optional mascot medallion
@@ -385,7 +471,7 @@ export async function downloadResultImage(
     const aw = Math.round(ah * (2 / 3));
     await drawAvatarAt((W - aw) / 2, Math.round(H * 0.20), aw, ah);
     if (mascotIndex >= 0) {
-      const sheet = await loadImage("/images/phase3/persona-portraits-v1.png");
+      const sheet = await loadImage("/images/phase3/persona-portraits-v1.webp");
       const sw = sheet.naturalWidth / 4;
       const sh = sheet.naturalHeight / 3;
       const inset = 6;
@@ -417,34 +503,224 @@ export async function downloadResultImage(
 
   await document.fonts.ready;
   const lines = exportCardText(kind, persona);
-  ctx.textAlign = "center";
+  const matched = persona ? personas.find((item) => item.name === persona) : undefined;
+  const likeMindedName = matched
+    ? personas.find((item) => item.id === matched.compatibility.likeMinded.id)?.name
+    : undefined;
+  const complementaryName = matched
+    ? personas.find((item) => item.id === matched.compatibility.complementary.id)?.name
+    : undefined;
+
+  ctx.textAlign = "left";
   ctx.textBaseline = "middle";
   ctx.fillStyle = "#f4ca83";
-  ctx.font = 'bold 34px "Sarabun", "Noto Sans Thai", sans-serif';
-  ctx.fillText(lines[0], W / 2, Math.round(H * 0.12), W - 140);
+  drawCenteredLine(
+    ctx,
+    matched && kind === "personality"
+      ? `EN66 · NIGHT PERSONA · NO. ${matched.oracle.romanNumeral}`
+      : lines[0],
+    W / 2,
+    kind === "personality" ? Math.round(H * 0.082) : Math.round(H * 0.11),
+    W - 140,
+    "bold",
+    30
+  );
 
-  const textTop = Math.round(H * 0.72);
-  ctx.strokeStyle = "rgba(244, 202, 131, 0.55)";
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.moveTo(W * 0.25, textTop - 48);
-  ctx.lineTo(W * 0.75, textTop - 48);
-  ctx.stroke();
+  if (kind === "personality" && matched) {
+    const isStory = format === "9:16";
+    const nameY = isStory ? Math.round(H * 0.455) : Math.round(H * 0.505);
 
-  ctx.fillStyle = "#fff0d9";
-  ctx.font = 'bold 64px "Sarabun", "Noto Sans Thai", sans-serif';
-  ctx.fillText(lines[1], W / 2, textTop + 12, W - 140);
-  ctx.font = '34px "Sarabun", "Noto Sans Thai", sans-serif';
-  lines.slice(2).forEach((line, index) => ctx.fillText(line, W / 2, textTop + 92 + index * 58, W - 160));
+    ctx.strokeStyle = "rgba(244, 202, 131, 0.42)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(W * 0.24, nameY - 50);
+    ctx.lineTo(W * 0.76, nameY - 50);
+    ctx.stroke();
+
+    ctx.fillStyle = "#f4ca83";
+    drawCenteredLine(ctx, lines[1], W / 2, nameY, W - 140, "bold", isStory ? 62 : 56);
+
+    ctx.fillStyle = "#cbb8eb";
+    drawCenteredLine(
+      ctx,
+      matched.oracle.cardTitle.toUpperCase(),
+      W / 2,
+      nameY + (isStory ? 54 : 48),
+      W - 160,
+      "bold",
+      24
+    );
+
+    // 3 centered trait pills
+    const pillsY = nameY + (isStory ? 112 : 96);
+    ctx.font = 'bold 23px "Sarabun", "Noto Sans Thai", sans-serif';
+    const pillWidths = matched.traits.map((t) => Math.ceil(ctx.measureText(t).width) + 34);
+    const pillGap = 14;
+    const totalPillsW = pillWidths.reduce((s, w) => s + w, 0) + pillGap * (pillWidths.length - 1);
+    let px = Math.round(W / 2 - totalPillsW / 2);
+    matched.traits.forEach((trait, idx) => {
+      const pw = pillWidths[idx];
+      const ph = 42;
+      ctx.save();
+      ctx.beginPath();
+      ctx.roundRect(px, pillsY - ph / 2, pw, ph, 21);
+      ctx.fillStyle = "rgba(44, 34, 78, 0.88)";
+      ctx.fill();
+      ctx.strokeStyle = "rgba(244, 202, 131, 0.46)";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.restore();
+      ctx.fillStyle = "#fff4e4";
+      ctx.fillText(trait, px + 17, pillsY + 1);
+      px += pw + pillGap;
+    });
+
+    // Quote line
+    ctx.fillStyle = "#fff4e4";
+    drawCenteredLine(
+      ctx,
+      `“${matched.quote}”`,
+      W / 2,
+      pillsY + (isStory ? 64 : 56),
+      W - 160,
+      "normal",
+      isStory ? 30 : 27
+    );
+
+    // Real-Life Core Identity Panel
+    const boxX = 88;
+    const boxW = W - 176;
+    const boxY = pillsY + (isStory ? 108 : 92);
+    const identityFontPx = isStory ? 27 : 24;
+    const identityLineH = isStory ? 42 : 36;
+    ctx.font = `${identityFontPx}px "Sarabun", "Noto Sans Thai", sans-serif`;
+    const wrappedIdentity = wrapThaiText(ctx, matched.coreIdentity, boxW - 64, isStory ? 4 : 3);
+    const boxH = 74 + wrappedIdentity.length * identityLineH + 22;
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.roundRect(boxX, boxY, boxW, boxH, 24);
+    ctx.fillStyle = "rgba(18, 13, 38, 0.68)";
+    ctx.fill();
+    ctx.strokeStyle = "rgba(188, 169, 219, 0.28)";
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.fillStyle = "#f4ca83";
+    drawCenteredLine(ctx, "ตัวตนของคุณ", W / 2, boxY + 34, boxW - 48, "bold", 23);
+
+    ctx.fillStyle = "#f6edff";
+    ctx.font = `${identityFontPx}px "Sarabun", "Noto Sans Thai", sans-serif`;
+    drawCenteredWrappedBlock(ctx, wrappedIdentity, W / 2, boxY + 80, identityLineH);
+
+    // Companion Hunt Pill
+    if (likeMindedName && complementaryName) {
+      const huntY = boxY + boxH + (isStory ? 50 : 38);
+      const huntH = 56;
+      ctx.save();
+      ctx.beginPath();
+      ctx.roundRect(boxX, huntY, boxW, huntH, 18);
+      ctx.fillStyle = "rgba(244, 202, 131, 0.14)";
+      ctx.fill();
+      ctx.strokeStyle = "rgba(244, 202, 131, 0.34)";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.fillStyle = "#f4ca83";
+      drawCenteredLine(
+        ctx,
+        `ตามหาคู่หู: ${likeMindedName} · ${complementaryName}`,
+        W / 2,
+        huntY + huntH / 2 + 1,
+        boxW - 40,
+        "bold",
+        24
+      );
+    }
+
+    // Bottom Viral Footer
+    ctx.fillStyle = "#f4ca83";
+    drawCenteredLine(ctx, "EN66 · คืนนี้มีเรื่อง · เพื่อนคุณได้ตัวไหน?", W / 2, Math.round(H * 0.905), W - 160, "bold", 26);
+    ctx.fillStyle = "#d5c6eb";
+    drawCenteredLine(ctx, "ภาพจำลองเพื่อความบันเทิง · ไม่มีข้อมูลส่วนตัว", W / 2, Math.round(H * 0.935), W - 160, "normal", 20);
+  } else {
+    const textTop = Math.round(H * 0.72);
+    ctx.strokeStyle = "rgba(244, 202, 131, 0.55)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(W * 0.25, textTop - 48);
+    ctx.lineTo(W * 0.75, textTop - 48);
+    ctx.stroke();
+
+    ctx.fillStyle = "#fff0d9";
+    drawCenteredLine(ctx, lines[1], W / 2, textTop + 12, W - 140, "bold", 60);
+    lines.slice(2).forEach((line, index) => {
+      drawCenteredLine(ctx, line, W / 2, textTop + 92 + index * 58, W - 160, "normal", 34);
+    });
+  }
 
   const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
   if (!blob) throw new Error("ไม่สามารถสร้างไฟล์ภาพได้");
+  return blob;
+}
+
+export async function downloadResultImage(
+  root: HTMLElement,
+  kind: ExportKind,
+  persona: Persona | null,
+  format: ExportFormat = "4:5"
+): Promise<void> {
+  const blob = await renderResultImageBlob(root, kind, persona, format);
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;
   link.download = format === "9:16" ? `en66-${kind}-story.png` : `en66-${kind}.png`;
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+/**
+ * Generates an allowlisted result PNG and shares via native Web Share API when supported,
+ * falling back cleanly to a local PNG download.
+ */
+export async function shareOrDownloadResultImage(
+  root: HTMLElement,
+  kind: ExportKind,
+  persona: Persona | null,
+  format: ExportFormat = "9:16"
+): Promise<"shared" | "downloaded"> {
+  const blob = await renderResultImageBlob(root, kind, persona, format);
+  const filename = format === "9:16" ? `en66-${kind}-story.png` : `en66-${kind}.png`;
+  const file = new File([blob], filename, { type: "image/png" });
+  const nav = navigator as Navigator & {
+    canShare?: (data: ShareData) => boolean;
+    share?: (data: ShareData) => Promise<void>;
+  };
+
+  if (typeof nav.share === "function" && (!nav.canShare || nav.canShare({ files: [file] }))) {
+    try {
+      await nav.share({
+        title: `EN66 · ${persona ?? "คืนนี้มีเรื่อง"}`,
+        text: "คืนนี้มีเรื่อง · เพื่อนคุณได้ตัวไหน?",
+        files: [file],
+      });
+      return "shared";
+    } catch (error) {
+      if (error instanceof DOMException && error.name === "AbortError") {
+        return "shared";
+      }
+    }
+  }
+
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  return "downloaded";
 }
 
 

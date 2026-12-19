@@ -35,8 +35,8 @@ describe("planning board", () => {
 it('registers the planning desk foreground while keeping the date-free calendar interactive',()=>{
  const html=renderToStaticMarkup(<PlanningBoard kind="days" options={["ศุกร์"]} selected={[]} onToggle={vi.fn()} avatar={initialAvatar}/>);
  expect(html).toContain('data-registered-stage="planning"');
- expect(html).toContain('planning_desk_fg.png');
- expect(html.indexOf('data-prepared-outfit')).toBeLessThan(html.indexOf('planning_desk_fg.png'));
+ expect(html).toContain('planning_desk_fg.webp');
+ expect(html.indexOf('data-prepared-outfit')).toBeLessThan(html.indexOf('planning_desk_fg.webp'));
  expect(html).toContain('aria-pressed="false"');
  expect(html).toContain('เลือกวันที่สะดวกมาร่วมงาน');
 });

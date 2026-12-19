@@ -174,7 +174,7 @@ describe("M13.11 — editable dress-code question and data contract", () => {
 describe("M13.11 — restored dressing-room artwork and disclaimer cleanup", () => {
   it("uses the approved dressing-room background (and never the rejected M13.10 v2 room) in phase2.css", () => {
     const css = readFileSync(resolve(process.cwd(), "src/features/registration/phase2.css"), "utf8");
-    expect(css).toMatch(/\/images\/phase2\/dressing-room(-m13-12)?\.png/);
+    expect(css).toMatch(/\/images\/phase2\/dressing-room(-m13-12)?\.(png|webp)/);
     expect(css).not.toContain("/images/m12/dressing-room-v2.png");
   });
 

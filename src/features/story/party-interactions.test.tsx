@@ -19,7 +19,8 @@ describe("party interactions", () => {
   });
   it("shows an uncertainty state rather than inventing a budget amount", () => {
     const html=renderToStaticMarkup(<BudgetDesk draft="unsure" labels={{}} />);
-    expect(html).toContain("คุณยังไม่ระบุช่วงงบ");
+    expect(html).toContain("ยังไม่ได้เลือก");
+    expect(html).toContain("ราคาบัตรต่อคน ไม่บวกกัน และไม่ใช่คำขอชำระเงิน");
     expect(html).not.toContain('role="meter"');
   });
   it("reveals an editable stage lineup without inventing bookings", () => {
@@ -70,8 +71,8 @@ describe("party interactions", () => {
   it("shows a fictional treasurer receipt without inventing costs", () => {
     const html=renderToStaticMarkup(<BudgetDesk draft="unsure" labels={{}} />);
     expect(html).toContain('class="budget-receipt"');
-    expect(html).toContain("ยังไม่ระบุช่วงงบ");
-    expect(html).toContain("เลือกช่วงราคาที่รู้สึกสบายใจสำหรับคืนนี้");
+    expect(html).toContain("ยังไม่ได้เลือก");
+    expect(html).toContain("ราคาบัตรต่อคน ไม่บวกกัน และไม่ใช่คำขอชำระเงิน");
   });
 
 });

@@ -11,7 +11,7 @@ if(url){const u=new URL(url);if(u.hostname!=="127.0.0.1"||u.port!=="55489"||!["/
   try{
    const p=await createParticipant(db,{name:"ทดสอบ",major:"Soft-En",luckyDraw:false,digits:""});
    const s=await issueSession(db,p.id,new Date(Date.now()+60000));const run=await createDraft(db,s.token,initialAvatar);
-   const answers=Object.fromEntries(questions.filter(q=>q.id!=="artist_premium"&&q.id!=="suggestions").map(q=>[q.id,q.type==="text"?(q.optional?[]:["ตัวอย่าง"]):[q.options![0]]]));
+   const answers=Object.fromEntries(questions.filter(q=>!q.retired&&q.id!=="artist_premium"&&q.id!=="suggestions").map(q=>[q.id,q.type==="text"?(q.optional?[]:["ตัวอย่าง"]):[q.options![0]]]));
    await saveDraft(db,s.token,run.id,0,{answers,story:{events:[]},avatar:initialAvatar});await finalize(db,s.token,run.id,1,"initial-request");
    const staleReplay=await createDraft(db,s.token,initialAvatar,true);
    const updated={...answers,theme:["คืนดาว"]};

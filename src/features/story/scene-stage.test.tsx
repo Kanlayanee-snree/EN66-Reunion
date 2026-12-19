@@ -88,7 +88,7 @@ it("renders contextual NPC sprites, bear poses, live theme decorations, and worl
   );
   expect(farewell).toContain('data-world-prop="farewell-memories"');
   expect(farewell).toContain('data-memory-polaroid="Photobooth"');
-  expect(farewell).toContain("zone-photo.png");
+  expect(farewell).toContain("zone-photo.webp");
 });
 
 it("places an interactive scene object in the environment outside the question card",()=>{
@@ -101,11 +101,11 @@ it("renders verified illustrated M9B/V3 human NPCs for the six named friends in 
   const pimStage = renderToStaticMarkup(<SceneStage scene={8} name="ตัวอย่าง" avatar={initialAvatar} npcId="pim" npcMood="cheer" />);
   expect(pimStage).toContain('data-npc-renderer="prepared-illustrated"');
   expect(pimStage).toContain('data-npc-id="pim"');
-  expect(pimStage).toContain("/images/npc/m9b/pim/capture_peace.png");
+  expect(pimStage).toContain("/images/npc/m9b/pim/capture_peace.webp");
 
   const noteStage = renderToStaticMarkup(<SceneStage scene={6} name="ตัวอย่าง" avatar={initialAvatar} npcId="note" npcMood="cheer" />);
   expect(noteStage).toContain('data-npc-renderer="prepared-illustrated"');
-  expect(noteStage).toContain("/images/npc/m9b-v3/note/sing_cheer.png");
+  expect(noteStage).toContain("/images/npc/m9b-v3/note/sing_cheer.webp");
 });
 
 it("suppresses duplicate bedroom corner badge when Scene 1 narrative is active and differentiates concert stage modes", () => {
@@ -121,7 +121,7 @@ it("suppresses duplicate bedroom corner badge when Scene 1 narrative is active a
   const djStage = renderToStaticMarkup(<ConcertEnvironment genres={["อิเล็กทรอนิกส์"]} performance="ดีเจ" />);
   expect(djStage).toContain('data-concert-mode="dj"');
   expect(djStage).toContain('data-concert-equipment="dj-console"');
-  expect(djStage).toContain("invite_dance.png");
+  expect(djStage).toContain("invite_dance.webp");
 
   const karaokeStage = renderToStaticMarkup(<ConcertEnvironment genres={["ป๊อป"]} performance="คาราโอเกะ" />);
   expect(karaokeStage).toContain('data-concert-mode="karaoke"');

@@ -1,8 +1,10 @@
+import { catalogVersion } from '../../../../features/contracts/catalog';
 import {assertConfiguredDatabase} from '../../../../features/server/database-target';
 import {collectionClosed,personalAccessClosed} from '../../../../features/server/privacy-operations';
 import { randomUUID } from 'node:crypto';
 import { allowRequest } from '../../../../features/server/organizer';
 import { serverEnvironment } from '../../../../features/server/environment';
+import { isDemoServer } from '../../../../features/server/demo-mode';
 import { NextRequest, NextResponse } from "next/server";
 import { PrismaClient } from "@prisma/client";
 import { issueCredential, hashCredential } from "../../../../features/server/credentials";
@@ -87,6 +89,7 @@ function parseAcceptedPayload(accepted: {
 }
 
 export async function GET(req: NextRequest, context: { params: Promise<{ path: string[] }> }) {
+  if(isDemoServer(process.env))return new NextResponse('Not found',{status:404});
   const settings = config();
   if(!settings && process.env.EN66_LOCAL_PERSISTENCE!=="1" && !process.env.EN66_ENVIRONMENT && (await context.params).path.join('/')==='session')return json({mode:'memory-only'});
   if (!settings || req.headers.get("host") !== new URL(settings.origin).host) {
@@ -197,7 +200,7 @@ export async function GET(req: NextRequest, context: { params: Promise<{ path: s
         luckyDraw: Boolean(session.participant.draw),
       };
       activeRun = await prisma.playthrough.findFirst({
-        where: { participantId: session.participant.id, status: "draft" },
+        where: { participantId: session.participant.id, questionnaireVersionId: catalogVersion, status: "draft" },
         orderBy: { createdAt: "desc" },
         select: { id: true, revision: true, seed: true, avatar: true, state: true },
       });
@@ -268,6 +271,7 @@ export async function GET(req: NextRequest, context: { params: Promise<{ path: s
 }
 
 export async function POST(req: NextRequest, context: { params: Promise<{ path: string[] }> }) {
+  if(isDemoServer(process.env))return new NextResponse('Not found',{status:404});
   const settings = config();
   if (!settings || req.headers.get("host") !== new URL(settings.origin).host) {
     return json({ error: "unavailable" }, 503);
@@ -365,6 +369,7 @@ export async function POST(req: NextRequest, context: { params: Promise<{ path: 
 }
 
 export async function PATCH(req: NextRequest, context: { params: Promise<{ path: string[] }> }) {
+  if(isDemoServer(process.env))return new NextResponse('Not found',{status:404});
   const settings = config();
   if (!settings || req.headers.get("host") !== new URL(settings.origin).host) {
     return json({ error: "unavailable" }, 503);

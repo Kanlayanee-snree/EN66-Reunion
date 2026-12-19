@@ -12,31 +12,31 @@ describe("M13.12 — authoritative travel visual mapping and synchronization", (
   it("maps all three transport choices to synchronized preview and background artwork while preserving public transport", () => {
     const pub = resolveTravelVisual("รถสาธารณะ");
     expect(pub.kind).toBe("public");
-    expect(pub.backgroundImage).toBe("/images/phase3/travel.png");
-    expect(pub.previewImage).toBe("/images/phase3/travel.png");
+    expect(pub.backgroundImage).toBe("/images/phase3/travel.webp");
+    expect(pub.previewImage).toBe("/images/phase3/travel.webp");
 
     const priv = resolveTravelVisual("รถส่วนตัว");
     expect(priv.kind).toBe("private");
-    expect(priv.backgroundImage).toBe("/images/m12/travel-private-car-ev-m14-1.jpg");
-    expect(priv.previewImage).toBe("/images/m12/travel-private-car-ev-m14-1.jpg");
+    expect(priv.backgroundImage).toBe("/images/m12/travel-private-car-ev-m14-1.webp");
+    expect(priv.previewImage).toBe("/images/m12/travel-private-car-ev-m14-1.webp");
 
     const friends = resolveTravelVisual("ไปกับเพื่อน");
     expect(friends.kind).toBe("friends");
-    expect(friends.backgroundImage).toBe("/images/phase3/friends-carpool-arrival-m9a.jpg");
-    expect(friends.previewImage).toBe("/images/phase3/friends-carpool-arrival-m9a.jpg");
+    expect(friends.backgroundImage).toBe("/images/phase3/friends-carpool-arrival-m9a.webp");
+    expect(friends.previewImage).toBe("/images/phase3/friends-carpool-arrival-m9a.webp");
 
     const undecided = resolveTravelVisual(undefined);
     expect(undecided.kind).toBe("undecided");
-    expect(undecided.backgroundImage).toBe("/images/phase3/travel.png");
+    expect(undecided.backgroundImage).toBe("/images/phase3/travel.webp");
   });
 
   it("renders valid non-empty preview artwork for private car and going with friends", () => {
     const privHtml = renderToStaticMarkup(<TravelEnvironment choice="รถส่วนตัว" />);
-    expect(privHtml).toContain("/images/m12/travel-private-car-ev-m14-1.jpg");
+    expect(privHtml).toContain("/images/m12/travel-private-car-ev-m14-1.webp");
     expect(privHtml).toContain('data-travel-kind="private"');
 
     const friendsHtml = renderToStaticMarkup(<TravelEnvironment choice="ไปกับเพื่อน" />);
-    expect(friendsHtml).toContain("/images/phase3/friends-carpool-arrival-m9a.jpg");
+    expect(friendsHtml).toContain("/images/phase3/friends-carpool-arrival-m9a.webp");
     expect(friendsHtml).toContain('data-travel-kind="friends"');
   });
 });
@@ -77,9 +77,9 @@ describe("M13.12 — coordinated scene composition and floor-anchor metadata", (
 describe("M13.12 — enhanced dressing-room derivative, legacy CSS cleanup, and natural copy", () => {
   it("uses the enhanced dressing-room derivative while preserving the original asset on disk", () => {
     const css = readFileSync(resolve(process.cwd(), "src/features/registration/phase2.css"), "utf8");
-    expect(css).toContain("/images/phase2/dressing-room-m13-12.png");
+    expect(css).toContain("/images/phase2/dressing-room-m13-12.webp");
     expect(existsSync(resolve(process.cwd(), "public/images/phase2/dressing-room.png"))).toBe(true);
-    expect(existsSync(resolve(process.cwd(), "public/images/phase2/dressing-room-m13-12.png"))).toBe(true);
+    expect(existsSync(resolve(process.cwd(), "public/images/phase2/dressing-room-m13-12.webp"))).toBe(true);
   });
 
   it("removes legacy fictional qualifiers from venue captions and concert stage heading", () => {

@@ -1,3 +1,5 @@
+import Image from "next/image";
+
 export type NpcId =
   | "pim"
   | "khao"
@@ -62,6 +64,7 @@ export function speakerToNpcId(speaker?: string): NpcId {
 /** Compact illustrated speaker portrait for chat bubbles and dialogue headers. */
 export function NpcAvatar({ id, size = 36 }: { id: NpcId; size?: number }) {
   const p = palettes[id];
+  if (id === "friendA") return <Image unoptimized src="/images/npc/m22/friend-a-face.webp" alt="" width={size} height={size} className="npc-avatar-svg" style={{ borderRadius:"50%",background:p.bg,border:"2px solid #f4ca83" }} />;
   if (id === "player") {
     return (
       <svg width={size} height={size} viewBox="0 0 64 64" className="npc-avatar-svg" aria-hidden="true">

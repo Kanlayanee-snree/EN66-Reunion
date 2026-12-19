@@ -1,7 +1,9 @@
 import type { AvatarConfig } from "../avatar/config";
-import type { ScoringV21Result } from "../story/persona-scoring-v2";
+import type { ScoringV21Result, ScoringV22Result, ScoringV23Result, ScoringV24Result, ScoringV25Result, ScoringV26Result, ScoringV27Result } from "../story/persona-scoring-v2";
 import type { PublicPopularityResponse } from "../server/popularity";
 import type { Registration } from "./registration";
+/** Baked into the isolated demo build; the demo launcher sets this explicitly. */
+export const browserDemoMode = process.env.NEXT_PUBLIC_EN66_DEMO_MODE === "1";
 export type StoryCheckpoint={scene:number;encounterDone:boolean;relationshipDone:boolean;replayExplorationDone:boolean;replayEnergyDone:boolean};
 
 export type LocalRun = {
@@ -27,7 +29,7 @@ export type AcceptedResult = {
   seed: number;
   photos: AvatarConfig[];
   avatar: AvatarConfig;
-  scoring: ScoringV21Result;
+  scoring: ScoringV21Result | ScoringV22Result | ScoringV23Result | ScoringV24Result | ScoringV25Result | ScoringV26Result | ScoringV27Result;
   completedRuns?: number;
 };
 
@@ -57,6 +59,7 @@ export class PlayerApiError extends Error {
 }
 
 async function call<T>(path: string, method = "GET", data?: unknown, key?: string): Promise<T> {
+  if (browserDemoMode) throw new PlayerApiError(0, "demo_api_disabled");
   let response: Response;
   try {
     response = await fetch(`/api/player/${path}`, {
@@ -97,7 +100,7 @@ export function createOperationKey(prefix = "op"): string {
 }
 
 export const localPlayer = {
-  session: async ():Promise<LocalSession|null> => {const response=await call<LocalSession|{mode:'memory-only'}>('session');return response.mode==='memory-only'?null:response;},
+  session: async ():Promise<LocalSession|null> => {if(browserDemoMode)return null;const response=await call<LocalSession|{mode:'memory-only'}>('session');return response.mode==='memory-only'?null:response;},
   register: (registration: Registration, noticeVersion: string) =>
     call<{ registered: true }>("registration", "POST", {
       major:registration.major,luckyDraw:registration.luckyDraw,digits:registration.luckyDraw?registration.digits:'',
@@ -124,7 +127,7 @@ export const localPlayer = {
       runId: string;
       scoringVersion: "v2.1";
       selectedPersonaId: string | null;
-      scoring: ScoringV21Result;
+      scoring: ScoringV21Result | ScoringV22Result | ScoringV23Result | ScoringV24Result | ScoringV25Result | ScoringV26Result | ScoringV27Result;
       acceptedRevision: number;
     }>(`runs/${id}/finalize`, "POST", { revision }, key),
   result: () => call<AcceptedResult>("result"),

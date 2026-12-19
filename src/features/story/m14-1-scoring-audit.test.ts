@@ -55,7 +55,7 @@ function simulateFullRun(
       rng() < 0.1
         ? ["นั่งพัก"]
         : pickMulti(
-            qMap.energy.options!.filter((o) => o !== "นั่งพัก"),
+            qMap.energy.options!.filter((o) => o !== "นั่งพัก" && o !== "ชิมอาหาร"),
             1 + Math.floor(rng() * 3),
             rng,
           );

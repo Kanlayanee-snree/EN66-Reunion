@@ -236,3 +236,184 @@
     animation: none;
   }
 }
+
+/* ==========================================================================
+   Opening Cinematic — Character-Anchored Bubbles & Screenshot-1 Bottom Nav
+   ========================================================================== */
+.opening-narrative-zone {
+  width: min(100%, 44rem);
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.opening-narration-pill,
+.opening-thought-pill {
+  display: block;
+  width: min(100%, 36rem);
+  margin: 0 auto;
+  padding: 0.72rem 1.12rem;
+  border-radius: 1rem;
+  background: rgba(24, 19, 44, 0.56);
+  border: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+  color: #fff6e8;
+  font-size: clamp(1.0625rem, 4.5vw, 1.1875rem);
+  line-height: 1.58;
+  font-weight: 600;
+  text-align: center;
+  text-shadow: 0 1px 6px rgba(10, 8, 22, 0.78);
+  white-space: pre-line;
+  pointer-events: auto;
+  word-break: normal;
+  overflow-wrap: break-word;
+  line-break: normal;
+  hyphens: none;
+}
+
+.opening-thought-pill {
+  font-style: italic;
+  color: #efe3fa;
+  border: 0;
+  background: rgba(24, 19, 44, 0.5);
+}
+
+.opening-narrative-zone .speech-bubble-group {
+  width: 100%;
+  max-width: 36rem;
+  pointer-events: auto;
+}
+
+.opening-narrative-zone .speech-bubble-surface {
+  padding: 0.72rem 1.05rem;
+}
+
+.opening-narrative-zone .speech-bubble-text {
+  font-size: clamp(1.0625rem, 4.5vw, 1.1875rem);
+  line-height: 1.58;
+}
+
+.opening-secondary-skip {
+  min-height: 40px;
+  padding: 0.35rem 0.72rem;
+  border-radius: 0.7rem;
+  background: rgba(36, 30, 62, 0.78);
+  border: 1px solid rgba(169, 155, 213, 0.55);
+  color: #ede2f8;
+  font-size: 0.8rem;
+  font-weight: 700;
+  white-space: nowrap;
+  backdrop-filter: blur(8px);
+  cursor: pointer;
+}
+
+.opening-secondary-skip:hover:not(:disabled) {
+  border-color: #f4ca83;
+  color: #fff0d9;
+}
+
+.opening-secondary-skip:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.opening-nav-dock {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: max(1rem, calc(env(safe-area-inset-bottom) + 0.75rem));
+  z-index: 8;
+  pointer-events: none;
+  padding-inline: max(1rem, env(safe-area-inset-left)) max(1rem, env(safe-area-inset-right));
+}
+
+.opening-nav-bar {
+  width: min(100%, 44rem);
+  margin: 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  pointer-events: none;
+}
+
+.opening-nav-left,
+.opening-nav-right {
+  display: flex;
+  flex: 0 0 auto;
+  width: auto;
+  align-items: center;
+  min-height: 44px;
+  pointer-events: auto;
+}
+
+.opening-nav-bar .playback-icon-btn.opening-toggle-btn {
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0;
+  border-radius: 0.75rem;
+  background: rgba(73, 67, 109, 0.9);
+  border: 1px solid rgba(169, 155, 213, 0.75);
+  color: #fff0d9;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(15, 11, 30, 0.45);
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+
+.opening-nav-bar .opening-next-btn {
+  width: auto;
+  max-width: fit-content;
+  flex: 0 0 auto;
+  min-width: 6.25rem;
+  height: 44px;
+  min-height: 44px;
+  padding: 0.55rem 1.05rem;
+  border-radius: 0.75rem;
+  border: 1px solid #fff0d9;
+  background: linear-gradient(180deg, #f8d79c, #e9b96b);
+  color: #292543;
+  font-weight: 700;
+  font-size: 0.95rem;
+  line-height: 1;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  cursor: pointer;
+  box-shadow: 0 8px 22px rgba(15, 11, 30, 0.48);
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+
+.opening-nav-bar .playback-icon-btn.opening-toggle-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  border-color: #f4ca83;
+}
+
+.opening-nav-bar .opening-next-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  filter: brightness(1.04);
+}
+
+.opening-nav-bar .opening-next-btn:disabled,
+.opening-nav-bar .playback-icon-btn.opening-toggle-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .opening-nav-bar .opening-next-btn,
+  .opening-nav-bar .playback-icon-btn.opening-toggle-btn {
+    transition: none;
+  }
+  .opening-nav-bar .opening-next-btn:hover:not(:disabled),
+  .opening-nav-bar .playback-icon-btn.opening-toggle-btn:hover:not(:disabled) {
+    transform: none;
+  }
+}

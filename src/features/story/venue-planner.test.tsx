@@ -19,10 +19,10 @@ describe("venue planner", () => {
     expect(renderToStaticMarkup(<VenueEnvironment choice="ห้องจัดเลี้ยงโรงแรม"/>)).toContain("ห้องจัดเลี้ยงบรรยากาศอบอุ่น");
   });
   it.each([
-    ["ห้องจัดเลี้ยงโรงแรม", "venue-hotel-v1.png"],
-    ["ร้านอาหารเหมาทั้งร้าน", "venue-restaurant-v1.png"],
-    ["สถานที่แสดงดนตรี", "venue-music-v1.png"],
-    ["พื้นที่จัดงานกลางแจ้ง", "venue-outdoor-v1.png"],
+    ["ห้องจัดเลี้ยงโรงแรม", "venue-hotel-v1.webp"],
+    ["ร้านอาหารเหมาทั้งร้าน", "venue-restaurant-v1.webp"],
+    ["สถานที่แสดงดนตรี", "venue-music-v1.webp"],
+    ["พื้นที่จัดงานกลางแจ้ง", "venue-outdoor-v1.webp"],
   ])("uses the local illustration for %s", (choice, asset) => {
     const html=renderToStaticMarkup(<VenueEnvironment choice={choice}/>);
     expect(html).toContain(asset);

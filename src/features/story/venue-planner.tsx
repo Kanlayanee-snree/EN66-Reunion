@@ -13,10 +13,10 @@ export const venueCaptions: Record<string, string> = {
   พื้นที่จัดงานกลางแจ้ง: "พื้นที่กลางแจ้งท่ามกลางสวนและแสงไฟ",
 };
 export const venueImages: Record<string, string> = {
-  ห้องจัดเลี้ยงโรงแรม: "/images/phase3/venue-hotel-v1.png",
-  ร้านอาหารเหมาทั้งร้าน: "/images/phase3/venue-restaurant-v1.png",
-  สถานที่แสดงดนตรี: "/images/phase3/venue-music-v1.png",
-  พื้นที่จัดงานกลางแจ้ง: "/images/phase3/venue-outdoor-v1.png",
+  ห้องจัดเลี้ยงโรงแรม: "/images/phase3/venue-hotel-v1.webp",
+  ร้านอาหารเหมาทั้งร้าน: "/images/phase3/venue-restaurant-v1.webp",
+  สถานที่แสดงดนตรี: "/images/phase3/venue-music-v1.webp",
+  พื้นที่จัดงานกลางแจ้ง: "/images/phase3/venue-outdoor-v1.webp",
 };
 
 const AREA_PINS: Record<string, { x: number; y: number; label: string; district: string }> = {
@@ -28,10 +28,11 @@ const AREA_PINS: Record<string, { x: number; y: number; label: string; district:
 
 /** Non-interactive supporting map illustration highlighting the selected area; answer buttons live in the Question Card. */
 export function AreaHighlightMap({ selected }: { selected: readonly string[] }) {
-  const active = selected[0] ?? "";
+  const selectedSet = new Set(selected);
+  const activeSummary = selected.length > 0 ? selected.join(" · ") : "";
   return (
-    <figure className="area-highlight-map" data-area-highlight={active || "none"} aria-label="แผนที่ภาพประกอบสมมติสำหรับพื้นที่จัดงาน">
-      <svg viewBox="0 0 600 260" role="img" aria-label={active ? `เน้นพื้นที่ ${active} บนแผนที่สมมติ` : "แผนที่สมมติแสดงย่านจัดงาน"}>
+    <figure className="area-highlight-map" data-area-highlight={selected.length > 0 ? selected.join(",") : "none"} aria-label="แผนที่ภาพประกอบสมมติสำหรับพื้นที่จัดงาน">
+      <svg viewBox="0 0 600 260" role="img" aria-label={activeSummary ? `เน้นพื้นที่ ${activeSummary} บนแผนที่สมมติ` : "แผนที่สมมติแสดงย่านจัดงาน"}>
         <defs>
           <linearGradient id="en66-map-bg" x1="0" y1="0" x2="1" y2="1">
             <stop offset="0%" stopColor="#352d5c" />
@@ -54,7 +55,7 @@ export function AreaHighlightMap({ selected }: { selected: readonly string[] }) 
         <path d="M20 206 C155 186 210 135 295 148 S430 198 585 112" fill="none" stroke="#f4ca83" strokeWidth="2.4" strokeDasharray="8 7" opacity="0.65" />
         <path d="M145 78 Q220 112 295 148 T472 82" fill="none" stroke="#d8cce8" strokeWidth="1.8" strokeDasharray="4 6" opacity="0.38" />
         {Object.entries(AREA_PINS).map(([key, pin]) => {
-          const isSelected = active === key;
+          const isSelected = selectedSet.has(key);
           return (
             <g key={key} data-map-pin={key} data-selected={isSelected}>
               {isSelected && <circle cx={pin.x} cy={pin.y} r="48" fill="url(#en66-map-glow)" />}
@@ -67,7 +68,7 @@ export function AreaHighlightMap({ selected }: { selected: readonly string[] }) 
           );
         })}
       </svg>
-      <figcaption>เลือกโซนเดินทางที่สะดวกสำหรับคุณ</figcaption>
+      <figcaption>เลือกโซนเดินทางที่สะดวกสำหรับคุณ (เลือกได้มากกว่า 1 ข้อ)</figcaption>
     </figure>
   );
 }

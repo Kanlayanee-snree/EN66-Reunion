@@ -1,9 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { questions, dressCodeSuggestions, initialDream, answerQuestion, nextQuestion, planningSnapshot, toggleEnergy, eligible, canAutoContinue } from "./dream";
+import { questions, activeQuestions, dressCodeSuggestions, initialDream, answerQuestion, nextQuestion, planningSnapshot, toggleEnergy, eligible, canAutoContinue } from "./dream";
 
 describe('M13.7/M13.8 catalog',()=>{
- it('retires three IDs and uncertainty choices while keeping four food categories separate from banquet catering',()=>{
-  expect(questions).toHaveLength(26);
+ it('retires four IDs and uncertainty choices while keeping four food categories separate from banquet catering',()=>{
+  expect(questions).toHaveLength(27);
+  expect(activeQuestions).toHaveLength(23);
+  expect(activeQuestions.map(q=>q.id)).not.toContain('partner');
+  expect(activeQuestions.map(q=>q.id)).not.toContain('extras');
+  expect(activeQuestions.map(q=>q.id)).not.toContain('priorities');
   expect(questions.map(q=>q.id)).not.toContain('diet');
   expect(questions.map(q=>q.id)).not.toContain('facilities');
   expect(questions.map(q=>q.id)).not.toContain('atmosphere');

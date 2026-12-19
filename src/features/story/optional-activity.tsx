@@ -10,7 +10,7 @@ export function OptionalActivity({kind,session,onChange,onClose}:{kind:ActivityK
   const [choice,setChoice]=useState<string|null>(null);
   const activity=activityForSeed(kind,seed);
   const friend=zoneFriends.find(item=>item.id===activity.id);
-  const banner=zoneImage(friend?.zone ?? null) ?? "/images/phase3/scene-exploration-floor-v1.png";
+  const banner=zoneImage(friend?.zone ?? null) ?? "/images/phase3/scene-exploration-floor-v1.webp";
   const reply=choice ? (friend ? zoneActionReply(friend.zone,choice) : encounterReply(choice,activity.id)) : "";
   function complete(value:string) {
     if(choice) return;

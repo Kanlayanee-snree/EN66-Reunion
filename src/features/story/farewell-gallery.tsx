@@ -6,7 +6,7 @@ import {AvatarRenderer} from "../avatar/avatar-renderer";
 import {preparedNpcAssets} from "../character-playground/pose-assets";
 import {PreparedNpcCharacter} from "../character-playground/prepared-character";
 import {ThaiText} from "./thai-text";
-const art:Record<string,string>={Photobooth:"zone-photo.png",Karaoke:"zone-karaoke.png","Game Zone":"zone-game.png","Chill Zone":"zone-chill.png","Food Zone":"zone-food.png","Dance Floor":"zone-dance.png"};
+const art:Record<string,string>={Photobooth:"zone-photo.webp",Karaoke:"zone-karaoke.webp","Game Zone":"zone-game.webp","Chill Zone":"zone-chill.webp","Food Zone":"zone-food.webp","Dance Floor":"zone-dance.webp"};
 const awardNames:Record<string,string>={imagined_evening:"คืนรวมรุ่นแสนพิเศษ",shared_moment:"ช่วงเวลาที่แบ่งกัน",photo_visit:"แวะโฟโต้บูธ",explorer:"นักสำรวจงาน",team_activity:"ทีมข้ามสาขา",quiet_break:"พักในจังหวะของตัวเอง",shared_snack:"ขนมที่แบ่งกัน",music_listener:"มุมนั่งฟังเพลง",karaoke_song:"ท่อนเพลงที่ร้องด้วยกัน",paper_bridge:"สะพานกระดาษ",dance_together:"จังหวะบนฟลอร์",quiet_corner:"มุมพักเงียบ ๆ"};
 type Memory={id:string;kind:"visit"|"activity"|"encounter"|"achievement";label:string;image?:string};
 /** Only recorded fictional run events can enter this gallery. */

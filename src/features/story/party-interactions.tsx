@@ -18,9 +18,9 @@ export function EnergyTickets({options,selected,onToggle,hideStations=false}:{op
     if(option!=="นั่งพัก" && start && end && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) setFlight({key:++serial.current,option,remove:isSelected,...ticketFlight(start,end)}); else setFlight(null);
     onToggle(option);
   }
-  return <section className={`energy-game golden-tickets-stage${hideStations ? " energy-game-stage-only" : ""}`} data-golden-tickets="true" aria-label="คืนนี้อยากทำอะไรที่สุด?">
+  return <section className={`energy-game golden-tickets-stage${hideStations ? " energy-game-stage-only" : ""}`} data-golden-tickets="true" data-ticket-count={allocations.length} aria-label="คืนนี้อยากทำอะไรที่สุด?">
     <header className="energy-simple-header golden-tickets-header">
-      <strong className="energy-simple-title">คืนนี้อยากทำอะไรที่สุด?</strong>
+      <h2 className="energy-simple-title">จะใช้ตั๋วกับกิจกรรมไหน?</h2>
       <p className="energy-simple-hint">เลือกกิจกรรมได้สูงสุด 3 อย่าง · แตะตัวเลือกเดิมอีกครั้งเพื่อยกเลิก</p>
       <div className="energy-capacity-bar golden-star-counter" aria-label={`เลือกแล้ว ${allocations.length} จาก 3`}>
         <span className="golden-stars" aria-hidden="true">
@@ -200,6 +200,74 @@ function ConcertBoard({options,selected,onToggle,max,exclusive=[]}:Pick<Props,"o
   return <section className="concert-board" aria-label="เลือกเสียงเพลงสำหรับเวทีคืนนี้">
     <div className="dream-options concert-choices">{options.map(option=><button type="button" key={option} aria-pressed={selected.includes(option)} disabled={Boolean(max && !selected.includes(option) && !exclusive.includes(option) && selected.length>=max)} onClick={()=>onToggle(option)}>{option}</button>)}</div>
   </section>;
+}
+
+export function CombinedBudgetPlanner({
+  comfortOptions,
+  maxOptions,
+  comfortSelected,
+  maxSelected,
+  labels,
+  onSelectComfort,
+  onSelectMax,
+}: {
+  comfortOptions: readonly string[];
+  maxOptions: readonly string[];
+  comfortSelected: string;
+  maxSelected: string;
+  labels: Record<string, string>;
+  onSelectComfort: (value: string) => void;
+  onSelectMax: (value: string) => void;
+}) {
+  const rangeInvalid = Boolean(comfortSelected && maxSelected && !budgetValid(comfortSelected, maxSelected));
+  return (
+    <div className="combined-budget-planner" data-combined-budget-planner="true">
+      <section className="budget-question-block" data-budget-question="budget_comfort">
+        <span className="budget-question-tag">ราคาที่อยากจ่าย</span>
+        <h3>ถ้าซื้อบัตรเข้างาน คุณสบายใจที่จะจ่ายในช่วงราคาเท่าไหร่?</h3>
+        <div className="dream-options budget-card-grid" role="group" aria-label="ราคาที่อยากจ่าย">
+          {comfortOptions.map((option) => (
+            <button
+              type="button"
+              key={option}
+              className="budget-price-card"
+              aria-pressed={comfortSelected === option}
+              onClick={() => onSelectComfort(option)}
+            >
+              <strong className="budget-card-price"><ThaiText text={labels[option] ?? option} /></strong>
+            </button>
+          ))}
+        </div>
+      </section>
+
+      <section className="budget-question-block" data-budget-question="budget_max">
+        <span className="budget-question-tag">ราคาสูงสุดที่ยอมจ่าย</span>
+        <h3>ถ้างานออกมาตรงใจมาก ๆ คุณยอมจ่ายค่าบัตรได้สูงสุดเท่าไหร่?</h3>
+        <div className="dream-options budget-card-grid" role="group" aria-label="ราคาสูงสุดที่ยอมจ่าย">
+          {maxOptions.map((option) => {
+            const compatible = budgetValid(comfortSelected || undefined, option);
+            return (
+              <button
+                type="button"
+                key={option}
+                className="budget-price-card"
+                disabled={!compatible}
+                aria-pressed={maxSelected === option}
+                onClick={() => onSelectMax(option)}
+              >
+                <strong className="budget-card-price"><ThaiText text={labels[option] ?? option} /></strong>
+              </button>
+            );
+          })}
+        </div>
+        {rangeInvalid && (
+          <p role="alert" className="budget-range-alert">
+            เพดานราคาสูงสุดต้องไม่น้อยกว่าราคาที่อยากจ่าย กรุณาเลือกข้อ 2 ใหม่
+          </p>
+        )}
+      </section>
+    </div>
+  );
 }
 
 /** Visual interactions retain the original normalized question values. */

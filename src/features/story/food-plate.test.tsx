@@ -7,7 +7,7 @@ describe("food plate", () => {
     const html = renderToStaticMarkup(<FoodPlate options={["อาหารไทย", "ของหวาน"]} selected={["อาหารไทย"]} onToggle={vi.fn()} />);
     expect(html).toContain("นำ อาหารไทย ออกจากจาน");
     expect(html).toContain("food-sprite-on-plate");
-    expect(html).toContain("food-thai.png");
+    expect(html).toContain("food-thai.webp");
     expect(html).not.toContain("🍛");
     expect(html).toContain('aria-pressed="true"');
     expect(html).toContain('aria-pressed="false"');
@@ -76,5 +76,5 @@ it('does not include Chinese cuisine as a food plate item while keeping โต�
  expect(computeFoodPlateLayout(['อาหารจีน'])).toEqual([]);
  const banquetHtml=renderToStaticMarkup(<CateringFormatPreview choice='โต๊ะจีน' />);
  expect(banquetHtml).toContain('data-catering-format="banquet"');
- expect(banquetHtml).toContain('catering-banquet.png');
+ expect(banquetHtml).toContain('catering-banquet.webp');
 });

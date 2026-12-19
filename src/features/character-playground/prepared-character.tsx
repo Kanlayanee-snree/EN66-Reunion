@@ -102,13 +102,15 @@ export function PreparedCharacter({ asset, config, className = "prepared-avatar"
       data-face-box={showExpressionOverlay && asset.faceBox ? JSON.stringify(asset.faceBox) : undefined}
     >
       <defs>
-        <mask id={maskId} maskUnits="userSpaceOnUse" x="0" y="0" width={asset.width} height={asset.height}>
-          <image href={asset.furMask} width={asset.width} height={asset.height} />
-        </mask>
         {config.fur !== "light" && (
-          <filter id={colorFilterId} colorInterpolationFilters="sRGB">
-            <feColorMatrix type="matrix" values={furMatrix[config.fur]} />
-          </filter>
+          <>
+            <mask id={maskId} maskUnits="userSpaceOnUse" x="0" y="0" width={asset.width} height={asset.height}>
+              <image href={asset.furMask} width={asset.width} height={asset.height} />
+            </mask>
+            <filter id={colorFilterId} colorInterpolationFilters="sRGB">
+              <feColorMatrix type="matrix" values={furMatrix[config.fur]} />
+            </filter>
+          </>
         )}
       </defs>
       <image href={asset.src} width={asset.width} height={asset.height} />
@@ -144,5 +146,5 @@ export function PreparedCharacter({ asset, config, className = "prepared-avatar"
 }
 
 export function PreparedNpcCharacter({ src, alt, className = "prepared-npc-art" }: { src: string; alt: string; className?: string }) {
-  return <Image src={src} alt={alt} width={520} height={900} unoptimized className={className} />;
+  return <Image src={src} alt={alt} width={520} height={900} unoptimized decoding="async" className={className} />;
 }

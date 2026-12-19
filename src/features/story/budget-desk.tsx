@@ -1,14 +1,60 @@
 import Image from "next/image";
 import { budgetValid } from "./dream";
 
+/** Compact live notebook summary for the combined Scene 7 budget planning view. */
+export function CombinedBudgetSummary({
+  comfortable,
+  maximum,
+  labels,
+}: {
+  comfortable?: string;
+  maximum?: string;
+  labels: Record<string, string>;
+}) {
+  const isRangeInvalid = Boolean(comfortable && maximum && !budgetValid(comfortable, maximum));
+  return (
+    <section
+      className="budget-notebook-summary"
+      data-combined-budget-summary="true"
+      aria-label="สรุปงบประมาณในสมุดบันทึก"
+    >
+      <header className="budget-notebook-summary-head">
+        <span className="budget-ledger-badge">EN66 · สมุดจดงบ</span>
+        <strong>สรุปงบประมาณต่อคน</strong>
+      </header>
+      <div className="budget-notebook-summary-grid">
+        <article className={`budget-summary-band${comfortable ? " is-filled" : ""}`} data-summary-slot="comfort">
+          <span className="budget-summary-label">ราคาที่อยากจ่าย</span>
+          <strong className="budget-summary-price">
+            {comfortable ? (labels[comfortable] ?? comfortable) : "ยังไม่ได้เลือก"}
+          </strong>
+          <small className="budget-summary-desc">ช่วงราคาที่จ่ายได้สบาย ๆ</small>
+        </article>
+        <article className={`budget-summary-band${maximum ? " is-filled" : ""}${isRangeInvalid ? " is-invalid" : ""}`} data-summary-slot="max">
+          <span className="budget-summary-label">ราคาสูงสุดที่ยอมจ่าย</span>
+          <strong className="budget-summary-price">
+            {maximum ? (labels[maximum] ?? maximum) : "ยังไม่ได้เลือก"}
+          </strong>
+          <small className="budget-summary-desc">เพดานราคาที่ยังรับไหว</small>
+        </article>
+      </div>
+      {isRangeInvalid && (
+        <p className="budget-summary-warning" role="status">
+          เพดานราคาสูงสุดต้องไม่น้อยกว่าราคาที่อยากจ่าย
+        </p>
+      )}
+      <p className="budget-summary-footnote">
+        ทั้งสองข้อเป็นราคาบัตรรวมต่อคน ไม่ใช่การนำมาบวกกัน และไม่ใช่ข้อผูกมัดในการซื้อบัตร
+      </p>
+    </section>
+  );
+}
+
 /** Painted open accounting ledger notebook anchored cleanly at desk height (never covering the treasurer's face). */
 export function BudgetDesk({
   comfortable,
   maximum,
-  draft,
   labels,
-  extras = [],
-  priorities = [],
   artistPremium,
   artists = [],
 }: {
@@ -22,19 +68,18 @@ export function BudgetDesk({
   artists?: readonly string[];
 }) {
   const confirmed = Boolean(comfortable && maximum && budgetValid(comfortable, maximum));
-  const display = draft || maximum || comfortable;
-  const hasTradeoffs = extras.length > 0 || priorities.length > 0 || Boolean(artistPremium);
+  const isRangeInvalid = Boolean(comfortable && maximum && !budgetValid(comfortable, maximum));
 
   return (
     <section
       className="budget-display budget-desk budget-desk-painted"
       data-budget-ledger="true"
-      data-ledger-tradeoffs={hasTradeoffs ? "true" : undefined}
+      data-ledger-tradeoffs={artistPremium ? "true" : undefined}
       aria-label="โต๊ะวางแผนงบ"
     >
       <div className="budget-receipt">
         <Image
-          src="/images/m12/treasurer-ledger.png"
+          src="/images/m12/treasurer-ledger.webp"
           alt=""
           width={640}
           height={479}
@@ -42,32 +87,27 @@ export function BudgetDesk({
           className="budget-ledger-art"
         />
         <div className="budget-ledger-pages">
-          <div className="budget-ledger-left">
+          <div className="budget-ledger-left" data-summary-slot="comfort">
             <span className="budget-ledger-badge">EN66 · สมุดบัญชี</span>
             <strong>สมุดจดงบของเหรัญญิก</strong>
-            <p className="budget-ledger-active">
-              {display && display !== "unsure" ? `ช่วงที่คุณเลือก: ${labels[display] ?? display}` : "คุณยังไม่ระบุช่วงงบ"}
-            </p>
-            <small className="budget-ledger-note">เลือกช่วงราคาที่รู้สึกสบายใจสำหรับคืนนี้</small>
+            <span className="budget-ledger-label">ราคาที่สบายใจ</span>
+            <strong className={`budget-ledger-price${comfortable ? " is-filled" : ""}`}>
+              {comfortable ? (labels[comfortable] ?? comfortable) : "ยังไม่ได้เลือก"}
+            </strong>
           </div>
-          <div className="budget-ledger-right">
-            {confirmed ? (
-              <div className="budget-confirmed-receipt" data-confirmed-receipt>
-                <strong>บันทึกความเห็นเรื่องงบ</strong>
-                <p>สบายใจ: {labels[comfortable!] ?? comfortable}</p>
-                <p>สูงสุด: {labels[maximum!] ?? maximum}</p>
-                {priorities.length > 0 && <p className="budget-ledger-sub">★ ปกป้อง: {priorities.join(" · ")}</p>}
-                {extras.length > 0 && <p className="budget-ledger-sub">+ จ่ายแยก: {extras.join(" · ")}</p>}
-                {artistPremium && (
-                  <p className="budget-ledger-sub">
-                    ♪ ศิลปินที่อยากชวนมา{artists[0] ? ` (${artists[0]})` : ""}: {artistPremium}
-                  </p>
-                )}
-                <small>เป็นความเห็นในการวางแผน ไม่ใช่คำขอชำระเงิน</small>
-              </div>
-            ) : (
-              <p className="budget-ledger-hint">เลือกช่วงงบที่สบายใจและงบสูงสุดเพื่อจดลงสมุด</p>
-            )}
+          <div className="budget-ledger-right" data-summary-slot="max">
+            <div className={confirmed ? "budget-confirmed-receipt" : undefined} data-confirmed-receipt={confirmed ? "" : undefined}>
+              <span className="budget-ledger-label">ราคาสูงสุดที่ยอมจ่าย</span>
+              <strong className={`budget-ledger-price${maximum ? " is-filled" : ""}${isRangeInvalid ? " is-invalid" : ""}`}>
+                {maximum ? (labels[maximum] ?? maximum) : "ยังไม่ได้เลือก"}
+              </strong>
+              {artistPremium && (
+                <p className="budget-ledger-sub">
+                  ♪ ศิลปินที่อยากชวนมา{artists[0] ? ` (${artists[0]})` : ""}: {artistPremium}
+                </p>
+              )}
+              <small className="budget-ledger-disclosure">ราคาบัตรต่อคน ไม่บวกกัน และไม่ใช่คำขอชำระเงิน</small>
+            </div>
           </div>
         </div>
       </div>

@@ -1,7 +1,7 @@
 import { deriveEnding, deriveFriendships, deriveFriendArc, zoneFriends, encounters, activeStoryRelationship, deriveMission, deriveResult, type DreamState, type FictionalEnding, type FriendStatus, type ZoneFriend, type MissionMemory, type StoryRelationship, type FriendArc } from "./dream";
 import type { AvatarConfig } from "../avatar/config";
 import type { PersonaId } from "./persona-catalog";
-import type { ScoringV21Result } from "./persona-scoring-v2";
+import type { ScoringV21Result, ScoringV22Result, ScoringV23Result, ScoringV24Result, ScoringV25Result, ScoringV26Result, ScoringV27Result } from "./persona-scoring-v2";
 
 /** Only fictional, catalog-derived moments are retained for the current browser session. */
 export type RunMemory = { runId:number; sourceId?:string; personaId:PersonaId|null; ending:FictionalEnding; moments:string[]; visitedZones:string[]; achievements:string[]; mission:MissionMemory|null; relationship:StoryRelationship|null; arcs:FriendArc[]; friendships:Array<{id:ZoneFriend["id"];name:string;status:Exclude<FriendStatus,"unmet">}> };
@@ -37,7 +37,7 @@ export function collectActivity(session:AdventureSession,activity:Activity & {ch
   const achievement=activity.kind === "connection" ? "fictional_connection" : "fictional_encounter";
   return {...session,activities:[...session.activities,{attemptId,kind:activity.kind,id:activity.id,choice:activity.choice}],activityAchievements:session.activityAchievements.includes(achievement) ? session.activityAchievements : [...session.activityAchievements,achievement]};
 }
-export function collectRun(session:AdventureSession,state:DreamState,runId:number,authoritativeScoring?:ScoringV21Result|null,sourceId?:string):AdventureSession {
+export function collectRun(session:AdventureSession,state:DreamState,runId:number,authoritativeScoring?:ScoringV21Result|ScoringV22Result|ScoringV23Result|ScoringV24Result|ScoringV25Result|ScoringV26Result|ScoringV27Result|null,sourceId?:string):AdventureSession {
   if (session.runs.some(run=>sourceId ? run.sourceId===sourceId : run.runId===runId)) return session;
   const result=deriveResult(state,runId,authoritativeScoring);
   const activeRelationship=activeStoryRelationship(state);

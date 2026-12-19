@@ -30,21 +30,29 @@ test("restored dressing-room background covers viewport and grounds the bear on 
     const cs = getComputedStyle(el);
     return { image: cs.backgroundImage, size: cs.backgroundSize };
   });
-  expect(bg.image).toMatch(/\/images\/phase2\/dressing-room(-m13-12)?\.png/);
+  expect(bg.image).toMatch(/\/images\/phase2\/dressing-room(-m13-12)?\.(png|webp)/);
   expect(bg.size).toContain("cover");
 
   const geometry = await page.evaluate(() => {
+    const header = document.querySelector(".phase2-header")?.getBoundingClientRect();
     const bear = document.querySelector(".phase2-dressing-bear .avatar-render")?.getBoundingClientRect();
     const dialogue = document.querySelector(".phase2-dialogue")?.getBoundingClientRect();
+    const nav = document.querySelector('[data-opening-nav="true"] .opening-nav-group')?.getBoundingClientRect();
     return {
-      bearBottom: bear?.bottom ?? 0,
+      headerBottom: header?.bottom ?? 0,
       dialogueTop: dialogue?.top ?? 0,
+      dialogueBottom: dialogue?.bottom ?? 0,
+      bearTop: bear?.top ?? 0,
+      bearBottom: bear?.bottom ?? 0,
+      navTop: nav?.top ?? 0,
       viewportHeight: window.innerHeight,
     };
   });
-  // Bear feet should sit in the lower half near the dialogue/floor plane, not floating near window height
-  expect(geometry.bearBottom).toBeGreaterThan(geometry.viewportHeight * 0.48);
-  expect(geometry.bearBottom).toBeLessThanOrEqual(geometry.dialogueTop + 8);
+  // Narration/speech sits in upper-middle safe area above the bear, and bear stands above bottom nav
+  expect(geometry.dialogueTop).toBeGreaterThanOrEqual(geometry.headerBottom - 2);
+  expect(geometry.dialogueBottom).toBeLessThanOrEqual(geometry.bearTop + 8);
+  expect(geometry.bearBottom).toBeGreaterThan(geometry.viewportHeight * 0.45);
+  expect(geometry.bearBottom).toBeLessThanOrEqual(geometry.navTop + 4);
 });
 
 test("narrative frames separate narration from speech-bubble dialogue and center compact controls across mobile widths", async ({ page }) => {

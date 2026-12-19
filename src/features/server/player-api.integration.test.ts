@@ -18,7 +18,7 @@ if (url) {
 const ORIGIN = "http://127.0.0.1:3191";
 const COMPLETE_ANSWERS: Record<string, string[]> = Object.fromEntries(
   questions
-    .filter((q) => q.id !== "artist_premium" && q.id !== "suggestions")
+    .filter((q) => !q.retired && q.id !== "artist_premium" && q.id !== "suggestions")
     .map((q) => [q.id, q.type === "text" ? (q.optional ? [] : q.id === "theme" ? ["คืนดาว"] : ["แต่งสบาย ๆ"]) : [q.options![0]]]),
 );
 
@@ -164,7 +164,7 @@ function extractCookie(res: Response): string {
       );
       expect(fin1.status).toBe(200);
       const finJson1 = await fin1.json();
-      expect(finJson1.scoringVersion).toBe("v2.1");
+      expect(finJson1.scoringVersion).toBe("v2.7");
       expect(finJson1.scoring.selectedPersonaId).toBe(finJson1.selectedPersonaId);
       expect(finJson1.acceptedRevision).toBe(1);
 

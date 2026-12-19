@@ -1,5 +1,11 @@
 # Architecture
 
+> M22 supersedes the earlier gameplay and scoring sections. [Story, catalog, scoring and API contracts](m22-party.md) describe the shared V2.4 scorer, single activity answer, replay boundary and mixed-version suppression. [Local evidence](m22-verification.md) covers demo and isolated PostgreSQL separately.
+
+## Database-free friends demo — 2026-12-13
+
+`npm run demo` sets `EN66_DEMO_MODE=1` at the server and `NEXT_PUBLIC_EN66_DEMO_MODE=1` in the isolated `.next-demo` build, strips inherited database/provider variables and binds Next to loopback. `serverEnvironment()` rejects database configuration in demo mode. `src/proxy.ts` denies every `/api` path, organizer/privacy pages and internal QA routes; player, organizer and health route handlers also deny direct invocation. The client player adapter returns memory mode without a request and rejects all writes before `fetch`. `Phase2` and `DreamGame` reuse the existing in-memory registration, avatar, session, story and V2.1 scoring path; no new state store or gameplay model exists. Replaying preserves only current-tab state, while refresh clears it. This boundary does not change connected-mode authorization or retention. Only the server mode and matching client build flag constitute the intended demo configuration; serving a connected build from `.next-demo` is not supported.
+
 ## Immersive presentation layer — 2026-12-02
 
 - `SceneStage` (`src/features/story/scene-stage.tsx`) renders `.scene-atmosphere`, `ThemeStageOverlay` (Scene 3), illustrated `WorldReactiveProps` (bedroom calendar, journey vehicle/venue SVG, dining dishes/drinks, concert genre spotlight indicator, energy ticket stubs, farewell visited-zone `<Image>` Polaroids), horizontal floor-aligned `.scene-cast` (`.scene-actor` + `.scene-npc`), and `xMidYMid slice` `ForegroundOcclusion` without altering game state or scoring contracts.

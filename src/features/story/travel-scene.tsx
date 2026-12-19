@@ -21,8 +21,8 @@ export function resolveTravelVisual(value?: string): TravelVisualSpec {
   if (value === "รถสาธารณะ") {
     return {
       kind: "public",
-      backgroundImage: "/images/phase3/travel.png",
-      previewImage: "/images/phase3/travel.png",
+      backgroundImage: "/images/phase3/travel.webp",
+      previewImage: "/images/phase3/travel.webp",
       focalPosition: "center center",
       label: "ภาพภายในรถขนส่งสาธารณะ",
     };
@@ -30,8 +30,8 @@ export function resolveTravelVisual(value?: string): TravelVisualSpec {
   if (value === "รถส่วนตัว") {
     return {
       kind: "private",
-      backgroundImage: "/images/m12/travel-private-car-ev-m14-1.jpg",
-      previewImage: "/images/m12/travel-private-car-ev-m14-1.jpg",
+      backgroundImage: "/images/m12/travel-private-car-ev-m14-1.webp",
+      previewImage: "/images/m12/travel-private-car-ev-m14-1.webp",
       focalPosition: "center center",
       label: "ภาพภายในรถส่วนตัวช่วงเย็น",
     };
@@ -39,15 +39,15 @@ export function resolveTravelVisual(value?: string): TravelVisualSpec {
   if (value === "ไปกับเพื่อน") {
     return {
       kind: "friends",
-      backgroundImage: "/images/phase3/friends-carpool-arrival-m9a.jpg",
-      previewImage: "/images/phase3/friends-carpool-arrival-m9a.jpg",
+      backgroundImage: "/images/phase3/friends-carpool-arrival-m9a.webp",
+      previewImage: "/images/phase3/friends-carpool-arrival-m9a.webp",
       focalPosition: "72% center",
       label: "เดินทางถึงงานพร้อมเพื่อน",
     };
   }
   return {
     kind: "undecided",
-    backgroundImage: "/images/phase3/travel.png",
+    backgroundImage: "/images/phase3/travel.webp",
     previewImage: null,
     focalPosition: "center center",
     label: "ภาพบรรยากาศการเดินทาง",
@@ -108,7 +108,7 @@ function PrivateCarCabinIllustration() {
     <Image
       className="travel-cabin-scene"
       data-travel-illustration="private-cabin"
-      src="/images/m12/travel-private-car-ev-m14-1.jpg"
+      src="/images/m12/travel-private-car-ev-m14-1.webp"
       alt=""
       width={1024}
       height={576}
@@ -125,7 +125,7 @@ function FriendsArrivalIllustration() {
     <Image
       className="travel-cabin-scene"
       data-travel-illustration="friends-arrival"
-      src="/images/phase3/friends-carpool-arrival-m9a.jpg"
+      src="/images/phase3/friends-carpool-arrival-m9a.webp"
       alt=""
       width={1376}
       height={768}
@@ -217,7 +217,7 @@ export function TravelEnvironment({
                 <PreparedCharacter asset={resolved.asset} config={avatar} poseName={travelPose} />
               </div>
             </foreignObject>
-            <image href="/images/phase3/m9b-v3-1/shuttle_seat_fg.png" width="1672" height="941" aria-hidden="true" />
+            <image href="/images/phase3/m9b-v3-1/shuttle_seat_fg.webp" width="1672" height="941" aria-hidden="true" />
           </svg>
         ) : (
           <div className={`travel-character travel-character-${kind}`} data-scene-character="travel">

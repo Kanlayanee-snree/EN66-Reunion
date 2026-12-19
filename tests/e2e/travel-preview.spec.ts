@@ -13,9 +13,9 @@ test("travel and venue preview preserves choices and switches the environment",a
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  }
  await page.getByRole('button',{name:'รถสาธารณะ',exact:true}).click();
- await captureVisual(page, {path:`screenshots/m3-${info.project.name}-travel.png`,fullPage:true});
+ await captureVisual(page, {path:`screenshots/m3-${info.project.name}-travel.webp`,fullPage:true});
  await page.getByRole('button',{name:'ยืนยัน →'}).click();
- for(const [name,file] of [["ห้องจัดเลี้ยงโรงแรม","venue-hotel-v1.png"],["ร้านอาหารเหมาทั้งร้าน","venue-restaurant-v1.png"],["สถานที่แสดงดนตรี","venue-music-v1.png"],["พื้นที่จัดงานกลางแจ้ง","venue-outdoor-v1.png"]]){
+ for(const [name,file] of [["ห้องจัดเลี้ยงโรงแรม","venue-hotel-v1.webp"],["ร้านอาหารเหมาทั้งร้าน","venue-restaurant-v1.webp"],["สถานที่แสดงดนตรี","venue-music-v1.webp"],["พื้นที่จัดงานกลางแจ้ง","venue-outdoor-v1.webp"]]){
   await page.getByRole('button',{name,exact:true}).click();await expect(page.locator('.venue-environment')).toHaveAttribute('data-venue-image',new RegExp(file));
   await expect(page.locator('.dream-card .venue-environment')).toHaveCount(0);
  }

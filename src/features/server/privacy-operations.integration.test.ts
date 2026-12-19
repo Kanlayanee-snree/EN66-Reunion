@@ -13,7 +13,7 @@ if(url){const u=new URL(url);if(u.hostname!=='127.0.0.1'||u.port!=='55489'||!/^\
   try{
    expect(await db.participant.count()).toBe(0);
    const before=await readPublishedPopularity(db,{kind:'themes'});expect(before.items).toEqual([]);
-   const answers=Object.fromEntries(questions.filter(q=>q.id!=='artist_premium'&&q.id!=='suggestions').map(q=>[q.id,q.type==='text'?(q.optional?[]:['ตัวอย่าง']):[q.options![0]]]));
+   const answers=Object.fromEntries(questions.filter(q=>!q.retired&&q.id!=='artist_premium'&&q.id!=='suggestions').map(q=>[q.id,q.type==='text'?(q.optional?[]:['ตัวอย่าง']):[q.options![0]]]));
    for(let i=0;i<5;i++){const p=await createParticipant(db,{name:'synthetic-stat',major:'Soft-En',luckyDraw:false,digits:''});const s=await issueSession(db,p.id,new Date(Date.now()+60000));const run=await createDraft(db,s.token,initialAvatar);await saveDraft(db,s.token,run.id,0,{answers,story:{events:[]},avatar:initialAvatar});await finalize(db,s.token,run.id,1,'synthetic-operation-'+i);}
    await publishPopularity(db,crypto.randomUUID());
    expect((await readPublishedPopularity(db,{kind:'question',questionId:'period'})).items[0]).toMatchObject({respondentCount:5,percentage:100});

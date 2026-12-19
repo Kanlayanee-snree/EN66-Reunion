@@ -22,7 +22,7 @@ if(url){const u=new URL(url);if(u.hostname!=='127.0.0.1'||u.port!=='55489'||!["/
    expect((await invoke('login','POST',{username,password:'wrong'})).status).toBe(401);
    const login=await invoke('login','POST',{username,password});expect(login.status).toBe(200);
    const cookie=login.headers.get('set-cookie')!.split(';')[0];expect(login.headers.get('set-cookie')).toContain('HttpOnly');
-   const overview=await invoke('overview','GET',undefined,cookie);expect(overview.status).toBe(200);expect((await overview.json()).questions).toHaveLength(26);
+   const overview=await invoke('overview','GET',undefined,cookie);expect(overview.status).toBe(200);expect((await overview.json()).questions).toHaveLength(27);
    const queue=await (await invoke('review','GET',undefined,cookie)).json();expect(Array.isArray(queue.pending)).toBe(true);
    for(const item of queue.pending)expect(Object.keys(item).sort()).toEqual(['original','questionId']);
    expect((await invoke('draw','GET',undefined,cookie)).status).toBe(401);

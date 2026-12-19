@@ -9,7 +9,7 @@ describe("experimental modular bear",()=>{
     for(const part of ["head","torso","upper-arm-left","upper-arm-right","forearm-left","forearm-right","paw-left","paw-right","thigh-left","thigh-right","lower-leg-left","lower-leg-right","foot-left","foot-right"]) expect(html).toContain(`data-part="${part}"`);
     expect(html).toContain('data-garment="formal"');
     expect(html).toContain('data-debug="joints"');
-    expect(html).not.toContain("bear-base.png");
+    expect(html).not.toContain("bear-base.webp");
   });
   it("marks unsupported outfits without substituting a different outfit",()=>{
     const html=renderToStaticMarkup(<ModularBear config={{...initialAvatar,outfit:"glam"}} pose="sit" />);

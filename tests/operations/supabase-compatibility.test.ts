@@ -29,7 +29,7 @@ const url=process.env.EN66_SUPABASE_COMPAT_TEST_URL;
   }
   await bootstrap.organizer.create({data:{id:'00000000-0000-4000-8000-000000000001',username:'synthetic-compat-admin',passwordHash:'synthetic-unused-hash',role:'admin'},select:{id:true}});
   await expect(bootstrap.organizer.findMany()).rejects.toThrow();await expect(bootstrap.participant.count()).rejects.toThrow();
-  const answers=Object.fromEntries(questions.filter(q=>q.id!=='artist_premium'&&q.id!=='suggestions').map(q=>[q.id,q.type==='text'?(q.optional?[]:['synthetic category']):[q.options![0]]]));
+  const answers=Object.fromEntries(questions.filter(q=>!q.retired&&q.id!=='artist_premium'&&q.id!=='suggestions').map(q=>[q.id,q.type==='text'?(q.optional?[]:['synthetic category']):[q.options![0]]]));
   let drawToken='';
   for(let i=0;i<10;i++){
    const b=await issueRegistrationBootstrap(app);if(i===0)drawToken=b.token;await registerLocal(app,b.token,{name:'synthetic only',major:'Soft-En',luckyDraw:i===0,digits:i===0?'0042':'',noticeVersion:'local-synthetic-v1',acknowledged:true});

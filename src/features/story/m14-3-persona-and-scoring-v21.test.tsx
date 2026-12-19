@@ -24,18 +24,18 @@ const withZone = (state: DreamState, zone: string, action: string) =>
 const stripWbr = (html: string) => html.replace(/<wbr\/>/g, "");
 
 const EXPECTED_NAMES: Record<PersonaId, string> = {
-  foodie: "นักล่าบุฟเฟต์",
-  music: "นักร้องที่ไม่ได้รับเชิญ",
-  social: "ดาวกระจายทุกโต๊ะ",
-  chill: "สายชิลแบต 1%",
-  adventure: "ตัวเปิดประจำแก๊ง",
-  creativity: "ครีเอเตอร์ประจำรุ่น",
-  friendship: "เดอะแบกประจำแก๊ง",
-  romance: "นักแอบชอบมืออาชีพ",
-  leadership: "CEO แห่งโต๊ะจีน",
-  sentimental: "คลังประวัติศาสตร์ประจำรุ่น",
-  competitive: "ตัวตึงสายเกม",
-  wildcard: "ตัวละครลับประจำงาน",
+  foodie: "วิศวกรสายตัก",
+  music: "นักร้องเดซิเบลแตก",
+  social: "เอ็กโทรแว้ด",
+  chill: "อินเวอร์เตอร์",
+  adventure: "ตัวเปิดโอเวอร์โหลด",
+  creativity: "ตากล้องไม่ยอมกิน",
+  friendship: "คานรับน้ำหนักแก๊ง",
+  romance: "เซ็นเซอร์จับใจสั่น",
+  leadership: "PM โต๊ะจีน",
+  sentimental: "ฮาร์ดดิสก์ประจำรุ่น",
+  competitive: "เกียร์ห้าไม่มีเบรก",
+  wildcard: "บั๊กประจำงาน",
 };
 
 const EXPECTED_COMPAT: Record<PersonaId, [PersonaId, PersonaId]> = {
@@ -115,19 +115,19 @@ describe("M14.3 — Final Result Card & Companion Section UI", () => {
     );
 
     expect(html).toContain("คืนนี้คุณคือ...");
-    expect(html).toContain("นักล่าบุฟเฟต์");
+    expect(html).toContain("วิศวกรสายตัก");
     expect(html).toContain("งานจะจบได้ แต่ของกินต้องไม่เหลือ");
     expect(html).toContain("แกกินอันนี้ยัง อร่อยมาก!");
     expect(html).toContain("คู่หูที่เข้ากับคุณ");
     expect(html).toContain("คู่หูรู้ใจ");
     expect(html).toContain("คู่หูเติมเต็ม");
-    expect(html).toContain("สายชิลแบต 1%");
-    expect(html).toContain("ตัวเปิดประจำแก๊ง");
+    expect(html).toContain("อินเวอร์เตอร์");
+    expect(html).toContain("ตัวเปิดโอเวอร์โหลด");
     expect(html).toContain("แล้วเพื่อนของคุณเป็นตัวละครอะไรกันนะ?");
 
     // Verify visual ordering in DOM
-    expect(html.indexOf("คืนนี้คุณคือ...")).toBeLessThan(html.indexOf("นักล่าบุฟเฟต์"));
-    expect(html.indexOf("นักล่าบุฟเฟต์")).toBeLessThan(html.indexOf("งานจะจบได้ แต่ของกินต้องไม่เหลือ"));
+    expect(html.indexOf("คืนนี้คุณคือ...")).toBeLessThan(html.indexOf("วิศวกรสายตัก"));
+    expect(html.indexOf("วิศวกรสายตัก")).toBeLessThan(html.indexOf("งานจะจบได้ แต่ของกินต้องไม่เหลือ"));
     expect(html.indexOf("แกกินอันนี้ยัง อร่อยมาก!")).toBeLessThan(html.indexOf("คู่หูที่เข้ากับคุณ"));
   });
 
@@ -165,7 +165,7 @@ describe("M14.3 — Personality Scoring V2.1 (preserving V2.0 reproducibility)",
     expect(v21.groups.eventPriorities.weight).toBeCloseTo(0.1, 5);
     expect(v21.selectedPersonaId).toBe("foodie");
 
-    expect(deriveResult(state, 77).scoring.scoringVersion).toBe("v2.1");
+    expect(evaluatePersonalityV21(state, null, 77).scoringVersion).toBe("v2.1");
   });
 
   it("excludes logistical, financial, specific food/drink/artist names, and unrecognized custom free text", () => {
@@ -204,8 +204,8 @@ describe("M14.3 — Personality Scoring V2.1 (preserving V2.0 reproducibility)",
       "performance",
       ["การแสดงนักศึกษา"],
     );
-    expect(deriveResult(friendPath, 10).personaCard.personaId).toBe("friendship");
-    expect(deriveResult(leaderPath, 10).personaCard.personaId).toBe("leadership");
+    expect(evaluatePersonalityV21(friendPath, null, 10).selectedPersonaId).toBe("friendship");
+    expect(evaluatePersonalityV21(leaderPath, null, 10).selectedPersonaId).toBe("leadership");
 
     // Neighbor 2: adventure vs competitive
     const adventurePath = withAnswer(
@@ -218,8 +218,8 @@ describe("M14.3 — Personality Scoring V2.1 (preserving V2.0 reproducibility)",
       "priorities",
       ["กิจกรรม"],
     );
-    expect(deriveResult(adventurePath, 10).personaCard.personaId).toBe("adventure");
-    expect(deriveResult(competitivePath, 10).personaCard.personaId).toBe("competitive");
+    expect(evaluatePersonalityV21(adventurePath, null, 10).selectedPersonaId).toBe("adventure");
+    expect(evaluatePersonalityV21(competitivePath, null, 10).selectedPersonaId).toBe("competitive");
 
     // Neighbor 3: creativity vs sentimental
     const creativityPath = withAnswer(
@@ -232,19 +232,19 @@ describe("M14.3 — Personality Scoring V2.1 (preserving V2.0 reproducibility)",
       "priorities",
       ["ของที่ระลึก"],
     );
-    expect(deriveResult(creativityPath, 10).personaCard.personaId).toBe("creativity");
-    expect(deriveResult(sentimentalPath, 10).personaCard.personaId).toBe("sentimental");
+    expect(evaluatePersonalityV21(creativityPath, null, 10).selectedPersonaId).toBe("creativity");
+    expect(evaluatePersonalityV21(sentimentalPath, null, 10).selectedPersonaId).toBe("sentimental");
 
     // Purposeful romance path without exhaustive/contradictory choices
     const romancePath = chooseRelationship(
       withAnswer(
-        recordEncounter(withZone(initialDream(), "Photobooth", "ชมภาพก่อน"), "คนที่เคยแอบชอบในจินตนาการ", 2, "entrance"),
+        recordEncounter(withZone(initialDream(), "Photobooth", "ชมภาพก่อน"), "เดินไปหาคนพิเศษที่อยากเจอ", 2, "entrance"),
         "partner",
         ["คนพิเศษในจินตนาการ"],
       ),
       "pim",
       "romance",
     );
-    expect(deriveResult(romancePath, 10).personaCard.personaId).toBe("romance");
+    expect(evaluatePersonalityV21(romancePath, "romance", 10).selectedPersonaId).toBe("romance");
   });
 });

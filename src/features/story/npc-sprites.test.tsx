@@ -18,6 +18,7 @@ describe("reusable NPC sprites and speaker avatars", () => {
   });
 
   it("maps Thai speaker labels to matching NPC avatars", () => {
+    expect(renderToStaticMarkup(<NpcAvatar id="friendA" />)).toContain("friend-a-face.webp");
     expect(speakerToNpcId("พิม")).toBe("pim");
     expect(speakerToNpcId("ข้าว")).toBe("khao");
     expect(speakerToNpcId("โน้ต")).toBe("note");

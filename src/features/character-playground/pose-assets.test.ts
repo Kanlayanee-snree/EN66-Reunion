@@ -71,8 +71,8 @@ it('supports verified fur masks and calibrated accessories across compatible pos
  expect(resolvePreparedAnimation({...initialAvatar,fur:'dark',accessory:'glasses'},'wave').status).toBe('EXPERIMENTAL');
  expect(resolvePreparedAnimation({...initialAvatar,outfit:'formal'},'wave').status).toBe('MISSING');
  expect(resolvePreparedAnimation({...initialAvatar,expression:'smile'},'walk').status).toBe('MISSING');
- expect(preparedNpcAssets.pim.setup).toContain('/images/npc/m9b/pim/setup_upside_down.png');
- expect(preparedNpcAssets.khao.cast).toContain('/images/npc/m9b/khao/cast.png');
+ expect(preparedNpcAssets.pim.setup).toContain('/images/npc/m9b/pim/setup_upside_down.webp');
+ expect(preparedNpcAssets.khao.cast).toContain('/images/npc/m9b/khao/cast.webp');
 });
 
 it('uses the authored reduced-motion frame instead of a looping frame',()=>{

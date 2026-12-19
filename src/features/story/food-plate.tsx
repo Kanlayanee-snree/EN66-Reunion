@@ -14,11 +14,11 @@ type FoodPlateProps = {
 
 /** Measured non-transparent content fill (from 1536x1024 RGBA bounds) so visual size stays balanced across all 5 dishes. */
 export const foodArt: Record<string, { file: string; slot: string; contentFill: number }> = {
-  อาหารไทย: { file: "food-thai.png", slot: "thai", contentFill: 0.60 },
-  อาหารนานาชาติ: { file: "food-international.png", slot: "international", contentFill: 0.64 },
-  อาหารมังสวิรัติ: { file: "food-vegetarian.png", slot: "vegetarian", contentFill: 0.78 },
-  ของหวาน: { file: "food-dessert.png", slot: "dessert", contentFill: 0.74 },
-  อาหารว่าง: { file: "food-snack.png", slot: "snack", contentFill: 0.72 },
+  อาหารไทย: { file: "food-thai.webp", slot: "thai", contentFill: 0.60 },
+  อาหารนานาชาติ: { file: "food-international.webp", slot: "international", contentFill: 0.64 },
+  อาหารมังสวิรัติ: { file: "food-vegetarian.webp", slot: "vegetarian", contentFill: 0.78 },
+  ของหวาน: { file: "food-dessert.webp", slot: "dessert", contentFill: 0.74 },
+  อาหารว่าง: { file: "food-snack.webp", slot: "snack", contentFill: 0.72 },
 };
 
 export type FoodPlateSlot = {
@@ -257,10 +257,10 @@ function resolveCateringKind(choice?: string): CateringKind {
 }
 
 const CATERING_ART: Record<Exclude<CateringKind, "unsure">, string> = {
-  buffet: "/images/m12/catering-buffet.png",
-  banquet: "/images/m12/catering-banquet.png",
-  cocktail: "/images/m12/catering-cocktail.png",
-  stalls: "/images/m12/catering-stalls.png",
+  buffet: "/images/m12/catering-buffet.webp",
+  banquet: "/images/m12/catering-banquet.webp",
+  cocktail: "/images/m12/catering-cocktail.webp",
+  stalls: "/images/m12/catering-stalls.webp",
 };
 
 /** Recognizable painted illustrated previews for Scene 4 food service formats; keeps unsure neutral. */

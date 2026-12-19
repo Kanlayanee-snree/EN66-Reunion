@@ -10,20 +10,21 @@ import { NpcSprite, type NpcId, type NpcMood } from "./npc-sprites";
 import { ThemeStageOverlay } from "./theme-stage";
 
 function resolveIllustratedNpc(npcId: NpcId, mood: NpcMood): { src: string; name: string } | null {
+  if (npcId === "friendA") return { src: "/images/npc/m22/friend-a.webp", name: "เพื่อน A" };
   if (npcId === "pim") {
     return { src: mood === "cheer" ? preparedNpcAssets.pim.capture : mood === "smile" ? preparedNpcAssets.pim.result : preparedNpcAssets.pim.cast, name: preparedNpcAssets.pim.name };
   }
   if (npcId === "note") {
-    return { src: mood === "cheer" ? "/images/npc/m9b-v3/note/sing_cheer.png" : mood === "talk" ? "/images/npc/m9b-v3/note/offer_mic.png" : preparedNpcAssets.note.cast, name: preparedNpcAssets.note.name };
+    return { src: mood === "cheer" ? "/images/npc/m9b-v3/note/sing_cheer.webp" : mood === "talk" ? "/images/npc/m9b-v3/note/offer_mic.webp" : preparedNpcAssets.note.cast, name: preparedNpcAssets.note.name };
   }
   if (npcId === "prae") {
-    return { src: mood === "cheer" ? "/images/npc/m9b-v3/prae/invite_dance.png" : mood === "smile" ? "/images/npc/m9b-v3/prae/quiet_listen.png" : preparedNpcAssets.prae.cast, name: preparedNpcAssets.prae.name };
+    return { src: mood === "cheer" ? "/images/npc/m9b-v3/prae/invite_dance.webp" : mood === "smile" ? "/images/npc/m9b-v3/prae/quiet_listen.webp" : preparedNpcAssets.prae.cast, name: preparedNpcAssets.prae.name };
   }
   if (npcId === "ton") {
-    return { src: mood === "cheer" ? "/images/npc/m9b-v3/ton/cheer_build.png" : mood === "talk" ? "/images/npc/m9b-v3/ton/paper_bridge.png" : preparedNpcAssets.ton.cast, name: preparedNpcAssets.ton.name };
+    return { src: mood === "cheer" ? "/images/npc/m9b-v3/ton/cheer_build.webp" : mood === "talk" ? "/images/npc/m9b-v3/ton/paper_bridge.webp" : preparedNpcAssets.ton.cast, name: preparedNpcAssets.ton.name };
   }
   if (npcId === "khao") {
-    return { src: mood === "cheer" || mood === "smile" ? "/images/npc/m9b-v3/khao/share_dessert.png" : preparedNpcAssets.khao.cast, name: preparedNpcAssets.khao.name };
+    return { src: mood === "cheer" || mood === "smile" ? "/images/npc/m9b-v3/khao/share_dessert.webp" : preparedNpcAssets.khao.cast, name: preparedNpcAssets.khao.name };
   }
   if (npcId === "mek") {
     return { src: preparedNpcAssets.mek.cast, name: preparedNpcAssets.mek.name };
@@ -49,12 +50,12 @@ export type SceneVisualState = {
 };
 
 const zoneThumbMap: Record<string, string> = {
-  Photobooth: "/images/phase3/zone-photo.png",
-  Karaoke: "/images/phase3/zone-karaoke.png",
-  "Game Zone": "/images/phase3/zone-game.png",
-  "Chill Zone": "/images/phase3/zone-chill.png",
-  "Food Zone": "/images/phase3/zone-food.png",
-  "Dance Floor": "/images/phase3/zone-dance.png",
+  Photobooth: "/images/phase3/zone-photo.webp",
+  Karaoke: "/images/phase3/zone-karaoke.webp",
+  "Game Zone": "/images/phase3/zone-game.webp",
+  "Chill Zone": "/images/phase3/zone-chill.webp",
+  "Food Zone": "/images/phase3/zone-food.webp",
+  "Dance Floor": "/images/phase3/zone-dance.webp",
 };
 
 function resolveVehicleKind(transport?: string) {
@@ -107,16 +108,16 @@ export type SceneCompositionMeta = {
 
 /** Coordinated per-scene artwork geometry, focal crop, and floor-plane anchor metadata (M13.13). */
 export const sceneCompositionConfig: readonly SceneCompositionMeta[] = [
-  { id: "bedroom", theme: "bedroom-desk", label: "ห้องนอน", actor: false, backgroundImage: "/images/opening/room.png", imgWidth: 1672, imgHeight: 941, focalPosition: "68% center", focalY: 0.5, floorY: 0.70, floorAnchorVh: 56, castCentered: false },
-  { id: "journey", theme: "shuttle-window", label: "การเดินทาง", actor: false, backgroundImage: "/images/phase3/travel.png", imgWidth: 1672, imgHeight: 941, focalPosition: "center center", focalY: 0.5, floorY: 0.70, floorAnchorVh: 58, castCentered: false },
-  { id: "entrance", theme: "grand-entrance", label: "ทางเข้างาน", actor: true, backgroundImage: "/images/phase3/entrance-v2.png", imgWidth: 1672, imgHeight: 941, focalPosition: "center 62%", focalY: 0.62, floorY: 0.72, floorAnchorVh: 72, castCentered: true },
-  { id: "dining", theme: "banquet-hall", label: "โต๊ะอาหาร", actor: true, backgroundImage: "/images/phase3/scene-food-floor-v1.png", imgWidth: 1672, imgHeight: 941, focalPosition: "center 66%", focalY: 0.66, floorY: 0.72, floorAnchorVh: 72, castCentered: true },
-  { id: "exploration", theme: "festival-hall", label: "สำรวจงาน", actor: true, backgroundImage: "/images/phase3/scene-exploration-floor-v1.png", imgWidth: 1672, imgHeight: 941, focalPosition: "center 64%", focalY: 0.64, floorY: 0.73, floorAnchorVh: 73, castCentered: true },
-  { id: "concert", theme: "concert-stage", label: "เวทีคอนเสิร์ต", actor: false, backgroundImage: "/images/phase3/scene-stage-floor-v1.png", imgWidth: 1672, imgHeight: 941, focalPosition: "center 42%", focalY: 0.42, floorY: 0.70, floorAnchorVh: 58, castCentered: false },
-  { id: "activities", theme: "craft-lounge", label: "ภารกิจร่วมกัน", actor: true, backgroundImage: "/images/phase3/scene-activity-floor-v1.png", imgWidth: 1672, imgHeight: 941, focalPosition: "center 64%", focalY: 0.64, floorY: 0.86, floorAnchorVh: 86, castCentered: true },
-  { id: "treasurer", theme: "treasurer-desk", label: "โต๊ะเหรัญญิก", actor: false, backgroundImage: "/images/phase3/treasurer-v2.png", imgWidth: 1672, imgHeight: 941, focalPosition: "center 42%", focalY: 0.42, floorY: 0.70, floorAnchorVh: 56, castCentered: false },
-  { id: "farewell", theme: "twilight-farewell", label: "ช่วงเวลาอำลา", actor: true, backgroundImage: "/images/phase3/farewell-v1.png", imgWidth: 1672, imgHeight: 941, focalPosition: "center 62%", focalY: 0.62, floorY: 0.74, floorAnchorVh: 74, castCentered: true },
-  { id: "reveal", theme: "poster-epilogue", label: "กลับสู่ห้องนอน", actor: false, backgroundImage: "/images/opening/room.png", imgWidth: 1672, imgHeight: 941, focalPosition: "34% center", focalY: 0.5, floorY: 0.70, floorAnchorVh: 56, castCentered: false },
+  { id: "bedroom", theme: "bedroom-desk", label: "ห้องนอน", actor: false, backgroundImage: "/images/opening/room.webp", imgWidth: 1672, imgHeight: 941, focalPosition: "68% center", focalY: 0.5, floorY: 0.70, floorAnchorVh: 56, castCentered: false },
+  { id: "journey", theme: "shuttle-window", label: "การเดินทาง", actor: false, backgroundImage: "/images/phase3/travel.webp", imgWidth: 1672, imgHeight: 941, focalPosition: "center center", focalY: 0.5, floorY: 0.70, floorAnchorVh: 58, castCentered: false },
+  { id: "entrance", theme: "grand-entrance", label: "ทางเข้างาน", actor: true, backgroundImage: "/images/phase3/entrance-v2.webp", imgWidth: 1672, imgHeight: 941, focalPosition: "center 62%", focalY: 0.62, floorY: 0.72, floorAnchorVh: 72, castCentered: true },
+  { id: "dining", theme: "banquet-hall", label: "โต๊ะอาหาร", actor: true, backgroundImage: "/images/phase3/scene-food-floor-v1.webp", imgWidth: 1672, imgHeight: 941, focalPosition: "center 66%", focalY: 0.66, floorY: 0.72, floorAnchorVh: 72, castCentered: true },
+  { id: "exploration", theme: "festival-hall", label: "สำรวจงาน", actor: true, backgroundImage: "/images/phase3/scene-exploration-floor-v1.webp", imgWidth: 1672, imgHeight: 941, focalPosition: "center 64%", focalY: 0.64, floorY: 0.73, floorAnchorVh: 73, castCentered: true },
+  { id: "concert", theme: "concert-stage", label: "เวทีคอนเสิร์ต", actor: false, backgroundImage: "/images/phase3/scene-stage-floor-v1.webp", imgWidth: 1672, imgHeight: 941, focalPosition: "center 42%", focalY: 0.42, floorY: 0.70, floorAnchorVh: 58, castCentered: false },
+  { id: "activities", theme: "craft-lounge", label: "ภารกิจร่วมกัน", actor: true, backgroundImage: "/images/phase3/scene-activity-floor-v1.webp", imgWidth: 1672, imgHeight: 941, focalPosition: "center 64%", focalY: 0.64, floorY: 0.86, floorAnchorVh: 86, castCentered: true },
+  { id: "treasurer", theme: "treasurer-desk", label: "โต๊ะเหรัญญิก", actor: false, backgroundImage: "/images/phase3/treasurer-v2.webp", imgWidth: 1672, imgHeight: 941, focalPosition: "center 42%", focalY: 0.42, floorY: 0.70, floorAnchorVh: 56, castCentered: false },
+  { id: "farewell", theme: "twilight-farewell", label: "ช่วงเวลาอำลา", actor: true, backgroundImage: "/images/phase3/farewell-v1.webp", imgWidth: 1672, imgHeight: 941, focalPosition: "center 62%", focalY: 0.62, floorY: 0.74, floorAnchorVh: 74, castCentered: true },
+  { id: "reveal", theme: "poster-epilogue", label: "กลับสู่ห้องนอน", actor: false, backgroundImage: "/images/opening/room.webp", imgWidth: 1672, imgHeight: 941, focalPosition: "34% center", focalY: 0.5, floorY: 0.70, floorAnchorVh: 56, castCentered: false },
 ] as const;
 
 /** Maps normalized artwork floorY (0..1) into viewport percentage after applying cover scale & focal crop. */

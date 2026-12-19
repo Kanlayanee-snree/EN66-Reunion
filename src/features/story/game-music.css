@@ -1,0 +1,27 @@
+.game-music-toggle[aria-pressed] {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid rgba(244, 202, 131, 0.45);
+  border-radius: 0.75rem;
+  color: #f4ca83;
+  background: rgba(34, 29, 59, 0.88);
+  cursor: pointer;
+}
+
+.game-music-toggle[aria-pressed="true"] {
+  background: #51406d;
+}
+
+.game-music-toggle:focus-visible {
+  outline: 2px solid #f4ca83;
+  outline-offset: 2px;
+}
+
+.game-music-toggle svg {
+  width: 22px;
+  height: 22px;
+}

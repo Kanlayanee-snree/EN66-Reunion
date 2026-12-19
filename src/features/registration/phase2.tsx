@@ -3,13 +3,17 @@ import { useEffect, useRef, useState } from "react";
 import { AvatarRenderer } from "../avatar/avatar-renderer";
 import { accessoryOptions, expressionOptions, furOptions, initialAvatar, outfitOptions, randomizeAvatar, type AvatarConfig } from "../avatar/config";
 import { initialRegistration, provisionalMajors, registrationValid, displayNameValid, createPlayerSession, createRestoredPlayerSession, setLuckyDraw, guestPassData } from "./registration";
-import { localPlayer, PlayerApiError, type AcceptedResult, type LocalRun, type LocalSession } from "./player-api";
-import { readingDelay, type Speed } from "../story/pacing";
+import { browserDemoMode, localPlayer, PlayerApiError, type AcceptedResult, type LocalRun, type LocalSession } from "./player-api";
+import { createPacer, openingBeatDelay, type Speed } from "../story/pacing";
 import { DreamGame } from "../story/dream-game";
 import { NpcAvatar, speakerToNpcId } from "../story/npc-sprites";
-import { PlaybackSpeedOverlay, PlaybackToggleButton } from "../story/playback-controls";
+import { OpeningControlBar, PlaybackSpeedOverlay } from "../story/playback-controls";
+import { GameMusicToggle } from "../story/game-music";
 import { SpeechBubble } from "../story/speech-bubble";
+import { ThaiText } from "../story/thai-text";
 import { shareOrDownloadGuestPass } from "../story/result-export";
+import { preloadAssets } from "../shared/asset-preload";
+import { resolvePreparedPose } from "../character-playground/pose-assets";
 import "../shared/en66-theme.css";
 import "./phase2.css";
 import {privacySummary,privacyNoticeDraft} from './privacy-notice';
@@ -40,6 +44,8 @@ export function Phase2({ initialStage = "intro" }: { initialStage?: "intro" | "r
   const passRef = useRef<HTMLElement>(null);
   const bootstrapRequestRef = useRef<Promise<LocalSession|null> | null>(null);
   const startingRunRef = useRef(false);
+  const playbackRef = useRef({ paused, speed });
+  const pacerRef = useRef<ReturnType<typeof createPacer> | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -47,7 +53,7 @@ export function Phase2({ initialStage = "intro" }: { initialStage?: "intro" | "r
     void bootstrapRequestRef.current
       .then((sess) => {
         if (!active) return;
-        if(!sess){setApiNotice("ตัวอย่างที่ไม่บันทึกข้อมูล ข้อมูลอยู่ในความจำของเกมเท่านั้น");return;}
+        if(!sess){setApiNotice(browserDemoMode ? "เวอร์ชันทดสอบสำหรับเพื่อน · ใช้ชื่อสมมติเท่านั้น · ข้อมูลอยู่ในความจำของแท็บนี้และหายเมื่อรีเฟรช" : "ตัวอย่างที่ไม่บันทึกข้อมูล ข้อมูลอยู่ในความจำของเกมเท่านั้น");return;}
         setPersistence(sess);
         if(sess.collectionOpen===false)setApiNotice('ขณะนี้ปิดรับข้อมูลใหม่ตามสถานะงาน คุณยังจัดการสิทธิ์และถอน Lucky Draw ด้วยเซสชันเดิมได้ก่อนกำหนดลบ');
         if(sess.drawAvailable===false){setRegistration(value=>setLuckyDraw(value,false));if(sess.collectionOpen!==false)setApiNotice('ทะเบียนรางวัลปิดแล้ว คุณยังเล่นและตอบความเห็นได้ตามปกติโดยไม่ร่วม Lucky Draw');}
@@ -90,6 +96,12 @@ export function Phase2({ initialStage = "intro" }: { initialStage?: "intro" | "r
 
   const script = stage === "intro" ? registrationChat : stage === "dressing-intro" ? dressingChat : stage === "closing" ? closingChat : [];
   const current = script[line];
+  const currentSpeaker = current?.[0];
+  const currentText = current?.[1] ?? "";
+
+  useEffect(() => {
+    playbackRef.current = { paused, speed };
+  }, [paused, speed]);
 
   async function enterDream() {
     if (!persistence) {
@@ -123,16 +135,71 @@ export function Phase2({ initialStage = "intro" }: { initialStage?: "intro" | "r
     }
   }
 
+  const enterDreamRef = useRef(enterDream);
   useEffect(() => {
-    if (!current || paused) return;
-    const timer = setTimeout(() => {
+    enterDreamRef.current = enterDream;
+  });
+
+  useEffect(() => {
+    if (!currentSpeaker || submitting) {
+      pacerRef.current?.cancel();
+      pacerRef.current = null;
+      return;
+    }
+    const pacer = createPacer(() => {
       if (line + 1 < script.length) setLine(value => value + 1);
-      else if (stage === "closing") { void enterDream(); }
+      else if (stage === "closing") { void enterDreamRef.current(); }
       else { setLine(0); setStage(stage === "intro" ? "attachment" : "wardrobe"); }
-    }, readingDelay(current[1], speed));
-    return () => clearTimeout(timer);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [current, line, paused, script.length, speed, stage]);
+    });
+    pacerRef.current = pacer;
+    const delayKind = stage === "intro" ? "chat" : currentSpeaker === "บรรยาย" ? "narration" : "dialogue";
+    pacer.schedule(openingBeatDelay(delayKind, currentText), playbackRef.current.speed);
+    if (playbackRef.current.paused) pacer.pause();
+    return () => {
+      pacer.cancel();
+      if (pacerRef.current === pacer) pacerRef.current = null;
+    };
+  }, [currentSpeaker, currentText, line, script.length, stage, submitting]);
+
+  useEffect(() => {
+    const pacer = pacerRef.current;
+    if (!pacer || !currentSpeaker || submitting) return;
+    pacer.pause();
+    if (!paused) pacer.resume(speed);
+  }, [paused, speed, currentSpeaker, submitting]);
+
+  useEffect(() => {
+    if (stage === "registration" || stage === "dressing-intro") {
+      const stand = resolvePreparedPose(avatar, "stand").asset;
+      const urls = ["/images/phase2/dressing-room-m13-12.webp"];
+      if (stand) {
+        urls.push(stand.src);
+        if (avatar.fur !== "light") urls.push(stand.furMask);
+      }
+      return preloadAssets(urls);
+    }
+    if (stage === "wardrobe") {
+      const urls: string[] = [];
+      for (const opt of outfitOptions) {
+        if (opt.id === avatar.outfit) continue;
+        const stand = resolvePreparedPose({ ...avatar, outfit: opt.id }, "stand").asset;
+        if (stand) {
+          urls.push(stand.src);
+          if (avatar.fur !== "light") urls.push(stand.furMask);
+        }
+      }
+      return preloadAssets(urls);
+    }
+    if (stage === "pass" || stage === "closing") {
+      const urls = ["/images/opening/room.webp", "/images/phase3/travel.webp"];
+      const wave = resolvePreparedPose(avatar, "wave_empty").asset;
+      if (wave) {
+        urls.push(wave.src);
+        if (avatar.fur !== "light") urls.push(wave.furMask);
+      }
+      return preloadAssets(urls);
+    }
+  }, [stage, avatar]);
 
   const effective = registration;
   const pass = guestPassData(effective);
@@ -149,8 +216,9 @@ export function Phase2({ initialStage = "intro" }: { initialStage?: "intro" | "r
 
   async function handleRegistrationSubmit(event: React.FormEvent) {
     event.preventDefault();
-    if (checkingPersistence || !registrationValid(effective)) return;
+    if (checkingPersistence || !registrationValid(effective) || (browserDemoMode && effective.luckyDraw)) return;
     if (!persistence) {
+      setPaused(false);
       setStage("dressing-intro");
       setLine(0);
       return;
@@ -160,6 +228,7 @@ export function Phase2({ initialStage = "intro" }: { initialStage?: "intro" | "r
     setApiError("");
     try {
       await localPlayer.register(effective, persistence.noticeVersion);
+      setPaused(false);
       setStage("dressing-intro");
       setLine(0);
     } catch (err) {
@@ -194,14 +263,35 @@ export function Phase2({ initialStage = "intro" }: { initialStage?: "intro" | "r
   }
 
   return <main className={`phase2 ${["dressing-intro","wardrobe","pass","closing","end"].includes(stage) ? "phase2-dressing" : "phase2-phone"}`}>
-    <header className="phase2-header"><span>{persistence ? "EN66 · LOCAL TEST DB" : "EN66 · LOCAL PREVIEW"}</span>{current && <PlaybackSpeedOverlay speed={speed} onChange={setSpeed} ariaLabel="ความเร็วการเล่น" />}</header>
+    <header className="phase2-header">
+      <span>{browserDemoMode ? "EN66 · เวอร์ชันทดสอบ ไม่บันทึกข้อมูล" : persistence ? "EN66 · LOCAL TEST DB" : "EN66 · LOCAL PREVIEW"}</span>
+      <div className="phase2-header-actions">
+        {current && <>
+          <PlaybackSpeedOverlay speed={speed} onChange={setSpeed} ariaLabel="ความเร็วการเล่น" />
+          <button type="button" className="opening-secondary-skip" disabled={submitting} onClick={finishScript}>
+            {submitting ? "กำลังเตรียมรอบ..." : "ข้ามบทสนทนา"}
+          </button>
+        </>}
+        <GameMusicToggle />
+      </div>
+    </header>
+    {current && <section className={`phase2-dialogue ${stage === "intro" ? "phase2-chat" : `opening-narrative-zone ${current[0] === "บรรยาย" ? "phase2-narration-frame" : "phase2-speech-frame"}`}`} data-narrative-zone={stage === "intro" ? undefined : "upper-middle"} data-frame-kind={stage === "intro" ? "chat" : current[0] === "บรรยาย" ? "narration" : "dialogue"} aria-live="polite">{stage === "intro" ? <><p className="phase2-kicker">EN66 · แชตก่อนเริ่มงาน</p><div className="phase2-chat-history">{script.slice(0,line+1).map(([speaker,message], index) => <div className={`phase2-chat-row ${speaker === "เรา" ? "phase2-own" : ""}`} key={index}><span className="phase2-chat-avatar" aria-hidden="true"><NpcAvatar id={speakerToNpcId(speaker)} size={32} /></span><p><strong>{speaker}</strong><br />{message}</p></div>)}</div></> : current[0] === "บรรยาย" ? <p className="opening-narration-pill"><ThaiText text={current[1]} /></p> : <SpeechBubble speaker={current[0]} text={current[1]} />}{apiError && stage === "closing" && <p role="alert" className="privacy">{apiError}</p>}</section>}
     {(stage === "dressing-intro" || stage === "closing") && <div className="phase2-dressing-bear" data-dressing-transition-bear="true" aria-label="ตัวละครหมีของคุณในห้องแต่งตัว"><AvatarRenderer config={avatar} pose={stage === "closing" ? "wave" : "stand"} /></div>}
-    {current && <section className={`phase2-dialogue ${stage === "intro" ? "phase2-chat" : current[0] === "บรรยาย" ? "phase2-narration-frame" : "phase2-speech-frame"}`} data-frame-kind={stage === "intro" ? "chat" : current[0] === "บรรยาย" ? "narration" : "dialogue"} aria-live="polite">{stage === "intro" ? <><p className="phase2-kicker">EN66 · แชตก่อนเริ่มงาน</p><div className="phase2-chat-history">{script.slice(0,line+1).map(([speaker,message], index) => <div className={`phase2-chat-row ${speaker === "เรา" ? "phase2-own" : ""}`} key={index}><span className="phase2-chat-avatar" aria-hidden="true"><NpcAvatar id={speakerToNpcId(speaker)} size={32} /></span><p><strong>{speaker}</strong><br />{message}</p></div>)}</div></> : current[0] === "บรรยาย" ? <p className="phase2-narration-text">{current[1]}</p> : <SpeechBubble speaker={current[0]} text={current[1]} />}{apiError && stage === "closing" && <p role="alert" className="privacy">{apiError}</p>}<div className="phase2-actions phase2-narrative-controls"><div className="phase2-control-slot is-left"><button type="button" className="phase2-skip-btn" disabled={submitting} onClick={finishScript}>{submitting ? "กำลังเตรียมรอบ..." : "ข้ามบทสนทนา"}</button></div><div className="phase2-control-slot is-center"><PlaybackToggleButton paused={paused} onToggle={() => setPaused(value => !value)} /></div><div className="phase2-control-slot is-right"><button type="button" className="phase2-next-btn" disabled={submitting} onClick={() => { if (line + 1 < script.length) setLine(value => value + 1); else finishScript(); }}>ต่อไป →</button></div></div></section>}
-    {stage === "attachment" && <section className="phase2-card"><p>เพื่อน A ส่งไฟล์แนบ</p><button className="phase2-primary" onClick={() => setStage("registration")}>เปิด EN66 Guest Registration</button></section>}
-    {stage === "registration" && <section className="phase2-card registration-card"><p className="phase2-kicker">EN66 GUEST REGISTRATION</p><h1>ทำความรู้จักกันหน่อย</h1><p>ก่อนจะไปป่วนงานรวมรุ่น</p>{apiNotice && <p role="status" className="privacy">{apiNotice}</p>}<p className="privacy">หลังรีเฟรช เกมเล่นต่อได้โดยใช้คำเรียก “คุณ” แทนชื่อเดิม <a href="/privacy">จัดการข้อมูลและยกเลิก Lucky Draw</a></p><form onSubmit={event => void handleRegistrationSubmit(event)}>
-      <label>ชื่อหรือชื่อเล่น <small>ใช้ในเกมเท่านั้น หากไม่ร่วม Lucky Draw จะไม่ส่งชื่อไปเซิร์ฟเวอร์</small><input autoComplete="off" required value={registration.name} onChange={event => { setApiError(""); setRegistration({ ...registration, name:event.target.value }); }} aria-invalid={registration.name.length > 0 && !displayNameValid(registration.name)} /></label>{registration.name.length > 0 && !displayNameValid(registration.name) && <p role="alert">ชื่อมีได้ไม่เกิน 80 ตัวอักษร และต้องไม่มีอักขระควบคุม</p>}
+    {current && (
+      <OpeningControlBar
+        showPlayback
+        paused={paused}
+        onTogglePause={() => setPaused(value => !value)}
+        showNext
+        onNext={() => { if (line + 1 < script.length) setLine(value => value + 1); else finishScript(); }}
+        nextDisabled={submitting}
+      />
+    )}
+    {stage === "attachment" && <section className="phase2-attachment-stage" data-center-stage="action"><p className="phase2-attachment-caption">เพื่อน A ส่งไฟล์แนบ</p><button type="button" className="phase2-primary" onClick={() => setStage("registration")}>เปิด EN66 Guest Registration</button></section>}
+    {stage === "registration" && <section className="phase2-card registration-card"><p className="phase2-kicker">EN66 GUEST REGISTRATION</p><h1>ทำความรู้จักกันหน่อย</h1><p>ก่อนจะไปป่วนงานรวมรุ่น</p>{apiNotice && <p role="status" className="privacy">{apiNotice}</p>}{!browserDemoMode && <p className="privacy">หลังรีเฟรช เกมเล่นต่อได้โดยใช้คำเรียก “คุณ” แทนชื่อเดิม <a href="/privacy">จัดการข้อมูลและยกเลิก Lucky Draw</a></p>}<form onSubmit={event => void handleRegistrationSubmit(event)}>
+      <label>{browserDemoMode ? "ชื่อสมมติหรือชื่อเล่นสมมติ" : "ชื่อหรือชื่อเล่น"} <small>{browserDemoMode ? "ใช้ชื่อสมมติเท่านั้น ข้อมูลอยู่ในหน่วยความจำของแท็บนี้" : "ใช้ในเกมเท่านั้น หากไม่ร่วม Lucky Draw จะไม่ส่งชื่อไปเซิร์ฟเวอร์"}</small><input autoComplete="off" required value={registration.name} onChange={event => { setApiError(""); setRegistration({ ...registration, name:event.target.value }); }} aria-invalid={registration.name.length > 0 && !displayNameValid(registration.name)} /></label>{registration.name.length > 0 && !displayNameValid(registration.name) && <p role="alert">ชื่อมีได้ไม่เกิน 80 ตัวอักษร และต้องไม่มีอักขระควบคุม</p>}
       <label>สาขาวิศวกรรม <small>เพื่อแสดงสาขาบนบัตร</small><select required value={registration.major} onChange={event => { setApiError(""); setRegistration({ ...registration, major:event.target.value }); }}><option value="">คุณเลือกสาขา</option>{provisionalMajors.map(major => <option key={major}>{major}</option>)}</select></label>
-      <label className="checkbox"><input type="checkbox" disabled={persistence?.drawAvailable===false} checked={registration.luckyDraw} onChange={event => { setApiError(""); setRegistration(setLuckyDraw(registration, event.target.checked)); }} /> สนใจร่วม Lucky Draw (ไม่บังคับ)</label>
+      {!browserDemoMode && <label className="checkbox"><input type="checkbox" disabled={persistence?.drawAvailable===false} checked={registration.luckyDraw} onChange={event => { setApiError(""); setRegistration(setLuckyDraw(registration, event.target.checked)); }} /> สนใจร่วม Lucky Draw (ไม่บังคับ)</label>}
       {registration.luckyDraw && <label>เลขท้ายรหัสนักศึกษา 4 หลัก <small>เก็บชื่อ สาขา และเลขท้ายเฉพาะผู้สมัครใจร่วมรางวัล ยกเลิกได้ภายหลัง</small><input inputMode="numeric" autoComplete="off" maxLength={4} pattern="[0-9]{4}" value={registration.digits} onChange={event => { setApiError(""); setRegistration({ ...registration, digits:event.target.value.replace(/[^0-9]/g, "").slice(0,4) }); }} /></label>}
       {persistence && (
         <label className="checkbox" data-privacy-ack="true">
@@ -218,7 +308,7 @@ export function Phase2({ initialStage = "intro" }: { initialStage?: "intro" | "r
           ? `${persistence.mode==='owner-approved-production'?'':'โหมดทดสอบ: ใช้ข้อมูลสมมติเท่านั้น '}${privacySummary} การเล่นไม่ใช่การยืนยันเข้าร่วมงานจริง`
           : "ข้อมูลอยู่ในหน่วยความจำของหน้านี้เท่านั้น ไม่ถูกบันทึกหรือส่งออก การเล่นไม่ใช่การยืนยันเข้าร่วมงานจริง ยังไม่มีการจับรางวัล"}
       </p>
-      <details className="privacy" data-full-privacy-notice><summary>อ่านประกาศความเป็นส่วนตัวฉบับเต็ม</summary><p style={{whiteSpace:'pre-line'}}>{persistence?.mode==='owner-approved-production'?persistence.noticeText:privacyNoticeDraft}</p></details>
+      {!browserDemoMode && <details className="privacy" data-full-privacy-notice><summary>อ่านประกาศความเป็นส่วนตัวฉบับเต็ม</summary><p style={{whiteSpace:'pre-line'}}>{persistence?.mode==='owner-approved-production'?persistence.noticeText:privacyNoticeDraft}</p></details>}
       {apiError && <p role="alert" className="privacy">{apiError}</p>}
       <button className="phase2-primary" disabled={checkingPersistence || persistence?.collectionOpen===false || !registrationValid(effective) || (Boolean(persistence) && !privacyAck) || submitting}>
         {checkingPersistence ? "กำลังตรวจสอบ..." : submitting ? "กำลังบันทึก..." : "ไปแต่งตัวกัน"}
@@ -277,7 +367,7 @@ export function Phase2({ initialStage = "intro" }: { initialStage?: "intro" | "r
           >
             แชร์ / บันทึกภาพ
           </button>
-          <button className="phase2-primary" onClick={() => { setStage("closing"); setLine(0); }}>ต่อไป →</button>
+          <button type="button" className="phase2-primary" onClick={() => { setPaused(false); setStage("closing"); setLine(0); }}>ต่อไป →</button>
         </div>
         {passShareStatus && <p className="privacy" role="status">{passShareStatus}</p>}
       </footer>

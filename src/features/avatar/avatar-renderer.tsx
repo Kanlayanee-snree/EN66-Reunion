@@ -19,7 +19,7 @@ function mapBearPoseToPrepared(pose: BearPose): string {
   }
 }
 
-/** Measured against bear-base.png: canvas, shoulder line and the inner forearm contours. */
+/** Measured against bear-base.webp: canvas, shoulder line and the inner forearm contours. */
 const bearTemplate = {
   viewBox: "0 0 1024 1536",
   forearms:
@@ -71,7 +71,7 @@ export function AvatarRenderer({ config, pose = "stand", legacy = false }: { con
       aria-label="ตัวอย่างหมีแต่งตัว"
     >
       <Image
-        src="/images/phase2/bear-base.png"
+        src="/images/phase2/bear-base.webp"
         alt=""
         fill
         sizes="280px"
@@ -395,7 +395,7 @@ export function AvatarRenderer({ config, pose = "stand", legacy = false }: { con
           </clipPath>
         </defs>
         <image
-          href="/images/phase2/bear-base.png"
+          href="/images/phase2/bear-base.webp"
           width="1024"
           height="1536"
           clipPath={`url(#${armsId})`}

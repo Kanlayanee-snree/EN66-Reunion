@@ -11,8 +11,11 @@ const nextConfig: NextConfig = {
       {key:'X-Frame-Options',value:'DENY'},
       {key:'Content-Security-Policy',value:"frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'"},
       {key:'Permissions-Policy',value:'camera=(), microphone=(), geolocation=()'},
-    ]},{source:'/organizer/:path*',headers:[{key:'X-Robots-Tag',value:'noindex, nofollow'},{key:'Cache-Control',value:'no-store'}]}];
+    ]},{source:'/images/:path*',headers:[{key:'Cache-Control',value:'public, max-age=86400, stale-while-revalidate=604800'}]},{source:'/organizer/:path*',headers:[{key:'X-Robots-Tag',value:'noindex, nofollow'},{key:'Cache-Control',value:'no-store'}]}];
   },
-  allowedDevOrigins: ["*.local", "192.168.*.*", "172.*.*.*", "10.*.*.*"],
+  allowedDevOrigins: ["*.local", "192.168.*.*", "172.*.*.*", "10.*.*.*", ...(process.env.EN66_DEV_ORIGIN
+    ? [process.env.EN66_DEV_ORIGIN]
+    : []),
+  ],
 };
 export default nextConfig;

@@ -4,7 +4,7 @@ import type {Prisma} from '@prisma/client';
 import {questions} from '../story/dream';
 const row=(overrides:Record<string,string[]>={})=>({major:'Soft-En',persona:'foodie',answers:{...Object.fromEntries(questions.map(q=>[q.id,q.options?[q.options[0]]:[]])),...overrides}});
 it('retains all26 planning marginals and valid major/persona denominators without identifiers or timestamps',()=>{
- const s=buildAnonymousPlanning(Array.from({length:10},()=>row()));expect(s.questions).toHaveLength(26);
+ const s=buildAnonymousPlanning(Array.from({length:10},()=>row()));expect(s.questions).toHaveLength(27);
  expect(s.questions.find(q=>q.id==='food')).toMatchObject({status:'ok',answered:10,items:[expect.objectContaining({count:10,percentage:100})]});
  expect(s.majors.items[0]).toMatchObject({value:'Soft-En',count:10});expect(s.personas.items[0]).toMatchObject({value:'foodie',count:10});
  for(const key of ['participantId','tokenHash','createdAt','submittedAt','updatedAt','"answers":'])expect(JSON.stringify(s)).not.toContain(key);
@@ -34,4 +34,8 @@ it('keeps the bounded review queue moving past completed batches without respond
  const queue=await loadCategoryReview(db as unknown as Prisma.TransactionClient);
  expect(queue.pending).toHaveLength(200);expect(queue.truncated).toBe(true);expect(queue.pending.some(i=>i.original==='reviewed-200')).toBe(false);
  for(const item of queue.pending)expect(Object.keys(item).sort()).toEqual(['original','questionId']);
+});
+it('keeps incomparable party scoring versions out of one retained distribution',()=>{
+ const rows=Array.from({length:10},(_,i)=>({...row(),scoringVersion:i<5?'v2.3':'v2.4'}));
+ expect(buildAnonymousPlanning(rows).personas).toMatchObject({status:'suppressed',items:[],answered:null});
 });

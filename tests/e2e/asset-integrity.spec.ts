@@ -27,7 +27,7 @@ test("registered pose and frame assets exist and match mask dimensions", async (
 
 test("representative registered artwork decodes in Chromium", async ({page}) => {
   await page.goto("/");
-  const paths = ["/images/poses/m9b/bear/casual/stand.png", "/images/poses/m9b-v3/bear/gown/dance.png", "/images/npc/m9b-v3/note/sing_cheer.png", "/images/phase3/persona-portraits-v1.png"];
+  const paths = ["/images/poses/m9b/bear/casual/stand.png", "/images/poses/m9b-v3/bear/gown/dance.png", "/images/npc/m9b-v3/note/sing_cheer.webp", "/images/phase3/persona-portraits-v1.webp"];
   const decoded = await page.evaluate(async urls => Promise.all(urls.map(async src => {
     const image = new Image(); image.src = src;
     try { await image.decode(); return image.naturalWidth > 0 && image.naturalHeight > 0; } catch { return false; }

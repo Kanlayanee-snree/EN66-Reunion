@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { chooseEncounters, chooseRelationship, chooseZoneAction, deriveResult, initialDream, recordEncounter, shouldOfferEncounter, startReplay, visitZone, type DreamState } from "./dream";
+import { evaluatePersonalityV23 } from "./persona-scoring-v2";
 import { collectRun, initialSession } from "./session";
 
 const action=(state:DreamState,zone:string,choice:string)=>chooseZoneAction(visitZone(state,zone),zone,choice);
@@ -32,7 +33,11 @@ describe("twelve fictional personas",()=>{
         },
       ),
     };
-    for(const [id,state] of Object.entries(cases)) expect(deriveResult(state, 123).personaCard.personaId,id).toBe(id);
+    for(const [id,state] of Object.entries(cases)) {
+      // Keep the original spread fixture pinned to its historical scoring rules.
+      const saved = evaluatePersonalityV23(state,state.story.relationship?.kind??null,123);
+      expect(deriveResult(state,123,saved).personaCard.personaId,id).toBe(id);
+    }
   });
   it("does not infer romance, wildcard, or unsupported results without evidence",()=>{
     const empty=deriveResult(initialDream()).personaCard;

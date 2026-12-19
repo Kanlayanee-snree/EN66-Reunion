@@ -54,23 +54,24 @@ describe("M13.5A optional story scene visuals", () => {
     expect(html).not.toContain("<button");
   });
 
-  it("extends Scene 8 painted BudgetDesk ledger for extras, priorities, and conditional artist premium", () => {
+  it("renders Scene 7 painted BudgetDesk ledger with comfort, max, conditional artist premium, and single disclosure", () => {
     const html = renderToStaticMarkup(
       <BudgetDesk
         comfortable="500"
         maximum="1000"
         labels={{ "500": "301–500 บาท", "1000": "701–1,000 บาท" }}
-        extras={["ของที่ระลึก"]}
-        priorities={["อาหาร", "ศิลปิน"]}
         artistPremium="ไม่เกิน 300 บาท"
         artists={["ศิลปินตัวอย่าง A"]}
       />
     );
+    expect(html).toContain('data-budget-ledger="true"');
     expect(html).toContain('data-ledger-tradeoffs="true"');
-    expect(html).toContain("ของที่ระลึก");
-    expect(html).toContain("อาหาร");
+    expect(html).toContain("301–500 บาท");
+    expect(html).toContain("701–1,000 บาท");
     expect(html).toContain("ไม่เกิน 300 บาท");
-    expect(html).toContain("เลือกช่วงราคาที่รู้สึกสบายใจสำหรับคืนนี้");
+    expect(html).toContain("ราคาบัตรต่อคน ไม่บวกกัน และไม่ใช่คำขอชำระเงิน");
+    expect(html).not.toContain("ของที่ระลึก");
+    expect(html).not.toContain("ช่วงที่คุณเลือก:");
   });
 
   it("renders Scene 9 closing visual and separates current-run photos from historical photos in FarewellGallery", () => {

@@ -11,7 +11,7 @@ if(url){const u=new URL(url);if(u.hostname!=="127.0.0.1"||u.port!=="55489"||!["/
   const db=new PrismaClient({datasources:{db:{url}}});
   try {
    expect(await db.participant.count()).toBe(0);
-   const answers=Object.fromEntries(questions.filter(q=>q.id!=="artist_premium"&&q.id!=="suggestions").map(q=>[q.id,q.type==="text"?(q.optional?[]:["ตัวอย่าง"]):[q.options![0]]]));
+   const answers=Object.fromEntries(questions.filter(q=>!q.retired&&q.id!=="artist_premium"&&q.id!=="suggestions").map(q=>[q.id,q.type==="text"?(q.optional?[]:["ตัวอย่าง"]):[q.options![0]]]));
    let firstToken="";
    for(let i=0;i<5;i++){
     const p=await createParticipant(db,{name:"ทดสอบ",major:"Soft-En",luckyDraw:false,digits:""});

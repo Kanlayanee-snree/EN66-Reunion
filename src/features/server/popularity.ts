@@ -102,10 +102,18 @@ export function aggregateAcceptedResponses(
 
   for (const row of rows) {
     const answers = row.answers ?? {};
+    const isRetiredInapplicable = Boolean(question.retired && answers[questionId] === undefined);
+    const isLegacyInapplicable = Boolean(
+      questionId === "table_challenge" &&
+        answers[questionId] === undefined &&
+        (answers.partner !== undefined || answers.extras !== undefined || answers.priorities !== undefined),
+    );
     const isEligible =
-      question.conditional === "artist"
+      !isRetiredInapplicable &&
+      !isLegacyInapplicable &&
+      (question.conditional === "artist"
         ? Array.isArray(answers.artists) && answers.artists.length > 0
-        : true;
+        : true);
 
     if (!isEligible) {
       notApplicableCount += 1;
@@ -240,7 +248,7 @@ export async function publishPopularity(db:PrismaClient,actorId:string){
   for(const review of reviews)(approvedLabels[review.questionId]??=new Set()).add(review.label);
   const rows=accepted.map(entry=>{const original=stateSchema.parse(entry.playthrough.state).answers??{};return {answers:Object.fromEntries(Object.entries(original).map(([id,values])=>[id,[...new Set(values.map(value=>labels.get(id+'\0'+value)??value))]]))};});
   const payload:Record<string,PublicPopularityResponse>={};
-  for(const q of questions){if(!FORBIDDEN_PUBLIC_QUESTIONS.has(q.id))payload[q.id]=aggregateAcceptedResponses(rows,{kind:q.id==='theme'?'themes':q.id==='artists'?'artists':'question',questionId:q.id} as PopularityQuery,approvedLabels);}
+  for(const q of questions){if(!q.retired && !FORBIDDEN_PUBLIC_QUESTIONS.has(q.id))payload[q.id]=aggregateAcceptedResponses(rows,{kind:q.id==='theme'?'themes':q.id==='artists'?'artists':'question',questionId:q.id} as PopularityQuery,approvedLabels);}
   const publication=await tx.publicPublication.create({data:{id:'en66-public-v1',payload:JSON.parse(JSON.stringify({policy:'m19.2',questions:payload}))}});
   await tx.organizerAudit.create({data:{actorId,action:'publish_frozen_popularity'}});return {createdAt:publication.createdAt};
  },{isolationLevel:'Serializable'});

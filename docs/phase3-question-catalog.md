@@ -1,5 +1,7 @@
 # Phase 3 planning catalog
 
+> M22 ใช้ 23 active / 27 IDs รวม Zone กับตั๋วใน energy ดู [ตารางรายข้อและเงื่อนไข](m22-party.md) ส่วนรายการด้านล่างเก็บไว้เป็นประวัติ
+
 Source of truth: `src/features/story/dream.ts`. Answers are temporary in-memory game state; no data is sent or stored. This catalog describes the current prototype, not an approved real-world survey or event.
 
 ## 1. สงครามหาวันว่าง
@@ -80,3 +82,10 @@ The canonical catalog contains 29 IDs. The ten optional story questions are tran
 ## M13.7 active revision (supersedes older lists above)
 
 Active catalog: 26 IDs. Retired questions: `diet`, `facilities`, `atmosphere`. Remove uncertainty options from active questions; retain meaningful none/no-preference and privacy decline, with new budget code `decline` distinct from historical `unsure`. Food options: อาหารไทย, อาหารนานาชาติ, ของหวาน, อาหารว่าง (catering formats remain separate: บุฟเฟต์, โต๊ะจีน, ค็อกเทล, ซุ้มอาหาร). Historical responses must not be silently remapped or included in active counts. See `m13-7-gameplay-revision.md` and `m13-8-acceptance.md` for status and limitations.
+
+## M21 active revision (`catalogVersion: "en66-m21-24-v2"`, supersedes M13.7 counts)
+
+- **Catalog counts:** `24` active questions + `3` retired (`partner`, `extras`, `priorities` marked `retired: true`) = `27` total catalog entries (`questions` array), preserving historical analytics compatibility (`notApplicable` when absent from M21 rows rather than `missing`).
+- **Scene 2 `entrance`:** Rewritten into a single-page arrival story without a skip button and 5 consolidated choices (`เดินเข้าไปหาแก๊งเพื่อนเก่า`, `เข้าไปทำความรู้จักเพื่อนใหม่`, `เดินไปหาคนพิเศษที่อยากเจอ`, `เดินสุ่มไปแจมสักกลุ่ม`, `ยิ้มทักทายแล้วขอเดินดูงานก่อน`) with immediate same-page NPC reactions.
+- **Scene 6 `table_challenge` (replaces retired `partner`):** Title `'ภารกิจไม่ทันตั้งตัว!'`, prompt `'ภารกิจไม่ทันตั้งตัว! พิธีกรประกาศแข่งเกมประจำโต๊ะกะทันหัน คุณจะรับบทบาทไหน?'`, Type: `single`, Options: `รีบขึ้นเวทีเลย`, `ขอวางแผนเอาชนะก่อน`, `ช่วยคิดโชว์ให้ไม่เหมือนใคร`, `รับหน้าที่จัดทีมและแบ่งงาน`, `ขอเป็นกองเชียร์ตัวตึง`, `ขอนั่งดูชิล ๆ ดีกว่า`.
+- **Scene 7 `budget_comfort` & `budget_max`:** Prompt for `budget_comfort` simplified to `'ถ้าซื้อบัตรเข้างาน คุณสบายใจที่จะจ่ายในช่วงราคาเท่าไหร่?'`; `budget_max` remains `'ถ้างานออกมาตรงใจมาก ๆ คุณยอมจ่ายค่าบัตรได้สูงสุดเท่าไหร่?'`. `extras` and `priorities` are retired from the new gameplay flow while `artist_premium` remains conditional on artist nomination.

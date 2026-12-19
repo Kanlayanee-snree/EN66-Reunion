@@ -12,7 +12,7 @@ import {
   visitZone,
   type DreamState,
 } from "./dream";
-import { personas, type PersonaId } from "./persona-catalog";
+import { evaluatePersonalityV23, evaluatePersonalityV21, personas, type PersonaId } from "./persona-catalog";
 
 const qById = (id: string) => questions.find((q) => q.id === id)!;
 const withAnswer = (state: DreamState, id: string, values: string[]) =>
@@ -22,18 +22,18 @@ const withZone = (state: DreamState, zone: string, action: string) =>
 
 describe("M14.2 — Personality Scoring V2 contract & core invariants", () => {
   it("exposes a versioned v2.1 scoring contract with 5 evidence groups and zero NaN on empty/skipped sessions", () => {
-    const empty = deriveResult(initialDream(), 101);
-    expect(empty.scoring.scoringVersion).toBe("v2.1");
-    expect(empty.scoring.seed).toBe(101);
-    expect(empty.scoring.selectedPersonaId).toBeNull();
-    expect(empty.scoring.insufficientEvidence).toBe(true);
-    expect(empty.scoring.activeGroupCount).toBe(0);
-    expect(empty.scoring.groups.personalityPreferences.weight).toBeCloseTo(0.3, 5);
-    expect(empty.scoring.groups.selectedActivities.weight).toBeCloseTo(0.2, 5);
-    expect(empty.scoring.groups.zoneActions.weight).toBeCloseTo(0.2, 5);
-    expect(empty.scoring.groups.encountersAndRelationship.weight).toBeCloseTo(0.2, 5);
-    expect(empty.scoring.groups.eventPriorities.weight).toBeCloseTo(0.1, 5);
-    for (const entry of empty.scoring.personaScores) {
+    const empty = evaluatePersonalityV21(initialDream(), null, 101);
+    expect(empty.scoringVersion).toBe("v2.1");
+    expect(empty.seed).toBe(101);
+    expect(empty.selectedPersonaId).toBeNull();
+    expect(empty.insufficientEvidence).toBe(true);
+    expect(empty.activeGroupCount).toBe(0);
+    expect(empty.groups.personalityPreferences.weight).toBeCloseTo(0.3, 5);
+    expect(empty.groups.selectedActivities.weight).toBeCloseTo(0.2, 5);
+    expect(empty.groups.zoneActions.weight).toBeCloseTo(0.2, 5);
+    expect(empty.groups.encountersAndRelationship.weight).toBeCloseTo(0.2, 5);
+    expect(empty.groups.eventPriorities.weight).toBeCloseTo(0.1, 5);
+    for (const entry of empty.personaScores) {
       expect(Number.isNaN(entry.score)).toBe(false);
       expect(entry.score).toBe(0);
     }
@@ -175,7 +175,9 @@ describe("M14.2 — Personality Scoring V2 contract & core invariants", () => {
     };
 
     for (const p of personas) {
-      expect(deriveResult(paths[p.id], 123).personaCard.personaId, p.id).toBe(p.id);
+      const state=paths[p.id];
+      const historical=evaluatePersonalityV23(state,state.story.relationship?.kind??null,123);
+      expect(deriveResult(state,123,historical).personaCard.personaId, p.id).toBe(p.id);
     }
   });
 });
