@@ -24,7 +24,7 @@ export function personalityExportLayout(format: ExportFormat = "4:5") {
   };
 }
 
-const EXPORT_DISPLAY_FONT = '"Mitr", "IBM Plex Sans Thai", "Noto Sans Thai", sans-serif';
+const EXPORT_DISPLAY_FONT = '"IBM Plex Sans Thai", "Sarabun", "Noto Sans Thai", sans-serif';
 const EXPORT_THAI_FONT = '"IBM Plex Sans Thai", "Sarabun", "Noto Sans Thai", sans-serif';
 const EXPORT_SERIF_FONT = '"Cormorant Garamond", Georgia, serif';
 
@@ -32,11 +32,9 @@ async function ensureExportFonts(): Promise<void> {
   if (typeof document === "undefined" || !("fonts" in document)) return;
   try {
     await Promise.allSettled([
-      document.fonts.load(`500 32px "Mitr"`),
-      document.fonts.load(`600 48px "Mitr"`),
       document.fonts.load(`400 32px "IBM Plex Sans Thai"`),
       document.fonts.load(`500 32px "IBM Plex Sans Thai"`),
-      document.fonts.load(`600 32px "IBM Plex Sans Thai"`),
+      document.fonts.load(`600 36px "IBM Plex Sans Thai"`),
       document.fonts.load(`700 48px "IBM Plex Sans Thai"`),
       document.fonts.load(`600 36px "Cormorant Garamond"`),
       document.fonts.load(`700 36px "Cormorant Garamond"`),
@@ -184,7 +182,8 @@ async function renderResultImageBlob(
   root: HTMLElement,
   kind: ExportKind,
   persona: Persona | null,
-  format: ExportFormat = "4:5"
+  format: ExportFormat = "4:5",
+  playerName?: string | null
 ): Promise<Blob> {
   const avatar = root.querySelector<HTMLElement>(".avatar-render");
   const preparedSvg = avatar?.querySelector<SVGSVGElement>("svg.avatar-prepared-svg") ?? null;
@@ -550,6 +549,21 @@ async function renderResultImageBlob(
 
   if (kind === "personality" && matched) {
     const isStory = format === "9:16";
+    const cleanPlayerName = playerName?.trim() && playerName.trim() !== "คุณ" ? playerName.trim() : "";
+    if (cleanPlayerName) {
+      ctx.fillStyle = "#fff6e8";
+      drawCenteredLine(
+        ctx,
+        cleanPlayerName,
+        W / 2,
+        isStory ? Math.round(H * 0.145) : Math.round(H * 0.165),
+        W - 140,
+        "bold",
+        isStory ? 72 : 56,
+        24,
+        EXPORT_DISPLAY_FONT
+      );
+    }
     const nameY = isStory ? Math.round(H * 0.435) : Math.round(H * 0.485);
     const likeMinded = personas.find((item) => item.id === matched.compatibility.likeMinded.id);
     const complementary = personas.find((item) => item.id === matched.compatibility.complementary.id);
@@ -699,9 +713,10 @@ export async function downloadResultImage(
   root: HTMLElement,
   kind: ExportKind,
   persona: Persona | null,
-  format: ExportFormat = "4:5"
+  format: ExportFormat = "4:5",
+  playerName?: string | null
 ): Promise<void> {
-  const blob = await renderResultImageBlob(root, kind, persona, format);
+  const blob = await renderResultImageBlob(root, kind, persona, format, playerName);
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;
@@ -718,9 +733,10 @@ export async function shareOrDownloadResultImage(
   root: HTMLElement,
   kind: ExportKind,
   persona: Persona | null,
-  format: ExportFormat = "9:16"
+  format: ExportFormat = "9:16",
+  playerName?: string | null
 ): Promise<"shared" | "downloaded"> {
-  const blob = await renderResultImageBlob(root, kind, persona, format);
+  const blob = await renderResultImageBlob(root, kind, persona, format, playerName);
   const filename = format === "9:16" ? `en66-${kind}-story.png` : `en66-${kind}.png`;
   const file = new File([blob], filename, { type: "image/png" });
   const nav = navigator as Navigator & {
@@ -1114,16 +1130,31 @@ export async function renderOracleCardBlob(
   for (const col of cols) {
     ctx.fillStyle = "#c9b8eb";
     drawCenteredLine(ctx, col.label, col.cx, stripY + (isStory ? 44 : 30), 220, "bold", isStory ? 22 : 18);
-    ctx.fillStyle = "#f6d492";
-    drawCenteredLine(
-      ctx,
-      col.value,
-      col.cx,
-      stripY + (isStory ? 96 : 68),
-      230,
-      "bold",
-      isStory ? (col.label === "เลขนำโชค" ? 42 : 28) : (col.label === "เลขนำโชค" ? 32 : 21)
-    );
+    if (col.label === "สีนำโชค") {
+      // Pure 2D color swatch circle with no text label
+      const swatchR = isStory ? 26 : 19;
+      const swatchY = stripY + (isStory ? 96 : 68);
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(col.cx, swatchY, swatchR, 0, Math.PI * 2);
+      ctx.fillStyle = lucky.colorHex;
+      ctx.fill();
+      ctx.strokeStyle = "rgba(255, 246, 232, 0.65)";
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+      ctx.restore();
+    } else {
+      ctx.fillStyle = "#f6d492";
+      drawCenteredLine(
+        ctx,
+        col.value,
+        col.cx,
+        stripY + (isStory ? 96 : 68),
+        230,
+        "bold",
+        isStory ? (col.label === "เลขนำโชค" ? 42 : 28) : (col.label === "เลขนำโชค" ? 32 : 21)
+      );
+    }
   }
 
   ctx.fillStyle = "rgba(207, 192, 236, 0.78)";

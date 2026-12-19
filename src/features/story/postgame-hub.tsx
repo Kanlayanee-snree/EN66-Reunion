@@ -34,10 +34,10 @@ export function PostgameHub({data,session,onSessionChange,name,avatar,onSave,onR
       setShareStatus("");
       if(!heroAvatarRef.current) throw new Error("ไม่พบภาพสำหรับส่งออก");
       if(mode === "share") {
-        const outcome = await shareOrDownloadResultImage(heroAvatarRef.current,"personality",result.personaCard.persona,format);
+        const outcome = await shareOrDownloadResultImage(heroAvatarRef.current,"personality",result.personaCard.persona,format,name);
         setShareStatus(outcome === "shared" ? "เปิดหน้าต่างแชร์เรียบร้อย" : "บันทึกภาพลงเครื่องแล้ว");
       } else {
-        await downloadResultImage(heroAvatarRef.current,"personality",result.personaCard.persona,format);
+        await downloadResultImage(heroAvatarRef.current,"personality",result.personaCard.persona,format,name);
         setShareStatus(format === "9:16" ? "บันทึกภาพ IG Story (9:16) แล้ว" : "บันทึกภาพโพสต์ (4:5) แล้ว");
       }
       setShareMenuOpen(false);

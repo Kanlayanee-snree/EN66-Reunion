@@ -137,8 +137,20 @@ export function OracleBooth({ personaCard, avatar, inline = true, onComplete }: 
               </div>
               <div className="oracle-reading-item">
                 <span className="oracle-reading-label">✦ พลังนำโชคคืนนี้</span>
-                <p>
-                  <ThaiText text={`สี${activeReading.color} · เลข ${activeReading.number} · ช่วงเวลา ${activeReading.hour}`} />
+                <p style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "0.6rem", flexWrap: "wrap" }}>
+                  <span
+                    aria-label="สีนำโชค"
+                    style={{
+                      display: "inline-block",
+                      width: "22px",
+                      height: "22px",
+                      borderRadius: "999px",
+                      background: activeReading.colorHex,
+                      border: "2px solid rgba(255, 246, 232, 0.7)",
+                      flexShrink: 0,
+                    }}
+                  />
+                  <span><ThaiText text={`· เลข ${activeReading.number} · ช่วงเวลา ${activeReading.hour}`} /></span>
                 </p>
               </div>
             </div>

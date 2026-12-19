@@ -5,11 +5,55 @@ export type OracleReading = {
   nightOmen: string;
   luckyMission: string;
   color: string;
+  colorHex: string;
   number: string;
   hour: string;
 };
 
-const EXTRA_READINGS: Record<PersonaId, readonly [OracleReading, OracleReading]> = {
+const COLOR_HEX_MAP: Record<string, string> = {
+  "อำพันอบอุ่น": "#e09f3e",
+  "ส้มแอปริคอต": "#f4a261",
+  "เหลืองน้ำผึ้ง": "#f6c945",
+  "น้ำเงินมิดไนท์": "#2b4570",
+  "น้ำเงินคราม": "#3f51b5",
+  "ม่วงไวโอเล็ต": "#7e57c2",
+  "พีชคอรัล": "#f28c74",
+  "คอรัลสว่าง": "#ff7f6e",
+  "ชมพูพีช": "#f7b2ad",
+  "เขียวมิ้นต์หม่น": "#7eb5a6",
+  "เขียวเสจ": "#8fa998",
+  "ฟ้าน้ำทะเลหม่น": "#5f9ea0",
+  "แดงเบอร์กันดี": "#8e2c48",
+  "แดงทับทิม": "#c23b5a",
+  "ส้มแมนดาริน": "#ef8354",
+  "ม่วงลาเวนเดอร์": "#b39ddb",
+  "ม่วงอเมทิสต์": "#9575cd",
+  "ฟ้าไลแลค": "#9fa8da",
+  "ทองแชมเปญ": "#f4ca83",
+  "ทองอบอุ่น": "#e5b869",
+  "ครีมวนิลา": "#f5e6c8",
+  "ชมพูกุหลาบหม่น": "#c97b84",
+  "กุหลาบหม่น": "#b86b77",
+  "ชมพูมุก": "#f2c6de",
+  "กรมท่าคราม": "#2d3f6b",
+  "กรมท่าสตีล": "#3b5278",
+  "น้ำเงินซาฟไฟร์": "#2a5d9e",
+  "ครีมงาช้าง": "#efe6d5",
+  "งาช้างอบอุ่น": "#f2e8d5",
+  "ชมพูน้ำตาลตุ่น": "#b08989",
+  "ส้มอิฐ": "#c86d51",
+  "ส้มเทอร์ราคอตตา": "#d47353",
+  "ทองแดง": "#c87f52",
+  "รุ้งโฮโลแกรม": "#c4b5fd",
+  "เงินโฮโลแกรม": "#cbd5e1",
+  "ฟ้าไอริเดสเซนต์": "#93c5fd",
+};
+
+export function oracleColorHex(colorName: string): string {
+  return COLOR_HEX_MAP[colorName] ?? "#f4ca83";
+}
+
+const EXTRA_READINGS: Record<PersonaId, readonly [Omit<OracleReading, "colorHex">, Omit<OracleReading, "colorHex">]> = {
   foodie: [
     {
       fortune: "คืนนี้จะได้เจอเมนูเด็ดที่ถูกใจเกินคาด แถมมีเพื่อนมาชวนแชร์จานที่สองแบบไม่ทันตั้งตัว",
@@ -244,27 +288,28 @@ const BASE_LUCKY_META: Record<PersonaId, { color: string; number: string; hour: 
 };
 
 export function getOracleReadings(personaId: PersonaId | null | undefined): OracleReading[] {
+  const withHex = (r: Omit<OracleReading, "colorHex">): OracleReading => ({ ...r, colorHex: oracleColorHex(r.color) });
   if (!personaId) {
     return [
-      {
+      withHex({
         fortune: "คืนนี้จะมีจังหวะสบายใจและบทสนทนาที่ทำให้ยิ้มได้แบบไม่ทันตั้งตัว",
         nightOmen: "แสงไฟอุ่น ๆ และเพลงที่ใช่จะพาคุณไปเจอโมเมนต์ดี ๆ",
         luckyMission: "ลองทักเพื่อนที่ไม่ได้เจอกันนานสักหนึ่งคนในคืนนี้",
         color: "ทองแชมเปญ",
         number: "66",
         hour: "20:00 – 21:00",
-      },
+      }),
     ];
   }
   const profile = personas.find((p) => p.id === personaId);
   if (!profile) return getOracleReadings(null);
-  const base: OracleReading = {
+  const base = withHex({
     fortune: profile.oracle.fortune,
     nightOmen: profile.oracle.nightOmen,
     luckyMission: profile.oracle.luckyMission,
     ...BASE_LUCKY_META[personaId],
-  };
-  return [base, ...EXTRA_READINGS[personaId]];
+  });
+  return [base, ...EXTRA_READINGS[personaId].map(withHex)];
 }
 
 export function getOracleReading(personaId: PersonaId | null | undefined, index = 0): OracleReading {
