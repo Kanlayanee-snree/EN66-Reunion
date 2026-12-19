@@ -2,6 +2,43 @@ import type {PrismaClient} from '@prisma/client';
 import {resolveSession} from './persistence';
 import {organizerCan} from './organizer';
 export const DRAW_COMPLETION_CONFIRMATION='prizes-distributed-and-recipients-verified';
+
+const normalizeDrawName = (name: string) => name.trim().replace(/\s+/g, ' ').toLowerCase();
+
+export async function optInLuckyDraw(
+ db: PrismaClient,
+ token: string,
+ input: { name: string; major: string; digits: string }
+): Promise<{ ok: true } | { ok: false; reason: 'draw_closed' | 'already_registered' | 'duplicate_entry' }> {
+ const cleanName = input.name.trim().replace(/\s+/g, ' ');
+ const normName = normalizeDrawName(cleanName);
+ return db.$transaction(async tx => {
+  const participantId = await resolveSession(tx, token);
+  if (!participantId) throw new Error('Unauthorized');
+  await tx.$queryRaw`SELECT id FROM "Participant" WHERE id=${participantId}::uuid FOR UPDATE`;
+  await tx.$executeRaw`LOCK TABLE "DrawEntry" IN EXCLUSIVE MODE`;
+  if (await tx.drawClosure.findUnique({ where: { id: 'en66' }, select: { id: true } })) {
+   return { ok: false, reason: 'draw_closed' };
+  }
+  // Check 1: 1 session / participant = 1 Lucky Draw entry
+  if (await tx.drawEntry.findUnique({ where: { participantId }, select: { participantId: true } })) {
+   return { ok: false, reason: 'already_registered' };
+  }
+  // Check 2: prevent duplicate (name + major + last 4 digits) across different sessions/incognito
+  const sameMajorDigits = await tx.drawEntry.findMany({
+   where: { major: input.major, digits: input.digits },
+   select: { name: true },
+  });
+  if (sameMajorDigits.some(row => normalizeDrawName(row.name) === normName)) {
+   return { ok: false, reason: 'duplicate_entry' };
+  }
+  await tx.drawEntry.create({
+   data: { participantId, name: cleanName, major: input.major, digits: input.digits },
+  });
+  await tx.participant.update({ where: { id: participantId }, data: { drawWithdrawn: false } });
+  return { ok: true };
+ }, { isolationLevel: 'Serializable' });
+}
 export async function withdrawLuckyDraw(db:PrismaClient,token:string){
  return db.$transaction(async tx=>{
   const participantId=await resolveSession(tx,token);

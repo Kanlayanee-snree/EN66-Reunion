@@ -324,6 +324,18 @@ export async function POST(req: NextRequest, context: { params: Promise<{ path: 
       const {withdrawLuckyDraw}=await import('../../../../features/server/draw-registry');
       return json(await withdrawLuckyDraw(prisma,token));
     }
+    if(path.join('/')==='draw/opt-in'){
+      const {provisionalMajors}=await import('../../../../features/registration/registration');
+      const value=z.strictObject({
+        name:z.string().trim().min(1).max(80),
+        major:z.enum(provisionalMajors),
+        digits:z.string().regex(/^\d{4}$/),
+      }).parse(body);
+      const {optInLuckyDraw}=await import('../../../../features/server/draw-registry');
+      const outcome=await optInLuckyDraw(prisma,token,value);
+      if(!outcome.ok)return json({error:outcome.reason},409);
+      return json({registered:true});
+    }
 
     if (path.join("/") === "runs") {
       const value = z.strictObject({ avatar: z.unknown(), replay: z.boolean().optional() }).parse(body);

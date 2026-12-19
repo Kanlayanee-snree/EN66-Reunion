@@ -109,6 +109,7 @@ export const localPlayer = {
       acknowledged: true,
     }),
   withdrawDraw:()=>call<{withdrawn:true}>('draw/withdraw','POST',{}),
+  optInDraw:(input:{name:string;major:string;digits:string})=>call<{registered:true}>('draw/opt-in','POST',input),
   run: (avatar: AvatarConfig, replay = false) =>
     call<LocalRun>("runs", "POST", replay ? { avatar, replay: true } : { avatar }),
   getRun: (id: string) => call<LocalRun>(`runs/${id}`),

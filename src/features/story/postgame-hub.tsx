@@ -11,6 +11,7 @@ import { downloadResultImage, shareOrDownloadResultImage, type ExportFormat, typ
 import { browserDemoMode } from "../registration/player-api";
 import { OptionalActivity } from "./optional-activity";
 import { OracleBooth } from "./oracle-booth";
+import { LateLuckyDrawOptIn } from "./late-draw-optin";
 import { PreferenceEditor } from "./preference-editor";
 import { activityMemoryLabel, collectPhoto, type AdventureSession } from "./session";
 import type { ScoringV21Result, ScoringV22Result, ScoringV23Result, ScoringV24Result, ScoringV25Result, ScoringV26Result, ScoringV27Result } from "./persona-scoring-v2";
@@ -91,7 +92,7 @@ export function PostgameHub({data,session,onSessionChange,name,avatar,onSave,onR
       {exportError && <p className="persona-share-status" role="alert">{exportError}</p>}
     </div>
   );
-  return <section className="postgame-hub"><div ref={heroAvatarRef}><PersonalityCard name={name} avatar={avatar} card={result.personaCard} shareAction={shareAction} /></div><section id="en66-oracle-section" className="postgame-oracle-section"><OracleBooth personaCard={result.personaCard} avatar={avatar} inline /></section>{!browserDemoMode && <p><a href="/privacy">จัดการข้อมูลและยกเลิก Lucky Draw</a></p>}<nav className="hub-actions" aria-label="เมนูหลังจบเรื่อง">
+  return <section className="postgame-hub"><div ref={heroAvatarRef}><PersonalityCard name={name} avatar={avatar} card={result.personaCard} shareAction={shareAction} /></div><section id="en66-oracle-section" className="postgame-oracle-section"><OracleBooth personaCard={result.personaCard} avatar={avatar} inline /></section>{!browserDemoMode && <><LateLuckyDrawOptIn /><p><a href="/privacy">จัดการข้อมูลและยกเลิก Lucky Draw</a></p></>}<nav className="hub-actions" aria-label="เมนูหลังจบเรื่อง">
       <button type="button" className="hub-menu-card hub-menu-poster" aria-label="ดูโปสเตอร์ของคุณ" onClick={()=>setView("poster")}><strong>โปสเตอร์ของคุณ</strong><span>เก็บภาพคืนในจินตนาการ</span></button>
       <button type="button" className="hub-menu-card hub-menu-memory" aria-label="Memory Book" onClick={()=>setView("memory")}><strong>Memory Book</strong><span>ย้อนดูช่วงเวลาที่พบกัน</span></button>
       <button type="button" className="hub-menu-card hub-menu-connection" onClick={()=>setView("connection")}><strong>ชวนเพื่อนทำภารกิจ</strong><span>เลือกกิจกรรมสมมติในแบบของคุณ</span></button>
