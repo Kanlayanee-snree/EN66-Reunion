@@ -8,6 +8,6 @@ export default function InvitationPage() {
     <p className="intro">คำเชิญปริศนาหลุดมาจากกรุ๊ปแชต<br />คืนนี้... เรื่องราวของพวกเรากำลังจะเริ่มขึ้น</p>
     <Link className="ticket" href={getPreviewPath()}><span>ADMIT ONE · EN66</span><strong>เปิดซองคำเชิญ</strong><small>แตะเพื่อเริ่มเรื่องราว →</small></Link>
     <Link className="skip-opening" href="/start">ข้ามบทนำ ไปออกแบบงานเลย</Link>
-    <p className="notice">{process.env.NEXT_PUBLIC_EN66_DEMO_MODE === "1" ? "เวอร์ชันทดสอบสำหรับเพื่อน · ใช้ข้อมูลสมมติ · ไม่บันทึกคำตอบ" : "ตัวอย่างภายในเครื่อง · ข้อมูลอยู่ในหน่วยความจำเท่านั้น"}</p>
+    {process.env.NEXT_PUBLIC_EN66_DEMO_MODE === "1" && <p className="notice">เวอร์ชันทดสอบสำหรับเพื่อน · ใช้ข้อมูลสมมติ · ไม่บันทึกคำตอบ</p>}
   </section></PromScene>;
 }
