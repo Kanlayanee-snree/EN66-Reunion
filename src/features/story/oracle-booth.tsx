@@ -4,6 +4,7 @@ import type { AvatarConfig } from "../avatar/config";
 import type { FutureResult } from "./dream";
 import { personas } from "./persona-catalog";
 import { PersonaPortrait } from "./personality-card";
+import { shareOrDownloadOracleCard } from "./result-export";
 import { ThaiText } from "./thai-text";
 
 type OracleBoothProps = {
@@ -20,6 +21,8 @@ type OracleBoothProps = {
  */
 export function OracleBooth({ personaCard, avatar, inline = true, onComplete }: OracleBoothProps) {
   const [pickedIndex, setPickedIndex] = useState<number | null>(null);
+  const [savingOracle, setSavingOracle] = useState(false);
+  const [oracleSaveMessage, setOracleSaveMessage] = useState("");
   const profile = personaCard.personaId
     ? personas.find((item) => item.id === personaCard.personaId)
     : undefined;
@@ -144,6 +147,25 @@ export function OracleBooth({ personaCard, avatar, inline = true, onComplete }: 
           <div className="oracle-booth-actions">
             <button
               type="button"
+              className="dream-next"
+              disabled={savingOracle}
+              onClick={async () => {
+                setSavingOracle(true);
+                setOracleSaveMessage("");
+                try {
+                  const outcome = await shareOrDownloadOracleCard(profile?.id ?? null, personaCard.persona ?? null);
+                  setOracleSaveMessage(outcome === "shared" ? "แชร์รูปไพ่ดวงแล้ว" : "บันทึกรูปไพ่ดวงแล้ว");
+                } catch {
+                  setOracleSaveMessage("ไม่สามารถบันทึกรูปได้ กรุณาลองอีกครั้ง");
+                } finally {
+                  setSavingOracle(false);
+                }
+              }}
+            >
+              {savingOracle ? "กำลังสร้างรูป..." : "บันทึกรูปไพ่ดวง (9:16)"}
+            </button>
+            <button
+              type="button"
               className="oracle-back-link"
               onClick={() => setPickedIndex(null)}
             >
@@ -155,6 +177,11 @@ export function OracleBooth({ personaCard, avatar, inline = true, onComplete }: 
               </button>
             )}
           </div>
+          {oracleSaveMessage && (
+            <p className="dream-hint" role="status" style={{ textAlign: "center", marginTop: "0.5rem" }}>
+              {oracleSaveMessage}
+            </p>
+          )}
         </div>
       )}
     </section>
