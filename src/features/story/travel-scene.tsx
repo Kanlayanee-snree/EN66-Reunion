@@ -102,7 +102,7 @@ export function VenuePreviewShowcase({ choice }: { choice?: string }) {
   );
 }
 
-/** Modern right-hand-drive EV cabin illustration matching EN66 purple-and-gold visual direction. */
+/** Modern right-hand-drive EV cabin illustration matching ENGR66 purple-and-gold visual direction. */
 function PrivateCarCabinIllustration() {
   return (
     <Image

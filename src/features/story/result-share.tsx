@@ -14,7 +14,7 @@ export function ResultSharePreview({avatar,persona,format="4:5"}:{avatar:AvatarC
       <div className="result-share-avatar"><AvatarRenderer config={avatar}/></div>
     </div>
     <figcaption>
-      <small>EN66 · DREAM PARTY · {format}</small>
+      <small>ENGR66 · DREAM PARTY · {format}</small>
       <strong>คืนนี้มีเรื่อง</strong>
       <span>{persona ?? "คืนในแบบของคุณ"}</span>
       <small>เรื่องราวสมมติ · ตัวอย่างสำหรับแชร์</small>

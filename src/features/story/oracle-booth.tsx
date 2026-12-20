@@ -16,9 +16,9 @@ type OracleBoothProps = {
 };
 
 /**
- * Interactive EN66 Oracle Tarot Card (`ซุ้มลึกลับ`): rendered directly on the summary page
+ * Interactive ENGR66 Oracle Tarot Card (`ซุ้มลึกลับ`): rendered directly on the summary page
  * as a single large, borderless, centered tarot card with 3D shadow and iridescent diagonal light sweep.
- * Tapping the card deterministically reveals the player's EN66 Oracle Card fortune.
+ * Tapping the card deterministically reveals the player's ENGR66 Oracle Card fortune.
  */
 export function OracleBooth({ personaCard, avatar, inline = true, onComplete }: OracleBoothProps) {
   const [pickedIndex, setPickedIndex] = useState<number | null>(null);
@@ -52,9 +52,9 @@ export function OracleBooth({ personaCard, avatar, inline = true, onComplete }: 
       className={`oracle-booth${inline ? " is-inline-summary" : ""}`}
       data-oracle-booth="true"
       data-oracle-revealed={pickedIndex !== null ? "true" : "false"}
-      aria-label="ซุ้มลึกลับทำนายไพ่ EN66"
+      aria-label="ซุ้มลึกลับทำนายไพ่ ENGR66"
     >
-      <p className="oracle-booth-kicker">✦ ซุ้มลึกลับในงาน EN66 ✦</p>
+      <p className="oracle-booth-kicker">✦ ซุ้มลึกลับในงาน ENGR66 ✦</p>
       <h2>คืนนี้คุณอาจได้รู้บางอย่างเกี่ยวกับตัวเอง ที่ไม่เคยสังเกตมาก่อน...</h2>
       <p className="dream-hint">
         ลองแตะที่ไพ่ด้านล่าง เพื่อเปิดคำทำนายประจำคืนและภารกิจนำโชคของคุณ
@@ -96,7 +96,7 @@ export function OracleBooth({ personaCard, avatar, inline = true, onComplete }: 
           <article className="oracle-revealed-card" data-oracle-card="true">
             <div className="oracle-revealed-ribbon">
               <span>
-                {profile ? `EN66 ORACLE · ไพ่หมายเลข ${profile.oracle.romanNumeral}` : "EN66 ORACLE"}
+                {profile ? `ENGR66 ORACLE · ไพ่หมายเลข ${profile.oracle.romanNumeral}` : "ENGR66 ORACLE"}
               </span>
               <strong>{profile?.oracle.cardTitle ?? "The Night Wanderer"}</strong>
             </div>

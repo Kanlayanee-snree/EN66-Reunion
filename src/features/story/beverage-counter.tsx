@@ -20,7 +20,7 @@ export function beverageAppearance(value?: string): { kind: DrinkKind; color: st
   }
 }
 
-/** Illustrated multi-vessel beverage tray using real painted transparent EN66 drink artwork. */
+/** Illustrated multi-vessel beverage tray using real painted transparent ENGR66 drink artwork. */
 export function BeverageCounter({ selected }: { selected: readonly string[]; avatar?: AvatarConfig }) {
   const current = selected.at(-1);
   const { kind } = beverageAppearance(current);

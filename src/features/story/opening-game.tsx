@@ -74,7 +74,7 @@ export function OpeningGame() {
   return <main className={`cinema ${isChat ? "chat-active" : ""}`} data-scene-art={scene.image}>
     <div key={scene.image} className={`cinema-art art-${scene.image}`} aria-hidden="true" /><div className="cinema-shade" aria-hidden="true" />
     <header className="cinema-header">
-      <span>{process.env.NEXT_PUBLIC_EN66_DEMO_MODE === "1" ? "เวอร์ชันทดสอบ · " : "EN66 · "}{scene.title}</span>
+      <span>{process.env.NEXT_PUBLIC_EN66_DEMO_MODE === "1" ? "เวอร์ชันทดสอบ · " : "ENGR66 · "}{scene.title}</span>
       <div className="cinema-header-actions">
         {passive && <PlaybackSpeedOverlay speed={speed} onChange={setSpeed} ariaLabel="ความเร็วการเล่น" />}
         {isChat ? (
@@ -89,8 +89,8 @@ export function OpeningGame() {
       </div>
     </header>
     {isChat ? (
-      <aside className="chat-dock" aria-label="แชตกลุ่ม EN66">
-        <div className="chat-header"><div className="chat-header-title"><strong>EN66</strong><span className="chat-badge">แชตจากอนาคต</span></div><small>กลุ่มนิสิตวิศวะ · 66</small></div>
+      <aside className="chat-dock" aria-label="แชตกลุ่ม ENGR66">
+        <div className="chat-header"><div className="chat-header-title"><strong>ENGR66</strong><span className="chat-badge">แชตจากอนาคต</span></div><small>กลุ่มนิสิตวิศวะ · 66</small></div>
         <div className="chat-messages" ref={scrollRef} onScroll={event => { const element = event.currentTarget; setFollowing(element.scrollHeight - element.scrollTop - element.clientHeight < 45); }}>
           {messages.filter(message => !typing || message.id !== currentId).map(message => <div className={`chat-row ${message.speaker === "เรา" ? "mine" : ""}`} key={message.id}><span className="chat-avatar" aria-hidden="true"><NpcAvatar id={speakerToNpcId(message.speaker)} size={34} /></span><div><span className="chat-name">{message.speaker}</span><p>{message.text}</p></div></div>)}
           {typing && <p className="typing-indicator" aria-label="กำลังพิมพ์"><span className="typing-speaker">{beat.speaker} กำลังพิมพ์</span><span className="typing-dots" aria-hidden="true"><span>•</span><span>•</span><span>•</span></span></p>}

@@ -87,7 +87,7 @@ export function EnergyTickets({options,selected,onToggle,hideStations=false}:{op
             <span className="golden-ticket-main">
               {artDecoFrame}
               <span className="golden-ticket-copy">
-                <span className="golden-ticket-admit" aria-hidden="true">EN66 · ADMIT ONE</span>
+                <span className="golden-ticket-admit" aria-hidden="true">ENGR66 · ADMIT ONE</span>
                 {item ? (
                   <span className="golden-ticket-activity"><ThaiText text={item} /></span>
                 ) : (
@@ -105,7 +105,7 @@ export function EnergyTickets({options,selected,onToggle,hideStations=false}:{op
       })}
     </div>
     {!hideStations && <div className="dream-options energy-stations" ref={stations} aria-label="สถานีกิจกรรมคืนนี้">{options.map(option=><button type="button" key={option} data-station={option} aria-pressed={selected.includes(option)} disabled={option !== "นั่งพัก" && !selected.includes(option) && allocations.length>=3} onClick={()=>toggle(option)}><span aria-hidden="true">✦ </span><ThaiText text={option} /></button>)}</div>}
-    {flight && <div key={flight.key} className="energy-transfer" data-ticket-flight="true" aria-hidden="true" style={{left:flight.left,top:flight.top,"--ticket-dx":`${flight.dx}px`,"--ticket-dy":`${flight.dy}px`} as CSSProperties} onAnimationEnd={()=>setFlight(current=>current?.key===flight.key?null:current)}>EN66 ✦</div>}
+    {flight && <div key={flight.key} className="energy-transfer" data-ticket-flight="true" aria-hidden="true" style={{left:flight.left,top:flight.top,"--ticket-dx":`${flight.dx}px`,"--ticket-dy":`${flight.dy}px`} as CSSProperties} onAnimationEnd={()=>setFlight(current=>current?.key===flight.key?null:current)}>ENGR66 ✦</div>}
   </section>;
 }
 

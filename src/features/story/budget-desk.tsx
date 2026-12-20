@@ -19,7 +19,7 @@ export function CombinedBudgetSummary({
       aria-label="สรุปงบประมาณในสมุดบันทึก"
     >
       <header className="budget-notebook-summary-head">
-        <span className="budget-ledger-badge">EN66 · สมุดจดงบ</span>
+        <span className="budget-ledger-badge">ENGR66 · สมุดจดงบ</span>
         <strong>สรุปงบประมาณต่อคน</strong>
       </header>
       <div className="budget-notebook-summary-grid">
@@ -88,7 +88,7 @@ export function BudgetDesk({
         />
         <div className="budget-ledger-pages">
           <div className="budget-ledger-left" data-summary-slot="comfort">
-            <span className="budget-ledger-badge">EN66 · สมุดบัญชี</span>
+            <span className="budget-ledger-badge">ENGR66 · สมุดบัญชี</span>
             <strong>สมุดจดงบของเหรัญญิก</strong>
             <span className="budget-ledger-label">ราคาที่สบายใจ</span>
             <strong className={`budget-ledger-price${comfortable ? " is-filled" : ""}`}>

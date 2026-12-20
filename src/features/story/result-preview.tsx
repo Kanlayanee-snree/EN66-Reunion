@@ -39,7 +39,7 @@ function createSampleDream(): DreamState {
 
 /**
  * Local dev preview route (`/result-preview`) for inspecting the final summary screen
- * and EN66 Oracle Booth directly without playing through every scene.
+ * and ENGR66 Oracle Booth directly without playing through every scene.
  */
 export function ResultPreview() {
   const [data, setData] = useState<DreamState>(createSampleDream);
@@ -59,7 +59,7 @@ export function ResultPreview() {
   return (
     <main className="dream-screen dream-scene-8">
       <header className="dream-header">
-        <span>EN66 · RESULT PREVIEW (DEV)</span>
+        <span>ENGR66 · RESULT PREVIEW (DEV)</span>
         <a
           href="#en66-oracle-section"
           style={{ color: "#f4ca83", textDecoration: "underline", fontSize: "0.88rem" }}

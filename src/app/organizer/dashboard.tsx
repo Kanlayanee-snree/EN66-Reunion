@@ -316,7 +316,7 @@ export default function OrganizerDashboard({ mode = "test" }: { mode?: string })
       <main className="organizer org-login-wrap">
         <div className="org-login-card">
           <div className="org-login-head">
-            <h1>EN66 · Admin Dashboard</h1>
+            <h1>ENGR66 · Admin Dashboard</h1>
             {environmentBadge}
           </div>
           <p className="org-subtitle" role="status">กำลังตรวจสอบเซสชัน...</p>
@@ -330,10 +330,10 @@ export default function OrganizerDashboard({ mode = "test" }: { mode?: string })
       <main className="organizer org-login-wrap">
         <div className="org-login-card">
           <div className="org-login-head">
-            <h1>EN66 · Admin Dashboard</h1>
+            <h1>ENGR66 · Admin Dashboard</h1>
             {environmentBadge}
           </div>
-          <p className="org-subtitle">สำหรับทีมจัดงาน EN66 เท่านั้น เพื่อดูสรุปผลสำรวจและจัดการรางวัล</p>
+          <p className="org-subtitle">สำหรับทีมจัดงาน ENGR66 เท่านั้น เพื่อดูสรุปผลสำรวจและจัดการรางวัล</p>
           <form
             className="org-login-form"
             onSubmit={(e) => {
@@ -432,7 +432,7 @@ export default function OrganizerDashboard({ mode = "test" }: { mode?: string })
       <header className="org-topbar">
         <div>
           <div className="org-title-row">
-            <h1>EN66 · สรุปผลสำรวจรวมรุ่น</h1>
+            <h1>ENGR66 · สรุปผลสำรวจรวมรุ่น</h1>
             {environmentBadge}
           </div>
           <p className="org-subtitle">

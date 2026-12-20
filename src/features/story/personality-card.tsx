@@ -22,12 +22,14 @@ export function PersonalityCard({
   name,
   avatar,
   card,
+  personalizedIdentity,
   shareAction,
 }: {
   name: string;
   avatar: AvatarConfig;
   card: FutureResult["personaCard"];
   moments?: readonly string[];
+  personalizedIdentity?: string | null;
   shareAction?: ReactNode;
 }) {
   const profile = personas.find((item) => item.id === card.personaId);
@@ -47,7 +49,7 @@ export function PersonalityCard({
       >
         <header className="persona-card-top">
           <span className="persona-brand-mark">
-            {profile ? `✦ EN66 · NIGHT PERSONA · NO. ${profile.oracle.romanNumeral} ✦` : "✦ EN66 · คาแรกเตอร์ประจำคืนนี้ ✦"}
+            {profile ? `✦ ENGR66 · NIGHT PERSONA · NO. ${profile.oracle.romanNumeral} ✦` : "✦ ENGR66 · คาแรกเตอร์ประจำคืนนี้ ✦"}
           </span>
           <p className="persona-reveal-heading">คืนนี้คุณคือ...</p>
         </header>
@@ -95,7 +97,7 @@ export function PersonalityCard({
                 <ThaiText text={profile.tagline} />
               </p>
               <p className="persona-desc">
-                <ThaiText text={profile.description} />
+                <ThaiText text={personalizedIdentity?.trim() || profile.description} />
               </p>
               <ul className="persona-trait-chips" aria-label="จุดเด่นของบุคลิก">
                 {profile.traits.map((trait) => (

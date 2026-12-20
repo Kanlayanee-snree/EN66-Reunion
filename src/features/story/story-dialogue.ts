@@ -10,7 +10,7 @@ export type StoryBeat = {
 export const sceneIntroBeats: readonly (readonly StoryBeat[])[] = [
   // Scene 1: Planning (Bedroom)
   [
-    { kind: "narration", text: "แชตกลุ่ม EN66 ที่เงียบมาเป็นเดือนจู่ ๆ เด้งรัวจนมือถือสั่นไม่หยุด" },
+    { kind: "narration", text: "แชตกลุ่ม ENGR66 ที่เงียบมาเป็นเดือนจู่ ๆ เด้งรัวจนมือถือสั่นไม่หยุด" },
     { kind: "dialogue", speaker: "เพื่อน A", text: "ทุกคน! พ้นโปรเจกต์แล้ว เรามารวมรุ่นกันเถอะ!" },
     { kind: "dialogue", speaker: "เพื่อน B", text: "ส่งรูปปฏิทินว่างเปล่ามาแปะก่อนนะ... ขอช่วงที่หายใจโล่ง ๆ หน่อย 555" },
   ],
@@ -218,13 +218,13 @@ export function responseDialogue(id: string, values: readonly string[], state?: 
   if (id === "artists") return values.length ? "พิธีกร: แปะรายชื่อศิลปินขึ้นบอร์ดแล้ว ลุ้นกันเลย!" : "พิธีกร: เก็บไว้เป็นเซอร์ไพรส์คืนงานก็ได้เหมือนกัน";
   if (TREASURER_SEQUENCE_IDS.has(id)) {
     if (id === "artist_premium" && state?.planning.artists?.[0]) {
-      return `เหรัญญิก: จดครบทั้งงบและโควต้าศิลปิน (${state.planning.artists[0]}) ลงสมุดบัญชี EN66 แล้ว เดี๋ยวช่วยดีดเครื่องคิดเลขให้คุ้มที่สุด!`;
+      return `เหรัญญิก: จดครบทั้งงบและโควต้าศิลปิน (${state.planning.artists[0]}) ลงสมุดบัญชี ENGR66 แล้ว เดี๋ยวช่วยดีดเครื่องคิดเลขให้คุ้มที่สุด!`;
     }
     const protectedItems = state?.planning.priorities?.length ? state.planning.priorities : id === "priorities" ? values : [];
     if (protectedItems.length > 0) {
-      return `เหรัญญิก: จดครบทั้งงบและของสำคัญ (${protectedItems.slice(0, 2).join(" · ")}) ลงสมุดบัญชี EN66 แล้ว ไปเก็บโมเมนต์สุดท้ายกัน!`;
+      return `เหรัญญิก: จดครบทั้งงบและของสำคัญ (${protectedItems.slice(0, 2).join(" · ")}) ลงสมุดบัญชี ENGR66 แล้ว ไปเก็บโมเมนต์สุดท้ายกัน!`;
     }
-    return "เหรัญญิก: จดครบทุกช่วงงบลงสมุดบัญชี EN66 แล้ว เดี๋ยวทีมช่วยจัดให้คุ้มที่สุด!";
+    return "เหรัญญิก: จดครบทุกช่วงงบลงสมุดบัญชี ENGR66 แล้ว เดี๋ยวทีมช่วยจัดให้คุ้มที่สุด!";
   }
   if (id === "diet") return "เพื่อน C: ขอบคุณนะ เราจะนึกถึงความสะดวกของทุกคนไว้";
   if (id === "attendance" || id === "conditions") return "เพื่อน A: ขอบคุณที่แชร์ตรง ๆ นะ คำตอบนี้ช่วยให้ทีมวางแผนได้ตรงใจทุกคนมากขึ้น";

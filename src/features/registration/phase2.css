@@ -1,5 +1,5 @@
 .phase2 {
-  font-family: "Sarabun", "IBM Plex Sans Thai", "Noto Sans Thai", "Sukhumvit Set", "Thonburi", Tahoma, sans-serif;
+  font-family: "IBM Plex Sans Thai", "Sarabun", "Noto Sans Thai", sans-serif;
   min-height: 100dvh;
   position: relative;
   display: grid;

@@ -2,7 +2,7 @@
 .cinema,
 .phase2,
 .dream-screen {
-  --en66-font-ui: "Sarabun", "IBM Plex Sans Thai", "Noto Sans Thai", "Sukhumvit Set", "Thonburi", Tahoma, sans-serif;
+  --en66-font-ui: "IBM Plex Sans Thai", "Sarabun", "Noto Sans Thai", sans-serif;
   --en66-bg-deep: #211c3a;
   --en66-bg-plum: #292543;
   --en66-surface: rgba(36, 30, 62, 0.9);

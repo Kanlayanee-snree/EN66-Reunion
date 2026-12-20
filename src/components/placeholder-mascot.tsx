@@ -1,4 +1,4 @@
-/** Explicit temporary artwork; replace with original layered EN66 assets later. */
+/** Explicit temporary artwork; replace with original layered ENGR66 assets later. */
 export function PlaceholderMascot() {
   return (
     <svg aria-label="ภาพตัวอย่างมาสคอตชั่วคราว" className="floaty h-36 w-36" viewBox="0 0 160 160" role="img">

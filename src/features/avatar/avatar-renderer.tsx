@@ -123,7 +123,7 @@ export function AvatarRenderer({ config, pose = "stand", legacy = false }: { con
               strokeWidth="6"
               d="M284 1020 Q512 1056 740 1020 M342 842 Q355 884 345 928 M682 842 Q669 884 679 928"
             />
-            {/* Chest pocket with tiny EN66 gold star */}
+            {/* Chest pocket with tiny ENGR66 gold star */}
             <path
               fill="#ad97d0"
               strokeWidth="7"

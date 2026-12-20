@@ -123,7 +123,7 @@ export function ConcertEnvironment({
                   <rect x="144" y="34" width="8" height="10" rx="1.5" fill="#90b9ca" />
                   <rect x="160" y="31" width="8" height="13" rx="1.5" fill="#bca9db" />
                   <rect x="26" y="62" width="228" height="28" rx="6" fill="#2b234d" stroke="#f4ca83" strokeWidth="1.6" />
-                  <text x="140" y="80" textAnchor="middle" fill="#f4ca83" fontSize="12" fontWeight="700" letterSpacing="2.4">EN66 · DJ WORKSTATION</text>
+                  <text x="140" y="80" textAnchor="middle" fill="#f4ca83" fontSize="12" fontWeight="700" letterSpacing="2.4">ENGR66 · DJ WORKSTATION</text>
                 </svg>
               )}
               <span className="concert-performer-shadow" />

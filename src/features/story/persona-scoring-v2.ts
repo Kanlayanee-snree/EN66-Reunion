@@ -2059,7 +2059,7 @@ export function evaluatePersonalityV26(
 
 /* ==========================================================================
    M23.4 — Personality Scoring V2.7 (`scoringVersion: "v2.7"`)
-   Aligns behavioral choice mappings with the 12 updated EN66 personas:
+   Aligns behavioral choice mappings with the 12 updated ENGR66 personas:
    - chill ("อินเวอร์เตอร์"): introvert quiet small-group socializing (`Chill Zone::คุยเบา ๆ กับเพื่อน` -> chill)
    - social ("เอ็กโทรแว้ด"): extrovert cross-table mingling (`เดินสุ่มไปแจมสักกลุ่ม`, `ขอเป็นกองเชียร์ตัวตึง`, `Game Zone::เชียร์ทีม` -> social)
    - creativity ("ตากล้องไม่ยอมกิน"): camera/moment-capturing choices (`ภาพหมู่` -> creativity primary)

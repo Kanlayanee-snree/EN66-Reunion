@@ -49,7 +49,7 @@ export function PartyDesignerStudio({
   return (
     <div className="party-designer-studio" data-party-designer-studio="true">
       <div className="party-studio-header">
-        <h2>ออกแบบคืนพิเศษของ EN66</h2>
+        <h2>ออกแบบคืนพิเศษของ ENGR66</h2>
         <p className="dream-hint">
           เลือกสถานที่ ธีมงาน และ Dress Code ได้อย่างอิสระ ภาพตัวอย่างจะเปลี่ยนทันทีตามที่คุณออกแบบ
         </p>

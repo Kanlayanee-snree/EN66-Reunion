@@ -143,11 +143,11 @@ export function exportCardText(kind: ExportKind, persona: Persona | null): strin
   const matched = persona ? personas.find((item) => item.name === persona) : undefined;
   return kind === "personality"
     ? [
-        "EN66 · NIGHT PERSONA",
+        "ENGR66 · NIGHT PERSONA",
         persona ?? "คืนในแบบของคุณ",
         matched ? matched.tagline : "เรื่องราวจากการเล่นสมมติ",
       ]
-    : ["EN66 · Dream Party", "คืนนี้มีเรื่อง", persona ?? "คืนในแบบของคุณ", "ภาพจำลอง · ยังไม่ใช่งานจริง"];
+    : ["ENGR66 · Dream Party", "คืนนี้มีเรื่อง", persona ?? "คืนในแบบของคุณ", "ภาพจำลอง · ยังไม่ใช่งานจริง"];
 }
 
 function loadImage(url: string): Promise<HTMLImageElement> {
@@ -183,7 +183,8 @@ async function renderResultImageBlob(
   kind: ExportKind,
   persona: Persona | null,
   format: ExportFormat = "4:5",
-  playerName?: string | null
+  playerName?: string | null,
+  identityOverride?: string | null
 ): Promise<Blob> {
   const avatar = root.querySelector<HTMLElement>(".avatar-render");
   const preparedSvg = avatar?.querySelector<SVGSVGElement>("svg.avatar-prepared-svg") ?? null;
@@ -535,7 +536,7 @@ async function renderResultImageBlob(
   drawCenteredLine(
     ctx,
     matched && kind === "personality"
-      ? `EN66 · NIGHT PERSONA · NO. ${matched.oracle.romanNumeral}`
+      ? `ENGR66 · NIGHT PERSONA · NO. ${matched.oracle.romanNumeral}`
       : lines[0],
     W / 2,
     kind === "personality" ? Math.round(H * 0.062) : Math.round(H * 0.11),
@@ -618,7 +619,7 @@ async function renderResultImageBlob(
     const identityLineH = isStory ? 50 : 38;
     ctx.fillStyle = "#f5ecff";
     ctx.font = `${identityFontPx}px "IBM Plex Sans Thai", "Sarabun", "Noto Sans Thai", sans-serif`;
-    const wrappedIdentity = wrapThaiText(ctx, matched.coreIdentity, W - 150, isStory ? 4 : 3);
+    const wrappedIdentity = wrapThaiText(ctx, identityOverride?.trim() || matched.coreIdentity, W - 150, isStory ? 4 : 3);
     const identityStartY = ruleY + (isStory ? 100 : 76);
     drawCenteredWrappedBlock(ctx, wrappedIdentity, W / 2, identityStartY, identityLineH);
 
@@ -688,7 +689,7 @@ async function renderResultImageBlob(
 
     // Minimal editorial footer
     ctx.fillStyle = "#f4ca83";
-    drawCenteredLine(ctx, "EN66 · คืนนี้มีเรื่อง · เพื่อนคุณได้ตัวไหน?", W / 2, Math.round(H * 0.935), W - 120, "normal", isStory ? 30 : 25, 18, EXPORT_DISPLAY_FONT);
+    drawCenteredLine(ctx, "ENGR66 · คืนนี้มีเรื่อง · เพื่อนคุณได้ตัวไหน?", W / 2, Math.round(H * 0.935), W - 120, "normal", isStory ? 30 : 25, 18, EXPORT_DISPLAY_FONT);
     ctx.fillStyle = "#bfb0dc";
     drawCenteredLine(ctx, "ภาพจำลองเพื่อความบันเทิง · ไม่มีข้อมูลส่วนตัว", W / 2, Math.round(H * 0.962), W - 120, "normal", isStory ? 21 : 18);
   } else {
@@ -717,9 +718,10 @@ export async function downloadResultImage(
   kind: ExportKind,
   persona: Persona | null,
   format: ExportFormat = "4:5",
-  playerName?: string | null
+  playerName?: string | null,
+  identityOverride?: string | null
 ): Promise<void> {
-  const blob = await renderResultImageBlob(root, kind, persona, format, playerName);
+  const blob = await renderResultImageBlob(root, kind, persona, format, playerName, identityOverride);
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;
@@ -737,9 +739,10 @@ export async function shareOrDownloadResultImage(
   kind: ExportKind,
   persona: Persona | null,
   format: ExportFormat = "9:16",
-  playerName?: string | null
+  playerName?: string | null,
+  identityOverride?: string | null
 ): Promise<"shared" | "downloaded"> {
-  const blob = await renderResultImageBlob(root, kind, persona, format, playerName);
+  const blob = await renderResultImageBlob(root, kind, persona, format, playerName, identityOverride);
   const filename = format === "9:16" ? `en66-${kind}-story.png` : `en66-${kind}.png`;
   const file = new File([blob], filename, { type: "image/png" });
   const nav = navigator as Navigator & {
@@ -750,7 +753,7 @@ export async function shareOrDownloadResultImage(
   if (typeof nav.share === "function" && (!nav.canShare || nav.canShare({ files: [file] }))) {
     try {
       await nav.share({
-        title: `EN66 · ${persona ?? "คืนนี้มีเรื่อง"}`,
+        title: `ENGR66 · ${persona ?? "คืนนี้มีเรื่อง"}`,
         text: "คืนนี้มีเรื่อง · เพื่อนคุณได้ตัวไหน?",
         files: [file],
       });
@@ -775,9 +778,9 @@ export async function shareOrDownloadResultImage(
 /** Allowlisted Guest Pass export text: strictly excludes student-ID digits, consent flags, and internal IDs. */
 export function exportGuestPassText(pass: { name: string; major: string }): string[] {
   return [
-    "EN66 · DREAM PARTY · GUEST PASS",
+    "ENGR66 · DREAM PARTY · GUEST PASS",
     "คืนนี้มีเรื่อง",
-    pass.name.trim() || "แขกคนพิเศษ EN66",
+    pass.name.trim() || "แขกคนพิเศษ ENGR66",
     pass.major.trim() || "วิศวกรรมศาสตร์",
     "เวลาในฝัน 18:00 – 22:00 น. · วันจัดงาน: ยังเถียงกันอยู่",
     "บัตรจำลอง ไม่ใช่บัตรเข้าร่วมงานจริง",
@@ -941,7 +944,7 @@ export async function downloadGuestPass(
 }
 
 /**
- * Renders the personalized EN66 Guest Pass PNG on canvas (excluding student-ID digits/consent/IDs),
+ * Renders the personalized ENGR66 Guest Pass PNG on canvas (excluding student-ID digits/consent/IDs),
  * shares via native Web Share API when file sharing is supported, and falls back to PNG download otherwise.
  */
 export async function shareOrDownloadGuestPass(
@@ -954,7 +957,7 @@ export async function shareOrDownloadGuestPass(
     const file = new File([blob], "en66-guest-pass.png", { type: "image/png" });
     if (typeof navigator.canShare === "function" && navigator.canShare({ files: [file] })) {
       try {
-        await navigator.share({ files: [file], title: "EN66 Guest Pass" });
+        await navigator.share({ files: [file], title: "ENGR66 Guest Pass" });
         return "shared";
       } catch (err) {
         if ((err as DOMException)?.name === "AbortError") return "shared";
@@ -1020,7 +1023,7 @@ export async function renderOracleCardBlob(
   ctx.fillStyle = "rgba(244, 202, 131, 0.9)";
   drawCenteredLine(
     ctx,
-    matched ? `EN66 ORACLE  ·  NO. ${matched.oracle.romanNumeral}` : "EN66 ORACLE",
+    matched ? `ENGR66 ORACLE  ·  NO. ${matched.oracle.romanNumeral}` : "ENGR66 ORACLE",
     W / 2,
     isStory ? 132 : 96,
     W - 150,
@@ -1163,7 +1166,7 @@ export async function renderOracleCardBlob(
   ctx.fillStyle = "rgba(207, 192, 236, 0.78)";
   drawCenteredLine(
     ctx,
-    "คำทำนายเพื่อความบันเทิง · EN66 คืนนี้มีเรื่อง",
+    "คำทำนายเพื่อความบันเทิง · ENGR66 คืนนี้มีเรื่อง",
     W / 2,
     isStory ? 1805 : 1265,
     W - 140,
@@ -1203,7 +1206,7 @@ export async function shareOrDownloadOracleCard(
     const file = new File([blob], filename, { type: "image/png" });
     if (typeof navigator.canShare === "function" && navigator.canShare({ files: [file] })) {
       try {
-        await navigator.share({ files: [file], title: "EN66 Oracle Card" });
+        await navigator.share({ files: [file], title: "ENGR66 Oracle Card" });
         return "shared";
       } catch (err) {
         if ((err as DOMException)?.name === "AbortError") return "shared";
