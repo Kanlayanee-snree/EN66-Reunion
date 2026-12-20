@@ -92,6 +92,14 @@ export function PostgameHub({data,session,onSessionChange,name,avatar,onSave,onR
       )}
       {shareStatus && <p className="persona-share-status" role="status">{shareStatus}</p>}
       {exportError && <p className="persona-share-status" role="alert">{exportError}</p>}
+      <button
+        type="button"
+        className="persona-replay-trigger"
+        aria-label="เล่นเรื่องนี้ใหม่ (เก็บชื่อและอวตาร)"
+        onClick={onReplay}
+      >
+        เริ่มเล่นใหม่อีกครั้ง
+      </button>
     </div>
   );
   return <section className="postgame-hub"><div ref={heroAvatarRef}><PersonalityCard name={name} avatar={avatar} card={result.personaCard} personalizedIdentity={personalizedIdentity} shareAction={shareAction} /></div><section id="en66-oracle-section" className="postgame-oracle-section"><OracleBooth personaCard={result.personaCard} avatar={avatar} inline /></section>{!browserDemoMode && <><LateLuckyDrawOptIn /><p><a href="/privacy">จัดการข้อมูลและยกเลิก Lucky Draw</a></p></>}<nav className="hub-actions" aria-label="เมนูหลังจบเรื่อง">
@@ -102,6 +110,5 @@ export function PostgameHub({data,session,onSessionChange,name,avatar,onSave,onR
       <button type="button" className="hub-menu-card hub-menu-avatar" aria-label="ปรับอวตาร" onClick={()=>setView("avatar")}><strong>ห้องแต่งตัว</strong><span>เปลี่ยนลุคให้หมีของคุณ</span></button>
       <button type="button" className="hub-menu-card hub-menu-roam" aria-label="สำรวจงานอย่างอิสระ" onClick={()=>setView("roam")}><strong>เดินเล่นรอบงาน</strong><span>กลับไปแวะโซนที่ชอบ</span></button>
       <button type="button" className="hub-menu-card hub-menu-preferences" aria-label="แก้ไขความเห็นเกี่ยวกับงาน" onClick={()=>setView("preferences")}><strong>ความเห็นเกี่ยวกับงาน</strong><span>ตอบหรือแก้ไขได้ตามต้องการ</span></button>
-      <button type="button" className="hub-menu-card hub-menu-replay" aria-label="เล่นเรื่องนี้ใหม่ (เก็บชื่อและอวตาร)" onClick={onReplay}><strong>เล่นเรื่องนี้อีกครั้ง</strong><span>พบเรื่องราวสมมติรอบใหม่</span></button>
     </nav><p className="postgame-footer-notice">{persistenceNotice ?? "จบเรื่องราวฉบับทดลอง · ทุกอย่างเป็นเรื่องจำลอง ไม่ยืนยันการเข้าร่วมงานจริง ข้อมูลอยู่ในความจำและหายเมื่อรีเฟรช"}</p></section>;
 }
