@@ -5,7 +5,7 @@ import type { FutureResult } from "./dream";
 import { personas } from "./persona-catalog";
 import { PersonaPortrait } from "./personality-card";
 import { getOracleReading, getOracleReadings, pickNextOracleIndex } from "./oracle-readings";
-import { downloadOracleCard, shareOrDownloadOracleCard, type ExportFormat } from "./result-export";
+import { smartSaveOracleCard, type ExportFormat } from "./result-export";
 import { ThaiText } from "./thai-text";
 
 type OracleBoothProps = {
@@ -31,16 +31,11 @@ export function OracleBooth({ personaCard, avatar, inline = true, onComplete }: 
   const totalReadings = getOracleReadings(profile?.id ?? null).length;
   const activeReading = getOracleReading(profile?.id ?? null, readingIndex);
 
-  async function handleOracleShare(format: ExportFormat, mode: "download" | "share") {
+  async function handleOracleShare(format: ExportFormat) {
     try {
       setOracleSaveMessage("");
-      if (mode === "share") {
-        const outcome = await shareOrDownloadOracleCard(profile?.id ?? null, personaCard.persona ?? null, format, readingIndex);
-        setOracleSaveMessage(outcome === "shared" ? "เปิดหน้าต่างแชร์เรียบร้อย" : "บันทึกรูปไพ่ดวงลงเครื่องแล้ว");
-      } else {
-        await downloadOracleCard(profile?.id ?? null, personaCard.persona ?? null, format, readingIndex);
-        setOracleSaveMessage(format === "9:16" ? "บันทึกรูปไพ่ดวง IG Story (9:16) แล้ว" : "บันทึกรูปไพ่ดวงโพสต์ (4:5) แล้ว");
-      }
+      const outcome = await smartSaveOracleCard(profile?.id ?? null, personaCard.persona ?? null, format, readingIndex);
+      setOracleSaveMessage(outcome === "shared" ? "เปิดหน้าต่างบันทึกภาพแล้ว" : format === "9:16" ? "บันทึกรูปไพ่ดวง IG Story (9:16) แล้ว" : "บันทึกรูปไพ่ดวงโพสต์ (4:5) แล้ว");
       setShareMenuOpen(false);
     } catch {
       setOracleSaveMessage("ไม่สามารถสร้างภาพได้ในเบราว์เซอร์นี้ กรุณาลองอีกครั้ง");
@@ -183,14 +178,11 @@ export function OracleBooth({ personaCard, avatar, inline = true, onComplete }: 
               </button>
               {shareMenuOpen && (
                 <div id="oracle-share-menu" className="persona-share-menu" role="menu" aria-label="ตัวเลือกบันทึกภาพไพ่ดวง">
-                  <button type="button" role="menuitem" onClick={() => void handleOracleShare("9:16", "download")}>
-                    บันทึกรูปไพ่ดวง IG Story (9:16)
+                  <button type="button" role="menuitem" onClick={() => void handleOracleShare("9:16")}>
+                    IG Story (9:16)
                   </button>
-                  <button type="button" role="menuitem" onClick={() => void handleOracleShare("4:5", "download")}>
-                    บันทึกรูปไพ่ดวงโพสต์ (4:5)
-                  </button>
-                  <button type="button" role="menuitem" onClick={() => void handleOracleShare("9:16", "share")}>
-                    แชร์ภาพตอนนี้
+                  <button type="button" role="menuitem" onClick={() => void handleOracleShare("4:5")}>
+                    โพสต์ (4:5)
                   </button>
                 </div>
               )}

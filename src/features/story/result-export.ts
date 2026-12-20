@@ -153,10 +153,225 @@ export function exportCardText(kind: ExportKind, persona: Persona | null): strin
 function loadImage(url: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const image = new Image();
-    image.onload = () => resolve(image);
+    image.onload = () => {
+      if (typeof image.decode === "function") {
+        void image.decode().catch(() => {}).finally(() => resolve(image));
+      } else {
+        resolve(image);
+      }
+    };
     image.onerror = () => reject(new Error("ไม่สามารถเตรียมภาพอวตารได้"));
     image.src = url;
   });
+}
+
+/**
+ * Renders the prepared SVG avatar directly onto a 2D canvas without `data:image/svg+xml`,
+ * ensuring iOS/Safari never drops embedded `<image>` sprites (e.g., leaving floating eyes).
+ */
+async function drawPreparedAvatarToCanvas(
+  ctx: CanvasRenderingContext2D,
+  preparedSvg: SVGSVGElement,
+  ax: number,
+  ay: number,
+  aw: number,
+  ah: number
+): Promise<void> {
+  const spriteHref = preparedSvg.querySelector(":scope > image")?.getAttribute("href");
+  if (!spriteHref) throw new Error("ไม่พบภาพตัวละคร");
+  const spriteImg = await loadImage(spriteHref);
+  const fur = preparedSvg.dataset.preparedFur ?? "light";
+  const vbParts = (preparedSvg.getAttribute("viewBox") ?? `0 0 ${spriteImg.naturalWidth} ${spriteImg.naturalHeight}`).split(/\s+/).map(Number);
+  const vw = vbParts[2] || spriteImg.naturalWidth;
+  const vh = vbParts[3] || spriteImg.naturalHeight;
+
+  const off = document.createElement("canvas");
+  off.width = spriteImg.naturalWidth;
+  off.height = spriteImg.naturalHeight;
+  const octx = off.getContext("2d");
+  if (!octx) throw new Error("เบราว์เซอร์ไม่รองรับการสร้างภาพ");
+  octx.drawImage(spriteImg, 0, 0);
+
+  if (fur !== "light") {
+    const maskHref = preparedSvg.querySelector("mask image")?.getAttribute("href");
+    if (maskHref) {
+      const maskImg = await loadImage(maskHref);
+      const mcan = document.createElement("canvas");
+      mcan.width = off.width;
+      mcan.height = off.height;
+      const mctx = mcan.getContext("2d")!;
+      mctx.drawImage(maskImg, 0, 0, off.width, off.height);
+      const sdata = octx.getImageData(0, 0, off.width, off.height);
+      const mdata = mctx.getImageData(0, 0, off.width, off.height).data;
+      const spx = sdata.data;
+      for (let i = 0; i < spx.length; i += 4) {
+        const m = mdata[i] / 255;
+        if (m <= 0 || spx[i + 3] === 0) continue;
+        const r = spx[i], g = spx[i + 1], b = spx[i + 2];
+        let nr = r, ng = g, nb = b;
+        if (fur === "cream") {
+          const lum = 0.30 * r + 0.59 * g + 0.11 * b;
+          nr = lum + 0.17 * 255; ng = lum + 0.12 * 255; nb = lum + 0.08 * 255;
+        } else if (fur === "dark") {
+          const lum = 0.21 * r + 0.41 * g + 0.08 * b;
+          nr = lum + 0.04 * 255; ng = lum - 0.04 * 255; nb = lum - 0.08 * 255;
+        } else {
+          const lum = 0.30 * r + 0.59 * g + 0.11 * b;
+          nr = lum; ng = lum; nb = lum;
+        }
+        spx[i] = Math.round(r * (1 - m) + Math.max(0, Math.min(255, nr)) * m);
+        spx[i + 1] = Math.round(g * (1 - m) + Math.max(0, Math.min(255, ng)) * m);
+        spx[i + 2] = Math.round(b * (1 - m) + Math.max(0, Math.min(255, nb)) * m);
+      }
+      octx.putImageData(sdata, 0, 0);
+    }
+  }
+
+  const expr = preparedSvg.dataset.preparedExpression;
+  const faceBoxRaw = preparedSvg.dataset.faceBox;
+  if (expr && expr !== "blank" && faceBoxRaw) {
+    try {
+      const fb = JSON.parse(faceBoxRaw) as {
+        leftEye: [number, number];
+        rightEye: [number, number];
+        snout: [number, number, number, number];
+        furColor: string;
+      };
+      const [lx, ly] = fb.leftEye;
+      const [rx, ry] = fb.rightEye;
+      const [sx, sy, sw, sh] = fb.snout;
+      const scx = sx + sw / 2;
+      const mouthY = sy + sh * 0.52;
+      let pr = 196, pg = 158, pb = 143;
+      if (fur === "cream") {
+        const lum = 0.30 * pr + 0.59 * pg + 0.11 * pb;
+        pr = Math.min(255, Math.round(lum + 0.17 * 255));
+        pg = Math.min(255, Math.round(lum + 0.12 * 255));
+        pb = Math.min(255, Math.round(lum + 0.08 * 255));
+      } else if (fur === "dark") {
+        const lum = 0.21 * pr + 0.41 * pg + 0.08 * pb;
+        pr = Math.max(0, Math.round(lum + 0.04 * 255));
+        pg = Math.max(0, Math.round(lum - 0.04 * 255));
+        pb = Math.max(0, Math.round(lum - 0.08 * 255));
+      } else if (fur === "gray") {
+        const lum = Math.round(0.30 * pr + 0.59 * pg + 0.11 * pb);
+        pr = lum; pg = lum; pb = lum;
+      }
+      octx.save();
+      octx.fillStyle = `rgb(${pr}, ${pg}, ${pb})`;
+      for (const [ex, ey] of [[lx, ly], [rx, ry]]) {
+        octx.beginPath();
+        octx.ellipse(ex, ey, 12, 12, 0, 0, Math.PI * 2);
+        octx.fill();
+      }
+      octx.lineCap = "round";
+      if (expr === "smile") {
+        octx.strokeStyle = "#231e30";
+        octx.lineWidth = 5;
+        for (const [ex, ey] of [[lx, ly], [rx, ry]]) {
+          octx.beginPath();
+          octx.moveTo(ex - 11, ey + 3);
+          octx.quadraticCurveTo(ex, ey - 9, ex + 11, ey + 3);
+          octx.stroke();
+        }
+        octx.fillStyle = "rgba(208, 128, 114, 0.56)";
+        for (const [ex, ey, dxB] of [[lx, ly, -1], [rx, ry, 1]]) {
+          octx.beginPath();
+          octx.ellipse(ex + dxB, ey + 20, 12, 5.5, 0, 0, Math.PI * 2);
+          octx.fill();
+        }
+        octx.strokeStyle = "#3a292d";
+        octx.lineWidth = 4;
+        octx.beginPath();
+        octx.moveTo(scx - 15, mouthY);
+        octx.quadraticCurveTo(scx, mouthY + 13, scx + 15, mouthY);
+        octx.stroke();
+      } else if (expr === "fun") {
+        for (const [ex, ey, dxB] of [[lx, ly, -1], [rx, ry, 1]]) {
+          octx.fillStyle = "#231e30";
+          octx.beginPath(); octx.arc(ex, ey, 11.5, 0, Math.PI * 2); octx.fill();
+          octx.fillStyle = "#ffffff";
+          octx.beginPath(); octx.arc(ex + 3, ey - 3.5, 3.6, 0, Math.PI * 2); octx.fill();
+          octx.fillStyle = "#f2e6ff";
+          octx.beginPath(); octx.arc(ex - 3.5, ey + 3.5, 2, 0, Math.PI * 2); octx.fill();
+          octx.fillStyle = "rgba(208, 128, 114, 0.62)";
+          octx.beginPath(); octx.ellipse(ex + dxB, ey + 20, 12, 5.5, 0, 0, Math.PI * 2); octx.fill();
+        }
+        octx.fillStyle = "#a64a52";
+        octx.strokeStyle = "#2d202a";
+        octx.lineWidth = 3;
+        octx.beginPath();
+        octx.moveTo(scx - 15, mouthY - 2);
+        octx.quadraticCurveTo(scx, mouthY + 20, scx + 15, mouthY - 2);
+        octx.closePath();
+        octx.fill();
+        octx.stroke();
+        octx.fillStyle = "#e88a8e";
+        octx.beginPath();
+        octx.moveTo(scx - 8, mouthY + 6);
+        octx.quadraticCurveTo(scx, mouthY + 15, scx + 8, mouthY + 6);
+        octx.closePath();
+        octx.fill();
+      } else if (expr === "sleepy") {
+        octx.strokeStyle = "#231e30";
+        octx.lineWidth = 5;
+        for (const [ex, ey] of [[lx, ly], [rx, ry]]) {
+          octx.beginPath();
+          octx.moveTo(ex - 11, ey - 2);
+          octx.quadraticCurveTo(ex, ey + 8, ex + 11, ey - 2);
+          octx.stroke();
+        }
+      }
+      octx.restore();
+    } catch {
+      // Ignore malformed faceBox
+    }
+  }
+
+  const scale = Math.min(aw / vw, ah / vh);
+  const dw = vw * scale;
+  const dh = vh * scale;
+  const dx = ax + (aw - dw) / 2;
+  const dy = ay + (ah - dh);
+  ctx.drawImage(off, dx, dy, dw, dh);
+
+  const accEl = preparedSvg.querySelector<SVGImageElement>('image[data-layer="accessory"]');
+  const accHref = accEl?.getAttribute("href");
+  if (accEl && accHref) {
+    const accImg = await loadImage(accHref);
+    const ax0 = Number(accEl.getAttribute("x") ?? 0);
+    const ay0 = Number(accEl.getAttribute("y") ?? 0);
+    const aw0 = Number(accEl.getAttribute("width") ?? 0);
+    const ah0 = Number(accEl.getAttribute("height") ?? 0);
+    ctx.drawImage(accImg, dx + ax0 * scale, dy + ay0 * scale, aw0 * scale, ah0 * scale);
+  }
+}
+
+function isMobileTouchDevice(): boolean {
+  if (typeof navigator === "undefined") return false;
+  return /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+    (navigator.maxTouchPoints > 1 && /Macintosh/i.test(navigator.userAgent));
+}
+
+async function saveOrShareBlob(blob: Blob, filename: string, title: string): Promise<"shared" | "downloaded"> {
+  if (isMobileTouchDevice() && typeof File !== "undefined" && typeof navigator !== "undefined" && typeof navigator.share === "function") {
+    const file = new File([blob], filename, { type: "image/png" });
+    if (!navigator.canShare || navigator.canShare({ files: [file] })) {
+      try {
+        await navigator.share({ files: [file], title });
+        return "shared";
+      } catch (err) {
+        if ((err as DOMException)?.name === "AbortError") return "shared";
+      }
+    }
+  }
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  return "downloaded";
 }
 
 function drawStar(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: number, color: string, alpha: number) {
@@ -251,175 +466,7 @@ async function renderResultImageBlob(
     ctx!.restore();
 
     if (preparedSvg) {
-      const spriteHref = preparedSvg.querySelector(":scope > image")?.getAttribute("href");
-      if (!spriteHref) throw new Error("ไม่พบภาพตัวละคร");
-      const spriteImg = await loadImage(spriteHref);
-      const fur = preparedSvg.dataset.preparedFur ?? "light";
-      const vbParts = (preparedSvg.getAttribute("viewBox") ?? `0 0 ${spriteImg.naturalWidth} ${spriteImg.naturalHeight}`).split(/\s+/).map(Number);
-      const vw = vbParts[2] || spriteImg.naturalWidth;
-      const vh = vbParts[3] || spriteImg.naturalHeight;
-
-      const off = document.createElement("canvas");
-      off.width = spriteImg.naturalWidth;
-      off.height = spriteImg.naturalHeight;
-      const octx = off.getContext("2d");
-      if (!octx) throw new Error("เบราว์เซอร์ไม่รองรับการสร้างภาพ");
-      octx.drawImage(spriteImg, 0, 0);
-
-      if (fur !== "light") {
-        const maskHref = preparedSvg.querySelector("mask image")?.getAttribute("href");
-        if (maskHref) {
-          const maskImg = await loadImage(maskHref);
-          const mcan = document.createElement("canvas");
-          mcan.width = off.width;
-          mcan.height = off.height;
-          const mctx = mcan.getContext("2d")!;
-          mctx.drawImage(maskImg, 0, 0, off.width, off.height);
-          const sdata = octx.getImageData(0, 0, off.width, off.height);
-          const mdata = mctx.getImageData(0, 0, off.width, off.height).data;
-          const spx = sdata.data;
-          for (let i = 0; i < spx.length; i += 4) {
-            const m = mdata[i] / 255;
-            if (m <= 0 || spx[i + 3] === 0) continue;
-            const r = spx[i], g = spx[i + 1], b = spx[i + 2];
-            let nr = r, ng = g, nb = b;
-            if (fur === "cream") {
-              const lum = 0.30 * r + 0.59 * g + 0.11 * b;
-              nr = lum + 0.17 * 255; ng = lum + 0.12 * 255; nb = lum + 0.08 * 255;
-            } else if (fur === "dark") {
-              const lum = 0.21 * r + 0.41 * g + 0.08 * b;
-              nr = lum + 0.04 * 255; ng = lum - 0.04 * 255; nb = lum - 0.08 * 255;
-            } else {
-              const lum = 0.30 * r + 0.59 * g + 0.11 * b;
-              nr = lum; ng = lum; nb = lum;
-            }
-            spx[i] = Math.round(r * (1 - m) + Math.max(0, Math.min(255, nr)) * m);
-            spx[i + 1] = Math.round(g * (1 - m) + Math.max(0, Math.min(255, ng)) * m);
-            spx[i + 2] = Math.round(b * (1 - m) + Math.max(0, Math.min(255, nb)) * m);
-          }
-          octx.putImageData(sdata, 0, 0);
-        }
-      }
-
-      const expr = preparedSvg.dataset.preparedExpression;
-      const faceBoxRaw = preparedSvg.dataset.faceBox;
-      if (expr && expr !== "blank" && faceBoxRaw) {
-        try {
-          const fb = JSON.parse(faceBoxRaw) as {
-            leftEye: [number, number];
-            rightEye: [number, number];
-            snout: [number, number, number, number];
-            furColor: string;
-          };
-          const [lx, ly] = fb.leftEye;
-          const [rx, ry] = fb.rightEye;
-          const [sx, sy, sw, sh] = fb.snout;
-          const scx = sx + sw / 2;
-          const mouthY = sy + sh * 0.52;
-          // Apply the exact same sRGB fur matrix to the eye-patch fill
-          let pr = 196, pg = 158, pb = 143;
-          if (fur === "cream") {
-            const lum = 0.30 * pr + 0.59 * pg + 0.11 * pb;
-            pr = Math.min(255, Math.round(lum + 0.17 * 255));
-            pg = Math.min(255, Math.round(lum + 0.12 * 255));
-            pb = Math.min(255, Math.round(lum + 0.08 * 255));
-          } else if (fur === "dark") {
-            const lum = 0.21 * pr + 0.41 * pg + 0.08 * pb;
-            pr = Math.max(0, Math.round(lum + 0.04 * 255));
-            pg = Math.max(0, Math.round(lum - 0.04 * 255));
-            pb = Math.max(0, Math.round(lum - 0.08 * 255));
-          } else if (fur === "gray") {
-            const lum = Math.round(0.30 * pr + 0.59 * pg + 0.11 * pb);
-            pr = lum; pg = lum; pb = lum;
-          }
-          octx.save();
-          octx.fillStyle = `rgb(${pr}, ${pg}, ${pb})`;
-          for (const [ex, ey] of [[lx, ly], [rx, ry]]) {
-            octx.beginPath();
-            octx.ellipse(ex, ey, 12, 12, 0, 0, Math.PI * 2);
-            octx.fill();
-          }
-          octx.lineCap = "round";
-          if (expr === "smile") {
-            octx.strokeStyle = "#231e30";
-            octx.lineWidth = 5;
-            for (const [ex, ey] of [[lx, ly], [rx, ry]]) {
-              octx.beginPath();
-              octx.moveTo(ex - 11, ey + 3);
-              octx.quadraticCurveTo(ex, ey - 9, ex + 11, ey + 3);
-              octx.stroke();
-            }
-            octx.fillStyle = "rgba(208, 128, 114, 0.56)";
-            for (const [ex, ey, dxB] of [[lx, ly, -1], [rx, ry, 1]]) {
-              octx.beginPath();
-              octx.ellipse(ex + dxB, ey + 20, 12, 5.5, 0, 0, Math.PI * 2);
-              octx.fill();
-            }
-            octx.strokeStyle = "#3a292d";
-            octx.lineWidth = 4;
-            octx.beginPath();
-            octx.moveTo(scx - 15, mouthY);
-            octx.quadraticCurveTo(scx, mouthY + 13, scx + 15, mouthY);
-            octx.stroke();
-          } else if (expr === "fun") {
-            for (const [ex, ey, dxB] of [[lx, ly, -1], [rx, ry, 1]]) {
-              octx.fillStyle = "#231e30";
-              octx.beginPath(); octx.arc(ex, ey, 11.5, 0, Math.PI * 2); octx.fill();
-              octx.fillStyle = "#ffffff";
-              octx.beginPath(); octx.arc(ex + 3, ey - 3.5, 3.6, 0, Math.PI * 2); octx.fill();
-              octx.fillStyle = "#f2e6ff";
-              octx.beginPath(); octx.arc(ex - 3.5, ey + 3.5, 2, 0, Math.PI * 2); octx.fill();
-              octx.fillStyle = "rgba(208, 128, 114, 0.62)";
-              octx.beginPath(); octx.ellipse(ex + dxB, ey + 20, 12, 5.5, 0, 0, Math.PI * 2); octx.fill();
-            }
-            octx.fillStyle = "#a64a52";
-            octx.strokeStyle = "#2d202a";
-            octx.lineWidth = 3;
-            octx.beginPath();
-            octx.moveTo(scx - 15, mouthY - 2);
-            octx.quadraticCurveTo(scx, mouthY + 20, scx + 15, mouthY - 2);
-            octx.closePath();
-            octx.fill();
-            octx.stroke();
-            octx.fillStyle = "#e88a8e";
-            octx.beginPath();
-            octx.moveTo(scx - 8, mouthY + 6);
-            octx.quadraticCurveTo(scx, mouthY + 15, scx + 8, mouthY + 6);
-            octx.closePath();
-            octx.fill();
-          } else if (expr === "sleepy") {
-            octx.strokeStyle = "#231e30";
-            octx.lineWidth = 5;
-            for (const [ex, ey] of [[lx, ly], [rx, ry]]) {
-              octx.beginPath();
-              octx.moveTo(ex - 11, ey - 2);
-              octx.quadraticCurveTo(ex, ey + 8, ex + 11, ey - 2);
-              octx.stroke();
-            }
-          }
-          octx.restore();
-        } catch {
-          // Ignore malformed faceBox
-        }
-      }
-
-      const scale = Math.min(aw / vw, ah / vh);
-      const dw = vw * scale;
-      const dh = vh * scale;
-      const dx = ax + (aw - dw) / 2;
-      const dy = ay + (ah - dh);
-      ctx!.drawImage(off, dx, dy, dw, dh);
-
-      const accEl = preparedSvg.querySelector<SVGImageElement>('image[data-layer="accessory"]');
-      const accHref = accEl?.getAttribute("href");
-      if (accEl && accHref) {
-        const accImg = await loadImage(accHref);
-        const ax0 = Number(accEl.getAttribute("x") ?? 0);
-        const ay0 = Number(accEl.getAttribute("y") ?? 0);
-        const aw0 = Number(accEl.getAttribute("width") ?? 0);
-        const ah0 = Number(accEl.getAttribute("height") ?? 0);
-        ctx!.drawImage(accImg, dx + ax0 * scale, dy + ay0 * scale, aw0 * scale, ah0 * scale);
-      }
+      await drawPreparedAvatarToCanvas(ctx!, preparedSvg, ax, ay, aw, ah);
       return;
     }
 
@@ -734,7 +781,7 @@ export async function downloadResultImage(
  * Generates an allowlisted result PNG and shares via native Web Share API when supported,
  * falling back cleanly to a local PNG download.
  */
-export async function shareOrDownloadResultImage(
+export async function smartSaveResultImage(
   root: HTMLElement,
   kind: ExportKind,
   persona: Persona | null,
@@ -744,34 +791,7 @@ export async function shareOrDownloadResultImage(
 ): Promise<"shared" | "downloaded"> {
   const blob = await renderResultImageBlob(root, kind, persona, format, playerName, identityOverride);
   const filename = format === "9:16" ? `en66-${kind}-story.png` : `en66-${kind}.png`;
-  const file = new File([blob], filename, { type: "image/png" });
-  const nav = navigator as Navigator & {
-    canShare?: (data: ShareData) => boolean;
-    share?: (data: ShareData) => Promise<void>;
-  };
-
-  if (typeof nav.share === "function" && (!nav.canShare || nav.canShare({ files: [file] }))) {
-    try {
-      await nav.share({
-        title: `ENGR66 · ${persona ?? "คืนนี้มีเรื่อง"}`,
-        text: "คืนนี้มีเรื่อง · เพื่อนคุณได้ตัวไหน?",
-        files: [file],
-      });
-      return "shared";
-    } catch (error) {
-      if (error instanceof DOMException && error.name === "AbortError") {
-        return "shared";
-      }
-    }
-  }
-
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = filename;
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-  return "downloaded";
+  return saveOrShareBlob(blob, filename, `ENGR66 · ${persona ?? "คืนนี้มีเรื่อง"}`);
 }
 
 
@@ -787,30 +807,8 @@ export function exportGuestPassText(pass: { name: string; major: string }): stri
   ];
 }
 
-async function inlineSvgImages(svg: SVGSVGElement): Promise<SVGSVGElement> {
-  const clone = svg.cloneNode(true) as SVGSVGElement;
-  clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
-  clone.setAttribute("xmlns:xlink", "http://www.w3.org/1999/xlink");
-  const images = Array.from(clone.querySelectorAll<SVGImageElement>("image"));
-  await Promise.all(
-    images.map(async (img) => {
-      const href = img.getAttribute("href") ?? img.getAttributeNS("http://www.w3.org/1999/xlink", "href");
-      if (!href || href.startsWith("data:")) return;
-      const res = await fetch(href);
-      if (!res.ok) return;
-      const blob = await res.blob();
-      const dataUrl = await new Promise<string>((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(String(reader.result));
-        reader.onerror = () => reject(reader.error);
-        reader.readAsDataURL(blob);
-      });
-      img.setAttribute("href", dataUrl);
-      img.setAttributeNS("http://www.w3.org/1999/xlink", "href", dataUrl);
-    })
-  );
-  return clone;
-}
+function drawAvatarFallbackNote() { return null; }
+void drawAvatarFallbackNote;
 
 async function renderGuestPassBlob(
   root: HTMLElement,
@@ -872,23 +870,7 @@ async function renderGuestPassBlob(
     ctx.drawImage(img, dx, dy, dw, dh);
   };
   if (preparedSvg) {
-    const vbParts = (preparedSvg.getAttribute("viewBox") ?? "").split(/\s+/).map(Number);
-    const vbW = vbParts[2] || 0;
-    const vbH = vbParts[3] || 0;
-    try {
-      const inlined = await inlineSvgImages(preparedSvg);
-      const serialized = new XMLSerializer().serializeToString(inlined);
-      const svgUrl = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(serialized)}`;
-      const img = await loadImage(svgUrl);
-      drawContain(img, vbW, vbH);
-    } catch {
-      const baseImgEl = preparedSvg.querySelector<SVGImageElement>(":scope > image");
-      const href = baseImgEl?.getAttribute("href") ?? baseImgEl?.getAttributeNS("http://www.w3.org/1999/xlink", "href");
-      if (href) {
-        const img = await loadImage(href);
-        drawContain(img, vbW, vbH);
-      }
-    }
+    await drawPreparedAvatarToCanvas(ctx, preparedSvg, (W - maxW) / 2, stageTop, maxW, maxH);
   } else if (base) {
     if (!base.complete || !base.naturalWidth) await base.decode();
     drawContain(base, base.naturalWidth, base.naturalHeight);
@@ -947,31 +929,12 @@ export async function downloadGuestPass(
  * Renders the personalized ENGR66 Guest Pass PNG on canvas (excluding student-ID digits/consent/IDs),
  * shares via native Web Share API when file sharing is supported, and falls back to PNG download otherwise.
  */
-export async function shareOrDownloadGuestPass(
+export async function smartSaveGuestPass(
   root: HTMLElement,
   pass: { name: string; major: string }
 ): Promise<"shared" | "downloaded"> {
   const blob = await renderGuestPassBlob(root, pass);
-
-  if (typeof File !== "undefined" && typeof navigator !== "undefined" && typeof navigator.share === "function") {
-    const file = new File([blob], "en66-guest-pass.png", { type: "image/png" });
-    if (typeof navigator.canShare === "function" && navigator.canShare({ files: [file] })) {
-      try {
-        await navigator.share({ files: [file], title: "ENGR66 Guest Pass" });
-        return "shared";
-      } catch (err) {
-        if ((err as DOMException)?.name === "AbortError") return "shared";
-      }
-    }
-  }
-
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = "en66-guest-pass.png";
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-  return "downloaded";
+  return saveOrShareBlob(blob, "en66-guest-pass.png", "ENGR66 Guest Pass");
 }
 
 /**
@@ -1194,7 +1157,7 @@ export async function downloadOracleCard(
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-export async function shareOrDownloadOracleCard(
+export async function smartSaveOracleCard(
   personaId: string | null | undefined,
   fallbackName: string | null = null,
   format: ExportFormat = "9:16",
@@ -1202,23 +1165,5 @@ export async function shareOrDownloadOracleCard(
 ): Promise<"shared" | "downloaded"> {
   const blob = await renderOracleCardBlob(personaId, fallbackName, format, readingIndex);
   const filename = format === "9:16" ? "en66-oracle-story.png" : "en66-oracle.png";
-  if (typeof File !== "undefined" && typeof navigator !== "undefined" && typeof navigator.share === "function") {
-    const file = new File([blob], filename, { type: "image/png" });
-    if (typeof navigator.canShare === "function" && navigator.canShare({ files: [file] })) {
-      try {
-        await navigator.share({ files: [file], title: "ENGR66 Oracle Card" });
-        return "shared";
-      } catch (err) {
-        if ((err as DOMException)?.name === "AbortError") return "shared";
-      }
-    }
-  }
-
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = filename;
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-  return "downloaded";
+  return saveOrShareBlob(blob, filename, "ENGR66 Oracle Card");
 }

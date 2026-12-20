@@ -7,7 +7,7 @@ import { DreamPoster } from "./dream-poster";
 import { PersonalityCard, PersonaPortrait } from "./personality-card";
 import { personas, resolvePersonaIdentity } from "./persona-catalog";
 import { ResultSharePreview } from "./result-share";
-import { downloadResultImage, shareOrDownloadResultImage, type ExportFormat, type ExportKind } from "./result-export";
+import { downloadResultImage, smartSaveResultImage, type ExportFormat, type ExportKind } from "./result-export";
 import { browserDemoMode } from "../registration/player-api";
 import { OptionalActivity } from "./optional-activity";
 import { OracleBooth } from "./oracle-booth";
@@ -31,18 +31,13 @@ export function PostgameHub({data,session,onSessionChange,name,avatar,onSave,onR
   const matchedProfile = personas.find((p) => p.id === result.personaCard.personaId);
   const personalizedIdentity = matchedProfile ? resolvePersonaIdentity(matchedProfile, data.planning) : null;
   async function download(kind:ExportKind) { try {setExportError("");if(!shareRef.current) throw new Error("ไม่พบภาพสำหรับส่งออก");await downloadResultImage(shareRef.current,kind,result.personaCard.persona,exportFormat,name,personalizedIdentity);} catch {setExportError("ไม่สามารถสร้างภาพได้ในเบราว์เซอร์นี้ คุณยังจับภาพตัวอย่างได้");} }
-  async function handleQuickShare(format:ExportFormat, mode:"download"|"share") {
+  async function handleQuickShare(format:ExportFormat) {
     try {
       setExportError("");
       setShareStatus("");
       if(!heroAvatarRef.current) throw new Error("ไม่พบภาพสำหรับส่งออก");
-      if(mode === "share") {
-        const outcome = await shareOrDownloadResultImage(heroAvatarRef.current,"personality",result.personaCard.persona,format,name,personalizedIdentity);
-        setShareStatus(outcome === "shared" ? "เปิดหน้าต่างแชร์เรียบร้อย" : "บันทึกภาพลงเครื่องแล้ว");
-      } else {
-        await downloadResultImage(heroAvatarRef.current,"personality",result.personaCard.persona,format,name,personalizedIdentity);
-        setShareStatus(format === "9:16" ? "บันทึกภาพ IG Story (9:16) แล้ว" : "บันทึกภาพโพสต์ (4:5) แล้ว");
-      }
+      const outcome = await smartSaveResultImage(heroAvatarRef.current,"personality",result.personaCard.persona,format,name,personalizedIdentity);
+      setShareStatus(outcome === "shared" ? "เปิดหน้าต่างบันทึกภาพแล้ว" : format === "9:16" ? "บันทึกภาพ IG Story (9:16) แล้ว" : "บันทึกภาพโพสต์ (4:5) แล้ว");
       setShareMenuOpen(false);
     } catch {
       setExportError("ไม่สามารถสร้างภาพได้ในเบราว์เซอร์นี้ คุณยังจับภาพตัวอย่างได้");
@@ -79,14 +74,11 @@ export function PostgameHub({data,session,onSessionChange,name,avatar,onSave,onR
       </button>
       {shareMenuOpen && (
         <div id="persona-share-menu" className="persona-share-menu" role="menu" aria-label="ตัวเลือกบันทึกภาพและแชร์">
-          <button type="button" role="menuitem" onClick={() => void handleQuickShare("9:16", "download")}>
-            บันทึกรูป IG Story (9:16)
+          <button type="button" role="menuitem" onClick={() => void handleQuickShare("9:16")}>
+            IG Story (9:16)
           </button>
-          <button type="button" role="menuitem" onClick={() => void handleQuickShare("4:5", "download")}>
-            บันทึกรูปโพสต์ (4:5)
-          </button>
-          <button type="button" role="menuitem" onClick={() => void handleQuickShare("9:16", "share")}>
-            แชร์ภาพตอนนี้
+          <button type="button" role="menuitem" onClick={() => void handleQuickShare("4:5")}>
+            โพสต์ (4:5)
           </button>
         </div>
       )}
