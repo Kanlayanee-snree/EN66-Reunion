@@ -756,6 +756,11 @@ export function DreamGame({
     }
   }
   async function handleReplay() {
+    if (typeof window !== "undefined") {
+      // Full navigation ensures a clean local-memory replay starting from the opening envelope.
+      window.location.href = "/?replay=1";
+      return;
+    }
     if (persistenceEnabled) {
       setFinalizing(true);
       setFinalizeError("");

@@ -50,6 +50,16 @@ export function Phase2({ initialStage = "intro" }: { initialStage?: "intro" | "r
 
   useEffect(() => {
     let active = true;
+    const isLocalReplay =
+      typeof window !== "undefined" && new URLSearchParams(window.location.search).get("replay") === "1";
+    if (isLocalReplay) {
+      void Promise.resolve().then(() => {
+        if (!active) return;
+        setApiNotice("รอบเล่นซ้ำในเครื่อง (ไม่บันทึกทับคำตอบเดิมในฐานข้อมูล)");
+        setCheckingPersistence(false);
+      });
+      return () => { active = false; };
+    }
     bootstrapRequestRef.current ??= localPlayer.session();
     void bootstrapRequestRef.current
       .then((sess) => {

@@ -84,7 +84,12 @@ export function OpeningGame() {
             <button type="button" className="opening-secondary-skip" onClick={() => act({ type: "skip" })}>ข้ามฉาก</button>
           )
         )}
-        <Link href="/start" onClick={() => { pacer.cancel(); if (uploadRef.current) { clearTimeout(uploadRef.current); uploadRef.current = null; } }}>ข้ามบทนำ</Link>
+        <Link
+          href={typeof window !== "undefined" && new URLSearchParams(window.location.search).get("replay") === "1" ? "/start?replay=1" : "/start"}
+          onClick={() => { pacer.cancel(); if (uploadRef.current) { clearTimeout(uploadRef.current); uploadRef.current = null; } }}
+        >
+          ข้ามบทนำ
+        </Link>
         <GameMusicToggle />
       </div>
     </header>
