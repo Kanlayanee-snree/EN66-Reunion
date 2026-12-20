@@ -99,19 +99,54 @@ export function createOperationKey(prefix = "op"): string {
   return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 12)}`;
 }
 
+let cachedSession: { value: LocalSession | null; expiresAt: number } | null = null;
+let inflightSession: Promise<LocalSession | null> | null = null;
+
+export function clearSessionCache() {
+  cachedSession = null;
+  inflightSession = null;
+}
+
 export const localPlayer = {
-  session: async ():Promise<LocalSession|null> => {if(browserDemoMode)return null;const response=await call<LocalSession|{mode:'memory-only'}>('session');return response.mode==='memory-only'?null:response;},
-  register: (registration: Registration, noticeVersion: string) =>
-    call<{ registered: true }>("registration", "POST", {
+  session: async (): Promise<LocalSession | null> => {
+    if (browserDemoMode) return null;
+    if (cachedSession && cachedSession.expiresAt > Date.now()) {
+      return cachedSession.value;
+    }
+    if (!inflightSession) {
+      inflightSession = call<LocalSession | { mode: "memory-only" }>("session")
+        .then((response) => {
+          const val = response.mode === "memory-only" ? null : response;
+          cachedSession = { value: val, expiresAt: Date.now() + 30_000 };
+          return val;
+        })
+        .finally(() => {
+          inflightSession = null;
+        });
+    }
+    return inflightSession;
+  },
+  register: async (registration: Registration, noticeVersion: string) => {
+    clearSessionCache();
+    return call<{ registered: true }>("registration", "POST", {
       major:registration.major,luckyDraw:registration.luckyDraw,digits:registration.luckyDraw?registration.digits:'',
       ...(registration.luckyDraw?{name:registration.name}:{}),
       noticeVersion,
       acknowledged: true,
-    }),
-  withdrawDraw:()=>call<{withdrawn:true}>('draw/withdraw','POST',{}),
-  optInDraw:(input:{name:string;major:string;digits:string})=>call<{registered:true}>('draw/opt-in','POST',input),
-  run: (avatar: AvatarConfig, replay = false) =>
-    call<LocalRun>("runs", "POST", replay ? { avatar, replay: true } : { avatar }),
+    });
+  },
+  withdrawDraw: async () => {
+    clearSessionCache();
+    return call<{ withdrawn: true }>("draw/withdraw", "POST", {});
+  },
+  optInDraw: async (input: { name: string; major: string; digits: string }) => {
+    clearSessionCache();
+    return call<{ registered: true }>("draw/opt-in", "POST", input);
+  },
+  run: async (avatar: AvatarConfig, replay = false) => {
+    clearSessionCache();
+    return call<LocalRun>("runs", "POST", replay ? { avatar, replay: true } : { avatar });
+  },
   getRun: (id: string) => call<LocalRun>(`runs/${id}`),
   save: (
     id: string,
@@ -123,22 +158,26 @@ export const localPlayer = {
     checkpoint?: StoryCheckpoint,
     photos?: AvatarConfig[],
   ) => call<{ revision: number }>(`runs/${id}`, "PATCH", { revision, answers, story, avatar, ...(fictionalEnergy ? {fictionalEnergy} : {}), ...(checkpoint ? {checkpoint} : {}), ...(photos ? {photos} : {}) }),
-  finalize: (id: string, revision: number, key: string) =>
-    call<{
+  finalize: async (id: string, revision: number, key: string) => {
+    clearSessionCache();
+    return call<{
       runId: string;
       scoringVersion: "v2.1";
       selectedPersonaId: string | null;
       scoring: ScoringV21Result | ScoringV22Result | ScoringV23Result | ScoringV24Result | ScoringV25Result | ScoringV26Result | ScoringV27Result;
       acceptedRevision: number;
-    }>(`runs/${id}/finalize`, "POST", { revision }, key),
+    }>(`runs/${id}/finalize`, "POST", { revision }, key);
+  },
   result: () => call<AcceptedResult>("result"),
-  updateResponse: (revision: number, answers: Record<string, string[]>, key: string) =>
-    call<{ runId: string; revision: number; answers: Record<string, string[]> }>(
+  updateResponse: async (revision: number, answers: Record<string, string[]>, key: string) => {
+    clearSessionCache();
+    return call<{ runId: string; revision: number; answers: Record<string, string[]> }>(
       "response",
       "PATCH",
       { revision, answers },
       key,
-    ),
+    );
+  },
   popularity: (kind: "themes" | "artists" | "question", questionId?: string) =>
     call<PublicPopularityResponse>(
       kind === "question" && questionId

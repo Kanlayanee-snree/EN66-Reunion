@@ -384,6 +384,9 @@ export async function POST(req: NextRequest, context: { params: Promise<{ path: 
     if(path.join('/')==='registration'&&body&&typeof body==='object'&&'luckyDraw' in body&&body.luckyDraw===true){
       try{if(await db(settings.dbUrl).drawClosure.findUnique({where:{id:'en66'},select:{id:true}}))return json({error:'draw_closed'},409);}catch{/* Keep the generic error if connectivity failed. */}
     }
+    if (error instanceof Error && error.message === "Duplicate draw entry") {
+      return json({ error: "duplicate_draw_entry" }, 409);
+    }
     if (error instanceof Error && /conflict/i.test(error.message)) {
       return json({ error: "conflict" }, 409);
     }
@@ -466,6 +469,9 @@ export async function PATCH(req: NextRequest, context: { params: Promise<{ path:
 
     return json({ error: "not_found" }, 404);
   } catch (error) {
+    if (error instanceof Error && error.message === "Duplicate draw entry") {
+      return json({ error: "duplicate_draw_entry" }, 409);
+    }
     if (error instanceof Error && /conflict/i.test(error.message)) {
       return json({ error: "conflict" }, 409);
     }
