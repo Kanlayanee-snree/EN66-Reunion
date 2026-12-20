@@ -33,6 +33,7 @@ export function Phase2({ initialStage = "intro" }: { initialStage?: "intro" | "r
   const [passShareStatus, setPassShareStatus] = useState("");
   const [passMenuOpen, setPassMenuOpen] = useState(false);
   const [persistence, setPersistence] = useState<LocalSession | null>(null);
+  const [localReplayMode, setLocalReplayMode] = useState(false);
   const [checkingPersistence, setCheckingPersistence] = useState(true);
   const [persistedRun, setPersistedRun] = useState<LocalRun | null>(null);
   const [persistedResult, setPersistedResult] = useState<AcceptedResult | null>(null);
@@ -50,11 +51,21 @@ export function Phase2({ initialStage = "intro" }: { initialStage?: "intro" | "r
 
   useEffect(() => {
     let active = true;
-    const isLocalReplay =
-      typeof window !== "undefined" && new URLSearchParams(window.location.search).get("replay") === "1";
+    let isLocalReplay = false;
+    if (typeof window !== "undefined") {
+      isLocalReplay = new URLSearchParams(window.location.search).get("replay") === "1";
+      if (!isLocalReplay) {
+        try {
+          isLocalReplay = sessionStorage.getItem("en66_local_replay") === "1";
+        } catch {
+          /* ignore */
+        }
+      }
+    }
     if (isLocalReplay) {
       void Promise.resolve().then(() => {
         if (!active) return;
+        setLocalReplayMode(true);
         setApiNotice("รอบเล่นซ้ำในเครื่อง (ไม่บันทึกทับคำตอบเดิมในฐานข้อมูล)");
         setCheckingPersistence(false);
       });
@@ -304,11 +315,11 @@ export function Phase2({ initialStage = "intro" }: { initialStage?: "intro" | "r
         <span className="phase2-spinner" aria-hidden="true" />
       </div>
     )}
-    {stage === "registration" && !checkingPersistence && <section className="phase2-card registration-card"><p className="phase2-kicker">ENGR66 GUEST REGISTRATION</p><h1>ทำความรู้จักกันหน่อย</h1><p>ก่อนจะไปป่วนงานรวมรุ่น</p>{apiNotice && <p role="status" className="privacy">{apiNotice}</p>}{!browserDemoMode && <p className="privacy">หลังรีเฟรช เกมเล่นต่อได้โดยใช้คำเรียก “คุณ” แทนชื่อเดิม <a href="/privacy">จัดการข้อมูลและยกเลิก Lucky Draw</a></p>}<form onSubmit={event => void handleRegistrationSubmit(event)}>
-      <label>{browserDemoMode ? "ชื่อสมมติหรือชื่อเล่นสมมติ" : "ชื่อหรือชื่อเล่น"} <small>{browserDemoMode ? "ใช้ชื่อสมมติเท่านั้น ข้อมูลอยู่ในหน่วยความจำของแท็บนี้" : "ใช้ในเกมเท่านั้น หากไม่ร่วม Lucky Draw จะไม่ส่งชื่อไปเซิร์ฟเวอร์"}</small><input autoComplete="off" required value={registration.name} onChange={event => { setApiError(""); setRegistration({ ...registration, name:event.target.value }); }} aria-invalid={registration.name.length > 0 && !displayNameValid(registration.name)} /></label>{registration.name.length > 0 && !displayNameValid(registration.name) && <p role="alert">ชื่อมีได้ไม่เกิน 80 ตัวอักษร และต้องไม่มีอักขระควบคุม</p>}
+    {stage === "registration" && !checkingPersistence && <section className="phase2-card registration-card"><p className="phase2-kicker">ENGR66 GUEST REGISTRATION</p><h1>ทำความรู้จักกันหน่อย</h1><p>ก่อนจะไปป่วนงานรวมรุ่น</p>{apiNotice && <p role="status" className="privacy">{apiNotice}</p>}{!browserDemoMode && !localReplayMode && <p className="privacy">หลังรีเฟรช เกมเล่นต่อได้โดยใช้คำเรียก “คุณ” แทนชื่อเดิม <a href="/privacy">จัดการข้อมูลและยกเลิก Lucky Draw</a></p>}<form onSubmit={event => void handleRegistrationSubmit(event)}>
+      <label>{browserDemoMode ? "ชื่อสมมติหรือชื่อเล่นสมมติ" : "ชื่อหรือชื่อเล่น"} <small>{browserDemoMode ? "ใช้ชื่อสมมติเท่านั้น ข้อมูลอยู่ในหน่วยความจำของแท็บนี้" : localReplayMode ? "ใช้แสดงในรอบเล่นซ้ำนี้เท่านั้น ไม่บันทึกลงฐานข้อมูล" : "ใช้ในเกมเท่านั้น หากไม่ร่วม Lucky Draw จะไม่ส่งชื่อไปเซิร์ฟเวอร์"}</small><input autoComplete="off" required value={registration.name} onChange={event => { setApiError(""); setRegistration({ ...registration, name:event.target.value }); }} aria-invalid={registration.name.length > 0 && !displayNameValid(registration.name)} /></label>{registration.name.length > 0 && !displayNameValid(registration.name) && <p role="alert">ชื่อมีได้ไม่เกิน 80 ตัวอักษร และต้องไม่มีอักขระควบคุม</p>}
       <label>สาขาวิศวกรรม <small>เพื่อแสดงสาขาบนบัตร</small><select required value={registration.major} onChange={event => { setApiError(""); setRegistration({ ...registration, major:event.target.value }); }}><option value="">คุณเลือกสาขา</option>{provisionalMajors.map(major => <option key={major}>{major}</option>)}</select></label>
-      {!browserDemoMode && <><label className="checkbox"><input type="checkbox" disabled={persistence?.drawAvailable===false} checked={registration.luckyDraw} onChange={event => { setApiError(""); setRegistration(setLuckyDraw(registration, event.target.checked)); }} /> สนใจร่วม Lucky Draw (ไม่บังคับ)</label><p className="field-hint">สมัครเพิ่มได้ภายหลังที่หน้าจบเกม · จำกัด 1 สิทธิ์ต่อ 1 คน</p></>}
-      {registration.luckyDraw && <label>เลขท้ายรหัสนักศึกษา 4 หลัก <small>เก็บชื่อ สาขา และเลขท้ายเฉพาะผู้สมัครใจร่วมรางวัล ยกเลิกได้ภายหลัง</small><input inputMode="numeric" autoComplete="off" maxLength={4} pattern="[0-9]{4}" value={registration.digits} onChange={event => { setApiError(""); setRegistration({ ...registration, digits:event.target.value.replace(/[^0-9]/g, "").slice(0,4) }); }} /></label>}
+      {!browserDemoMode && !localReplayMode && <><label className="checkbox"><input type="checkbox" disabled={persistence?.drawAvailable===false} checked={registration.luckyDraw} onChange={event => { setApiError(""); setRegistration(setLuckyDraw(registration, event.target.checked)); }} /> สนใจร่วม Lucky Draw (ไม่บังคับ)</label><p className="field-hint">สมัครเพิ่มได้ภายหลังที่หน้าจบเกม · จำกัด 1 สิทธิ์ต่อ 1 คน</p></>}
+      {!localReplayMode && registration.luckyDraw && <label>เลขท้ายรหัสนักศึกษา 4 หลัก <small>เก็บชื่อ สาขา และเลขท้ายเฉพาะผู้สมัครใจร่วมรางวัล ยกเลิกได้ภายหลัง</small><input inputMode="numeric" autoComplete="off" maxLength={4} pattern="[0-9]{4}" value={registration.digits} onChange={event => { setApiError(""); setRegistration({ ...registration, digits:event.target.value.replace(/[^0-9]/g, "").slice(0,4) }); }} /></label>}
       {persistence && (
         <label className="checkbox" data-privacy-ack="true">
           <input

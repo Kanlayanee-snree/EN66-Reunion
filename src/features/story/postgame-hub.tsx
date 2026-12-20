@@ -102,7 +102,7 @@ export function PostgameHub({data,session,onSessionChange,name,avatar,onSave,onR
       </button>
     </div>
   );
-  return <section className="postgame-hub"><div ref={heroAvatarRef}><PersonalityCard name={name} avatar={avatar} card={result.personaCard} personalizedIdentity={personalizedIdentity} shareAction={shareAction} /></div><section id="en66-oracle-section" className="postgame-oracle-section"><OracleBooth personaCard={result.personaCard} avatar={avatar} inline /></section>{!browserDemoMode && <><LateLuckyDrawOptIn /><p><a href="/privacy">จัดการข้อมูลและยกเลิก Lucky Draw</a></p></>}<nav className="hub-actions" aria-label="เมนูหลังจบเรื่อง">
+  return <section className="postgame-hub"><div ref={heroAvatarRef}><PersonalityCard name={name} avatar={avatar} card={result.personaCard} personalizedIdentity={personalizedIdentity} shareAction={shareAction} /></div><section id="en66-oracle-section" className="postgame-oracle-section"><OracleBooth personaCard={result.personaCard} avatar={avatar} inline /></section>{!browserDemoMode && Boolean(persistenceNotice) && <><LateLuckyDrawOptIn /><p><a href="/privacy">จัดการข้อมูลและยกเลิก Lucky Draw</a></p></>}<nav className="hub-actions" aria-label="เมนูหลังจบเรื่อง">
       <button type="button" className="hub-menu-card hub-menu-poster" aria-label="ดูโปสเตอร์ของคุณ" onClick={()=>setView("poster")}><strong>โปสเตอร์ของคุณ</strong><span>เก็บภาพคืนในจินตนาการ</span></button>
       <button type="button" className="hub-menu-card hub-menu-memory" aria-label="Memory Book" onClick={()=>setView("memory")}><strong>Memory Book</strong><span>ย้อนดูช่วงเวลาที่พบกัน</span></button>
       <button type="button" className="hub-menu-card hub-menu-connection" onClick={()=>setView("connection")}><strong>ชวนเพื่อนทำภารกิจ</strong><span>เลือกกิจกรรมสมมติในแบบของคุณ</span></button>
@@ -110,5 +110,5 @@ export function PostgameHub({data,session,onSessionChange,name,avatar,onSave,onR
       <button type="button" className="hub-menu-card hub-menu-avatar" aria-label="ปรับอวตาร" onClick={()=>setView("avatar")}><strong>ห้องแต่งตัว</strong><span>เปลี่ยนลุคให้หมีของคุณ</span></button>
       <button type="button" className="hub-menu-card hub-menu-roam" aria-label="สำรวจงานอย่างอิสระ" onClick={()=>setView("roam")}><strong>เดินเล่นรอบงาน</strong><span>กลับไปแวะโซนที่ชอบ</span></button>
       <button type="button" className="hub-menu-card hub-menu-preferences" aria-label="แก้ไขความเห็นเกี่ยวกับงาน" onClick={()=>setView("preferences")}><strong>ความเห็นเกี่ยวกับงาน</strong><span>ตอบหรือแก้ไขได้ตามต้องการ</span></button>
-    </nav><p className="postgame-footer-notice">{persistenceNotice ?? "จบเรื่องราวฉบับทดลอง · ทุกอย่างเป็นเรื่องจำลอง ไม่ยืนยันการเข้าร่วมงานจริง ข้อมูลอยู่ในความจำและหายเมื่อรีเฟรช"}</p></section>;
+    </nav><p className="postgame-footer-notice">{persistenceNotice ?? (browserDemoMode ? "จบเรื่องราวฉบับทดลอง · ทุกอย่างเป็นเรื่องจำลอง ไม่ยืนยันการเข้าร่วมงานจริง ข้อมูลอยู่ในความจำและหายเมื่อรีเฟรช" : "รอบเล่นซ้ำในเครื่อง · ไม่บันทึกทับคำตอบเดิมในฐานข้อมูล")}</p></section>;
 }
