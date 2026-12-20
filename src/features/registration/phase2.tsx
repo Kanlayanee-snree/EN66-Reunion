@@ -92,15 +92,15 @@ export function Phase2({ initialStage = "intro" }: { initialStage?: "intro" | "r
             digits: "",
           });
           setPrivacyAck(true);
-          if (sess.activeRun) {
-            setAvatar(sess.activeRun.avatar);
-            setPersistedRun(sess.activeRun);
-            setPersistedResult(sess.acceptedResult);
-            setStage("end");
-          } else if (sess.acceptedResult) {
+          if (sess.acceptedResult) {
             setAvatar(sess.acceptedResult.avatar);
             setPersistedRun(null);
             setPersistedResult(sess.acceptedResult);
+            setStage("end");
+          } else if (sess.activeRun) {
+            setAvatar(sess.activeRun.avatar);
+            setPersistedRun(sess.activeRun);
+            setPersistedResult(null);
             setStage("end");
           } else {
             setStage("wardrobe");

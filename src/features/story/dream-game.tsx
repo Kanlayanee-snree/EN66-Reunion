@@ -762,8 +762,8 @@ export function DreamGame({
       } catch {
         /* ignore storage restrictions */
       }
-      // Full navigation ensures a clean local-memory replay starting from the opening envelope.
-      window.location.href = "/?replay=1";
+      // Full navigation starts a clean local-memory replay straight from the opening story.
+      window.location.href = "/preview?replay=1";
       return;
     }
     if (persistenceEnabled) {
