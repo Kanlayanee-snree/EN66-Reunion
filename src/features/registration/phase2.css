@@ -495,6 +495,40 @@
   to { transform: rotate(360deg); }
 }
 
+.phase2-error-alert {
+  color: #ff8b94;
+  font-weight: 600;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  background: rgba(255, 92, 114, 0.14);
+  border: 1px solid rgba(255, 139, 148, 0.45);
+  border-radius: 0.75rem;
+  padding: 0.65rem 0.85rem;
+  margin: 0.25rem 0;
+}
+
+.phase2-privacy-details summary {
+  list-style: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  cursor: pointer;
+  color: #f4ca83;
+  font-weight: 600;
+}
+
+.phase2-privacy-details summary::-webkit-details-marker {
+  display: none;
+}
+
+.phase2-privacy-chevron {
+  transition: transform 0.2s ease;
+}
+
+.phase2-privacy-details[open] .phase2-privacy-chevron {
+  transform: rotate(180deg);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .phase2 button,
   .guest-pass-ticket,

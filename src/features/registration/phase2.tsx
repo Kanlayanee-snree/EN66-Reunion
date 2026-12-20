@@ -258,7 +258,7 @@ export function Phase2({ initialStage = "intro" }: { initialStage?: "intro" | "r
       } else if(err instanceof PlayerApiError&&err.code==='draw_closed'){
         setPersistence(value=>value?{...value,drawAvailable:false}:value);setRegistration(value=>setLuckyDraw(value,false));setApiError('ทะเบียนรางวัลปิดแล้ว คุณยังเล่นได้โดยไม่ร่วม Lucky Draw กรุณากดยืนยันอีกครั้ง');
       } else if (err instanceof PlayerApiError && err.code === "duplicate_draw_entry") {
-        setApiError("ชื่อ สาขา และเลขท้าย 4 หลักนี้เคยลงทะเบียน Lucky Draw ไปแล้ว หากต้องการเล่นเกมต่อให้เอาติ๊กถูก Lucky Draw ออกครับ");
+        setApiError("ชื่อ สาขา และเลขท้าย 4 หลักนี้เคยลงทะเบียน Lucky Draw ไปแล้ว หากต้องการเล่นเกมต่อให้ยกเลิกการเลือก Lucky Draw ค่ะ");
       } else if (err instanceof PlayerApiError && err.status === 409) {
         setApiError("พบข้อมูลลงทะเบียนเดิมในเบราว์เซอร์นี้ กรุณารีเฟรชหน้าเพื่อกู้คืนเซสชัน");
       } else if (err instanceof PlayerApiError && err.status === 429) {
@@ -336,8 +336,22 @@ export function Phase2({ initialStage = "intro" }: { initialStage?: "intro" | "r
           ? `${persistence.mode==='owner-approved-production'?'':'โหมดทดสอบ: ใช้ข้อมูลสมมติเท่านั้น '}${privacySummary} การเล่นไม่ใช่การยืนยันเข้าร่วมงานจริง`
           : "ข้อมูลอยู่ในหน่วยความจำของหน้านี้เท่านั้น ไม่ถูกบันทึกหรือส่งออก การเล่นไม่ใช่การยืนยันเข้าร่วมงานจริง ยังไม่มีการจับรางวัล"}
       </p>
-      {!browserDemoMode && <details className="privacy" data-full-privacy-notice><summary>อ่านประกาศความเป็นส่วนตัวฉบับเต็ม</summary><p style={{whiteSpace:'pre-line'}}>{persistence?.mode==='owner-approved-production'?persistence.noticeText:privacyNoticeDraft}</p></details>}
-      {apiError && <p role="alert" className="privacy">{apiError}</p>}
+      {!browserDemoMode && (
+        <details className="privacy phase2-privacy-details" data-full-privacy-notice>
+          <summary>
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M4.5 2.5h4.8l3.2 3.2v7.8a1 1 0 0 1-1 1h-7a1 1 0 0 1-1-1v-10a1 1 0 0 1 1-1Z" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" />
+              <path d="M9.3 2.5v3.2h3.2M5.5 8.5h5M5.5 11h3.5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+            </svg>
+            <span>อ่านประกาศความเป็นส่วนตัวฉบับเต็ม</span>
+            <svg className="phase2-privacy-chevron" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M4 6l4 4 4-4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </summary>
+          <p style={{whiteSpace:'pre-line'}}>{persistence?.mode==='owner-approved-production'?persistence.noticeText:privacyNoticeDraft}</p>
+        </details>
+      )}
+      {apiError && <p role="alert" className="phase2-error-alert">{apiError}</p>}
       <button className="phase2-primary" disabled={checkingPersistence || persistence?.collectionOpen===false || !registrationValid(effective) || (Boolean(persistence) && !privacyAck) || submitting}>
         {checkingPersistence ? "กำลังตรวจสอบ..." : submitting ? "กำลังบันทึก..." : "ไปแต่งตัวกัน"}
       </button>
