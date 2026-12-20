@@ -5,7 +5,6 @@ import { registrationValid } from "../registration/registration";
 import { hashCredential,issueCredential } from "./credentials";
 
 export const LOCAL_NOTICE_VERSION="local-synthetic-v1";
-const normalizeDrawName=(name:string)=>name.trim().replace(/\s+/g," ").toLowerCase();
 const registration=z.strictObject({name:z.string().max(160).optional(),major:z.string().max(100),luckyDraw:z.boolean(),digits:z.string().max(4),noticeVersion:z.string().min(1).max(80),acknowledged:z.literal(true)});
 type FingerprintInput={name?:string;major:string;luckyDraw:boolean;digits:string;noticeVersion:string};
 export function registrationFingerprint(token:string,value:FingerprintInput):string {
@@ -35,10 +34,8 @@ export async function registerLocal(db:PrismaClient,token:string,input:unknown,e
    // must wait before claiming a bootstrap that retention is about to remove.
    await tx.$executeRaw`LOCK TABLE "Participant", "DrawEntry" IN ROW EXCLUSIVE MODE`;
    if(value.luckyDraw){
-    const cleanName=value.name!.trim().replace(/\s+/g," ");
-    const normName=normalizeDrawName(cleanName);
-    const sameMajorDigits=await tx.drawEntry.findMany({where:{major:value.major,digits:value.digits},select:{name:true}});
-    if(sameMajorDigits.some(row=>normalizeDrawName(row.name)===normName))throw new Error("Duplicate draw entry");
+    const existingMajorDigits=await tx.drawEntry.findFirst({where:{major:value.major,digits:value.digits},select:{participantId:true}});
+    if(existingMajorDigits)throw new Error("Duplicate draw entry");
    }
    const claimed=await tx.browserBootstrap.deleteMany({where:{tokenHash,expiresAt:{gt:new Date()}}});
    if(claimed.count!==1)throw new Error('Unissued or expired registration credential');

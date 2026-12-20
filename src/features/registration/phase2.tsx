@@ -258,7 +258,7 @@ export function Phase2({ initialStage = "intro" }: { initialStage?: "intro" | "r
       } else if(err instanceof PlayerApiError&&err.code==='draw_closed'){
         setPersistence(value=>value?{...value,drawAvailable:false}:value);setRegistration(value=>setLuckyDraw(value,false));setApiError('ทะเบียนรางวัลปิดแล้ว คุณยังเล่นได้โดยไม่ร่วม Lucky Draw กรุณากดยืนยันอีกครั้ง');
       } else if (err instanceof PlayerApiError && err.code === "duplicate_draw_entry") {
-        setApiError("ชื่อ สาขา และเลขท้าย 4 หลักนี้เคยลงทะเบียน Lucky Draw ไปแล้ว หากต้องการเล่นเกมต่อให้ยกเลิกการเลือก Lucky Draw ค่ะ");
+        setApiError("สาขาและเลขท้าย 4 หลักนี้เคยลงทะเบียน Lucky Draw ไปแล้ว หากต้องการเล่นเกมต่อให้ยกเลิกการเลือก Lucky Draw ค่ะ");
       } else if (err instanceof PlayerApiError && err.status === 409) {
         setApiError("พบข้อมูลลงทะเบียนเดิมในเบราว์เซอร์นี้ กรุณารีเฟรชหน้าเพื่อกู้คืนเซสชัน");
       } else if (err instanceof PlayerApiError && err.status === 429) {

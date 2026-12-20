@@ -51,7 +51,7 @@ export function LateLuckyDrawOptIn() {
         setDone(true);
         setStatus("บัญชีนี้สมัคร Lucky Draw ไปแล้ว");
       } else if (err instanceof PlayerApiError && err.code === "duplicate_entry") {
-        setStatus("พบข้อมูลชื่อ สาขา และเลขท้าย 4 หลักนี้ลงทะเบียนไปแล้ว");
+        setStatus("สาขาและเลขท้าย 4 หลักนี้เคยลงทะเบียน Lucky Draw ไปแล้วค่ะ");
       } else if (err instanceof PlayerApiError && err.code === "draw_closed") {
         setStatus("ทะเบียนรางวัลปิดแล้ว");
       } else {

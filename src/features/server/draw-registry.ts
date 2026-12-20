@@ -3,15 +3,12 @@ import {resolveSession} from './persistence';
 import {organizerCan} from './organizer';
 export const DRAW_COMPLETION_CONFIRMATION='prizes-distributed-and-recipients-verified';
 
-const normalizeDrawName = (name: string) => name.trim().replace(/\s+/g, ' ').toLowerCase();
-
 export async function optInLuckyDraw(
  db: PrismaClient,
  token: string,
  input: { name: string; major: string; digits: string }
 ): Promise<{ ok: true } | { ok: false; reason: 'draw_closed' | 'already_registered' | 'duplicate_entry' }> {
  const cleanName = input.name.trim().replace(/\s+/g, ' ');
- const normName = normalizeDrawName(cleanName);
  const participantId = await resolveSession(db, token);
  if (!participantId) throw new Error('Unauthorized');
  return db.$transaction(async tx => {
@@ -20,13 +17,13 @@ export async function optInLuckyDraw(
   const [closed, existingEntry, sameMajorDigits] = await Promise.all([
    tx.drawClosure.findUnique({ where: { id: 'en66' }, select: { id: true } }),
    tx.drawEntry.findUnique({ where: { participantId }, select: { participantId: true } }),
-   tx.drawEntry.findMany({ where: { major: input.major, digits: input.digits }, select: { name: true } }),
+   tx.drawEntry.findFirst({ where: { major: input.major, digits: input.digits }, select: { participantId: true } }),
   ]);
   if (closed) return { ok: false, reason: 'draw_closed' };
   // Check 1: 1 session / participant = 1 Lucky Draw entry
   if (existingEntry) return { ok: false, reason: 'already_registered' };
-  // Check 2: prevent duplicate (name + major + last 4 digits) across different sessions/incognito
-  if (sameMajorDigits.some(row => normalizeDrawName(row.name) === normName)) {
+  // Check 2: prevent duplicate (major + last 4 digits) across different sessions/incognito
+  if (sameMajorDigits) {
    return { ok: false, reason: 'duplicate_entry' };
   }
   await Promise.all([
