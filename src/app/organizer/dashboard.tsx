@@ -62,6 +62,7 @@ function sortTableItems(table: AnonymousTable) {
   });
 }
 
+const DEFAULT_SURVEY_OPEN_LOCAL = "2026-12-19T00:00";
 const DEFAULT_EVENT_END_LOCAL = "2027-06-16T22:00";
 
 function toBangkokDateTimeLocal(date: Date): string {
@@ -106,7 +107,7 @@ export default function OrganizerDashboard({ mode = "test" }: { mode?: string })
   const [showReviewEditor, setShowReviewEditor] = useState(false);
 
   const [eventEnd, setEventEnd] = useState(DEFAULT_EVENT_END_LOCAL);
-  const [opening, setOpening] = useState(() => toBangkokDateTimeLocal(new Date()));
+  const [opening, setOpening] = useState(DEFAULT_SURVEY_OPEN_LOCAL);
   const [cancelledAt, setCancelledAt] = useState("");
   const [lifecycle, setLifecycle] = useState("active");
   const [policy, setPolicy] = useState<PolicyState | null>(null);
@@ -169,7 +170,7 @@ export default function OrganizerDashboard({ mode = "test" }: { mode?: string })
         if (policyRes) {
           setPolicy(policyRes);
           setLifecycle(policyRes.lifecycle ?? "active");
-          setOpening(policyRes.surveyOpenedAt ? toBangkokDateTimeLocal(new Date(policyRes.surveyOpenedAt)) : toBangkokDateTimeLocal(new Date()));
+          setOpening(policyRes.surveyOpenedAt ? toBangkokDateTimeLocal(new Date(policyRes.surveyOpenedAt)) : DEFAULT_SURVEY_OPEN_LOCAL);
           setEventEnd(policyRes.actualEndsAt ? toBangkokDateTimeLocal(new Date(policyRes.actualEndsAt)) : DEFAULT_EVENT_END_LOCAL);
         }
         setLastUpdated(
