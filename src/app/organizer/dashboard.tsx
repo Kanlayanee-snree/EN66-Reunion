@@ -105,6 +105,7 @@ export default function OrganizerDashboard({ mode = "test" }: { mode?: string })
   const [label, setLabel] = useState("");
   const [approved, setApproved] = useState(false);
   const [showReviewEditor, setShowReviewEditor] = useState(false);
+  const [labelMenuOpen, setLabelMenuOpen] = useState(false);
 
   const [eventEnd, setEventEnd] = useState(DEFAULT_EVENT_END_LOCAL);
   const [opening, setOpening] = useState(DEFAULT_SURVEY_OPEN_LOCAL);
@@ -253,6 +254,26 @@ export default function OrganizerDashboard({ mode = "test" }: { mode?: string })
     if (textQuestionFilter === "all") return allFreeText;
     return allFreeText.filter((item) => item.questionId === textQuestionFilter);
   }, [allFreeText, textQuestionFilter]);
+
+  const existingGroupLabels = useMemo(() => {
+    const unique = new Set<string>();
+    for (const r of reviews) {
+      if (r.questionId === reviewQuestion && r.label.trim()) unique.add(r.label.trim());
+    }
+    return [...unique].sort((a, b) => a.localeCompare(b, "th"));
+  }, [reviews, reviewQuestion]);
+
+  const filteredGroupLabels = useMemo(() => {
+    const q = label.trim().toLowerCase();
+    if (!q) return existingGroupLabels;
+    return existingGroupLabels.filter((item) => item.toLowerCase().includes(q));
+  }, [existingGroupLabels, label]);
+
+  const hasExactGroupMatch = useMemo(() => {
+    const q = label.trim().toLowerCase();
+    if (!q) return true;
+    return existingGroupLabels.some((item) => item.toLowerCase() === q);
+  }, [existingGroupLabels, label]);
 
   const totalTextPages = Math.max(1, Math.ceil(filteredFreeText.length / TEXT_PAGE_SIZE));
   const safeTextPage = Math.min(textPage, totalTextPages);
@@ -665,9 +686,63 @@ export default function OrganizerDashboard({ mode = "test" }: { mode?: string })
                       คำตอบต้นฉบับ
                       <input required value={original} onChange={(e) => setOriginal(e.target.value)} />
                     </label>
-                    <label>
-                      ชื่อกลุ่มที่ต้องการแสดง
-                      <input required value={label} onChange={(e) => setLabel(e.target.value)} />
+                    <label className="org-combobox-field">
+                      ชื่อกลุ่มที่ต้องการแสดง (พิมพ์ค้นหาหรือสร้างกลุ่มใหม่)
+                      <div className="org-combobox">
+                        <input
+                          required
+                          role="combobox"
+                          aria-expanded={labelMenuOpen}
+                          aria-autocomplete="list"
+                          aria-controls="org-group-listbox"
+                          placeholder="พิมพ์เพื่อค้นหากลุ่มเดิม หรือตั้งชื่อกลุ่มใหม่..."
+                          value={label}
+                          onFocus={() => setLabelMenuOpen(true)}
+                          onBlur={() => setTimeout(() => setLabelMenuOpen(false), 140)}
+                          onKeyDown={(e) => {
+                            if (e.key === "Escape") setLabelMenuOpen(false);
+                          }}
+                          onChange={(e) => {
+                            setLabel(e.target.value);
+                            setLabelMenuOpen(true);
+                          }}
+                        />
+                        {labelMenuOpen && (filteredGroupLabels.length > 0 || !hasExactGroupMatch) && (
+                          <ul id="org-group-listbox" role="listbox" className="org-combobox-list">
+                            {filteredGroupLabels.map((group) => (
+                              <li key={group} role="option" aria-selected={label.trim() === group}>
+                                <button
+                                  type="button"
+                                  className="org-combobox-option"
+                                  onMouseDown={(e) => {
+                                    e.preventDefault();
+                                    setLabel(group);
+                                    setLabelMenuOpen(false);
+                                  }}
+                                >
+                                  <span>{group}</span>
+                                  <small>กลุ่มที่มีอยู่แล้ว</small>
+                                </button>
+                              </li>
+                            ))}
+                            {!hasExactGroupMatch && label.trim() && (
+                              <li role="option" aria-selected={false}>
+                                <button
+                                  type="button"
+                                  className="org-combobox-option is-create"
+                                  onMouseDown={(e) => {
+                                    e.preventDefault();
+                                    setLabel(label.trim());
+                                    setLabelMenuOpen(false);
+                                  }}
+                                >
+                                  <span>+ สร้างกลุ่มใหม่: “{label.trim()}”</span>
+                                </button>
+                              </li>
+                            )}
+                          </ul>
+                        )}
+                      </div>
                     </label>
                   </div>
                   <label className="org-checkbox-row">
