@@ -177,34 +177,38 @@ export async function GET(req: NextRequest, context: { params: Promise<{ path: s
 
   try {
     const prisma = db(settings.dbUrl);
-    collectionOpen=!await collectionClosed(prisma,settings.mode==='production');
-    drawAvailable=collectionOpen&&!await prisma.drawClosure.findUnique({where:{id:'en66'},select:{id:true}});
-    const session = await prisma.browserSession.findUnique({
-      where: { tokenHash: hashCredential(token) },
-      select: {
-        expiresAt: true,
-        revokedAt: true,
-        participant: {
-          select: {
-            id: true,
-            major: true,
-            draw: { select: { participantId: true } },
+    const [closedCollection, drawClosureRow, session] = await Promise.all([
+      collectionClosed(prisma, settings.mode === "production"),
+      prisma.drawClosure.findUnique({ where: { id: "en66" }, select: { id: true } }),
+      prisma.browserSession.findUnique({
+        where: { tokenHash: hashCredential(token) },
+        select: {
+          expiresAt: true,
+          revokedAt: true,
+          participant: {
+            select: {
+              id: true,
+              major: true,
+              draw: { select: { participantId: true } },
+            },
           },
         },
-      },
-    });
+      }),
+    ]);
+    collectionOpen = !closedCollection;
+    drawAvailable = collectionOpen && !drawClosureRow;
     if (session && !session.revokedAt && session.expiresAt > new Date()) {
       sessionStatus = "active";
       participant = {
         major: session.participant.major,
         luckyDraw: Boolean(session.participant.draw),
       };
-      activeRun = await prisma.playthrough.findFirst({
-        where: { participantId: session.participant.id, questionnaireVersionId: catalogVersion, status: "draft" },
-        orderBy: { createdAt: "desc" },
-        select: { id: true, revision: true, seed: true, avatar: true, state: true },
-      });
-      const [accepted, completedRuns, storyRuns] = await Promise.all([
+      const [draftRun, accepted, completedRuns, storyRuns] = await Promise.all([
+        prisma.playthrough.findFirst({
+          where: { participantId: session.participant.id, questionnaireVersionId: catalogVersion, status: "draft" },
+          orderBy: { createdAt: "desc" },
+          select: { id: true, revision: true, seed: true, avatar: true, state: true },
+        }),
         prisma.acceptedResponse.findUnique({
           where: { participantId: session.participant.id },
           select: {
@@ -217,6 +221,7 @@ export async function GET(req: NextRequest, context: { params: Promise<{ path: s
         }),
         prisma.playthrough.findMany({where:{participantId:session.participant.id,status:"completed",kind:"story"},orderBy:{createdAt:"desc"},take:51,select:{id:true,seed:true,score:true,state:true,avatar:true}}),
       ]);
+      activeRun = draftRun;
       if (activeRun) {
         const state = activeRun.state as { isReplay?: boolean; baseAcceptedRunId?: string } | null;
         if (!state || (state.isReplay ? state.baseAcceptedRunId !== accepted?.playthrough.id : Boolean(accepted))) activeRun = null;

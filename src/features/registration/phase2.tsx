@@ -290,9 +290,9 @@ export function Phase2({ initialStage = "intro" }: { initialStage?: "intro" | "r
     )}
     {stage === "attachment" && <section className="phase2-attachment-stage" data-center-stage="action"><p className="phase2-attachment-caption">เพื่อน A ส่งไฟล์แนบ</p><button type="button" className="phase2-primary" onClick={() => setStage("registration")}>เปิด ENGR66 Guest Registration</button></section>}
     {stage === "registration" && checkingPersistence && (
-      <section className="phase2-card registration-card" role="status" aria-live="polite" style={{ textAlign: "center", paddingBlock: "2.25rem" }}>
-        <p className="phase2-kicker" style={{ margin: 0 }}>กำลังตรวจสอบข้อมูล...</p>
-      </section>
+      <div className="phase2-loader-wrap" role="status" aria-label="กำลังโหลด">
+        <span className="phase2-spinner" aria-hidden="true" />
+      </div>
     )}
     {stage === "registration" && !checkingPersistence && <section className="phase2-card registration-card"><p className="phase2-kicker">ENGR66 GUEST REGISTRATION</p><h1>ทำความรู้จักกันหน่อย</h1><p>ก่อนจะไปป่วนงานรวมรุ่น</p>{apiNotice && <p role="status" className="privacy">{apiNotice}</p>}{!browserDemoMode && <p className="privacy">หลังรีเฟรช เกมเล่นต่อได้โดยใช้คำเรียก “คุณ” แทนชื่อเดิม <a href="/privacy">จัดการข้อมูลและยกเลิก Lucky Draw</a></p>}<form onSubmit={event => void handleRegistrationSubmit(event)}>
       <label>{browserDemoMode ? "ชื่อสมมติหรือชื่อเล่นสมมติ" : "ชื่อหรือชื่อเล่น"} <small>{browserDemoMode ? "ใช้ชื่อสมมติเท่านั้น ข้อมูลอยู่ในหน่วยความจำของแท็บนี้" : "ใช้ในเกมเท่านั้น หากไม่ร่วม Lucky Draw จะไม่ส่งชื่อไปเซิร์ฟเวอร์"}</small><input autoComplete="off" required value={registration.name} onChange={event => { setApiError(""); setRegistration({ ...registration, name:event.target.value }); }} aria-invalid={registration.name.length > 0 && !displayNameValid(registration.name)} /></label>{registration.name.length > 0 && !displayNameValid(registration.name) && <p role="alert">ชื่อมีได้ไม่เกิน 80 ตัวอักษร และต้องไม่มีอักขระควบคุม</p>}
