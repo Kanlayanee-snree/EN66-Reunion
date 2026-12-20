@@ -117,7 +117,7 @@ export const localPlayer = {
       inflightSession = call<LocalSession | { mode: "memory-only" }>("session")
         .then((response) => {
           const val = response.mode === "memory-only" ? null : response;
-          cachedSession = { value: val, expiresAt: Date.now() + 30_000 };
+          cachedSession = { value: val, expiresAt: Date.now() + 600_000 };
           return val;
         })
         .finally(() => {

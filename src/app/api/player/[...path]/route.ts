@@ -123,7 +123,9 @@ export async function GET(req: NextRequest, context: { params: Promise<{ path: s
     }
   }
 
-  try{if(await personalAccessClosed(db(settings.dbUrl)))return json({error:'event_closed'},410);}catch{return json({error:'unavailable'},503);}
+  if (path.join("/") !== "session") {
+    try { if (await personalAccessClosed(db(settings.dbUrl))) return json({ error: "event_closed" }, 410); } catch { return json({ error: "unavailable" }, 503); }
+  }
 
   if (path[0] === "runs" && path.length === 2) {
     const token = credential(req);
@@ -177,24 +179,28 @@ export async function GET(req: NextRequest, context: { params: Promise<{ path: s
 
   try {
     const prisma = db(settings.dbUrl);
-    const [closedCollection, drawClosureRow, session] = await Promise.all([
+    const [closedAccess, closedCollection, drawClosureRow, session] = await Promise.all([
+      personalAccessClosed(prisma),
       collectionClosed(prisma, settings.mode === "production"),
       prisma.drawClosure.findUnique({ where: { id: "en66" }, select: { id: true } }),
-      prisma.browserSession.findUnique({
-        where: { tokenHash: hashCredential(token) },
-        select: {
-          expiresAt: true,
-          revokedAt: true,
-          participant: {
+      valid
+        ? prisma.browserSession.findUnique({
+            where: { tokenHash: hashCredential(token) },
             select: {
-              id: true,
-              major: true,
-              draw: { select: { participantId: true } },
+              expiresAt: true,
+              revokedAt: true,
+              participant: {
+                select: {
+                  id: true,
+                  major: true,
+                  draw: { select: { participantId: true } },
+                },
+              },
             },
-          },
-        },
-      }),
+          })
+        : Promise.resolve(null),
     ]);
+    if (closedAccess) return json({ error: "event_closed" }, 410);
     collectionOpen = !closedCollection;
     drawAvailable = collectionOpen && !drawClosureRow;
     if (session && !session.revokedAt && session.expiresAt > new Date()) {
@@ -238,7 +244,7 @@ export async function GET(req: NextRequest, context: { params: Promise<{ path: s
       valid = false;
     }
     if(sessionStatus!=="active"&&collectionOpen){
-      const bootstrap=await prisma.browserBootstrap.findUnique({where:{tokenHash:hashCredential(token)}});
+      const bootstrap=valid ? await prisma.browserBootstrap.findUnique({where:{tokenHash:hashCredential(token)}}) : null;
       if(!bootstrap || bootstrap.expiresAt<=new Date()){
         if(!await allowRequest(prisma,'bootstrap-global',3000))return json({error:'rate_limited'},429);
         token=(await issueRegistrationBootstrap(prisma)).token;valid=false;
