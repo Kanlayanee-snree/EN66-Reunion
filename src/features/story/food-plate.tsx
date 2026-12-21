@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { useEffect, useRef, useState, type CSSProperties, type MouseEvent } from "react";
+import { optionLabel } from "./option-labels";
 import type { AvatarConfig } from "../avatar/config";
 import { resolvePreparedPose } from "../character-playground/pose-assets";
 import { PreparedCharacter } from "../character-playground/prepared-character";
@@ -117,7 +118,7 @@ export function FoodMenuControls({
             onClick={(event) => handleSelect(option, event)}
           >
             {foodArt[option]?.file && <Image src={`/images/phase3/${foodArt[option].file}`} alt="" width={1536} height={1024} sizes="80px" />}
-            <span>{option}</span>
+            <span>{optionLabel(option)}</span>
           </button>
         ))}
       </div>
@@ -225,7 +226,7 @@ export function FoodPlate({ options, selected, onToggle, avatar, hideMenu = fals
           {options.map((option) => (
             <button type="button" key={option} data-food-option={option} aria-pressed={selected.includes(option)} onClick={(event) => toggle(option, event, false)}>
               {foodArt[option]?.file && <Image src={`/images/phase3/${foodArt[option].file}`} alt="" width={1536} height={1024} sizes="80px" />}
-              <span>{option}</span>
+              <span>{optionLabel(option)}</span>
             </button>
           ))}
         </div>

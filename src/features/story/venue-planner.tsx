@@ -1,4 +1,6 @@
 
+import { optionLabel } from "./option-labels";
+
 type VenuePlannerProps = {
   kind: "venue" | "area" | "transport";
   options: readonly string[];
@@ -197,7 +199,7 @@ export function VenuePlanner({ kind, options, selected, onSelect }: VenuePlanner
             ) : (
               <OptionIcon option={option} />
             )}
-            <span>{option}</span>
+            <span>{optionLabel(option)}</span>
           </button>
         ))}
       </div>

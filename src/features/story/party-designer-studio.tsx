@@ -2,6 +2,7 @@ import type { PublicPopularityResponse } from "../server/popularity";
 import { exclusiveOptions } from "./dream";
 import { DressCodeControls } from "./party-interactions";
 import { ThaiText } from "./thai-text";
+import { optionLabel } from "./option-labels";
 import { ThemeControls } from "./theme-controls";
 import { ThemeStageOverlay, resolveThemeVisual } from "./theme-stage";
 import { VenuePlanner, venueCaptions, venueImages } from "./venue-planner";
@@ -189,7 +190,7 @@ export function CombinedSchedulePlanner({
               aria-pressed={periodSelected === option}
               onClick={() => onSelectPeriod(option)}
             >
-              <ThaiText text={option} />
+              <ThaiText text={optionLabel(option)} />
             </button>
           ))}
         </div>
@@ -206,7 +207,7 @@ export function CombinedSchedulePlanner({
               aria-pressed={daysSelected.includes(option)}
               onClick={() => onToggleDay(option)}
             >
-              <ThaiText text={option} />
+              <ThaiText text={optionLabel(option)} />
             </button>
           ))}
         </div>
@@ -271,7 +272,7 @@ export function CombinedTravelPlanner({
                 data-exclusive={isExclusive ? "true" : undefined}
                 onClick={() => onToggleNeed(option)}
               >
-                <ThaiText text={option} />
+                <ThaiText text={optionLabel(option)} />
               </button>
             );
           })}

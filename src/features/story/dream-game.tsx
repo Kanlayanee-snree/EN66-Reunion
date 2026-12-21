@@ -36,11 +36,12 @@ import type { PublicPopularityResponse } from "../server/popularity";
 import { speakerToNpcId, type NpcId } from "./npc-sprites";
 import { activeQuestions, answerQuestion, behavioralScenarios, budgetValid, chooseEncounters, chooseRelationship, displaySceneOf, shouldOfferEncounter, initialDream, questions, relationshipOptions, sceneClock, sceneNames, recordEncounter, recordScenario, visitZone, chooseZoneAction, toggleSelection, exclusiveOptions, farewellCallback, priorityCallback, entranceCallback, partnerCallback, reopenAnswer, canAutoContinue, deriveEnding, deriveMission, deriveResult, nextDisplayQuestion, replayQuestion, startReplay, generatePlaythroughSeed, updatePlanningAnswer, zoneFriendCallback, deriveFriendships, deriveFriendArc, deriveEncounterConsequence, zoneFriends, type DreamState, type ScoringV24Result, type ScoringV25Result, type ScoringV26Result, type ScoringV27Result, type ZoneFriend } from "./dream";
 import { createPacer, type Speed } from "./pacing";
+import { OPTION_DISPLAY_LABELS } from "./option-labels";
 import { buildScenePreloadUrls, preloadAssets } from "../shared/asset-preload";
 import "../shared/en66-theme.css";
 import "./dream.css";
 
-const labels:Record<string,string> = {"300":"ไม่เกิน 300 บาท","500":"301–500 บาท","700":"501–700 บาท","1000":"701–1,000 บาท","1500":"1,001–1,500 บาท","2000":"1,501–2,000 บาท","2001+":"มากกว่า 2,000 บาท","decline":"ไม่สะดวกตอบ","น่าจะมา":"ไปแน่นอน","อาจมา ขึ้นกับเงื่อนไข":"อาจจะไป ขึ้นกับเงื่อนไข","ไม่น่ามา":"ไม่น่าไป"};
+const labels:Record<string,string> = {...OPTION_DISPLAY_LABELS,"300":"ไม่เกิน 300 บาท","500":"301–500 บาท","700":"501–700 บาท","1000":"701–1,000 บาท","1500":"1,001–1,500 บาท","2000":"1,501–2,000 บาท","2001+":"มากกว่า 2,000 บาท","decline":"ไม่สะดวกตอบ","น่าจะมา":"ไปแน่นอน","อาจมา ขึ้นกับเงื่อนไข":"อาจจะไป ขึ้นกับเงื่อนไข","ไม่น่ามา":"ไม่น่าไป"};
 const zoneOptions = questions.find(question => question.id === "zones")?.options ?? [];
 const activityScene = 4;
 
