@@ -103,11 +103,14 @@ export async function finalize(db:PrismaClient,token:string,runId:string,revisio
  return db.$transaction(async tx=>{
   const locked=await tx.$queryRaw<Array<{id:string}>>`SELECT id FROM "Participant" WHERE id = ${participantId}::uuid FOR UPDATE`;
   if(!locked.length)throw new Error("Unavailable");
-  const run=await tx.playthrough.findFirst({where:{id:runId,participantId}});if(!run)throw new Error("Unavailable");
-  const prior=await tx.finalizationOperation.findUnique({where:{playthroughId_key:{playthroughId:runId,key}}});
+  const [run, prior, version] = await Promise.all([
+   tx.playthrough.findFirst({where:{id:runId,participantId}}),
+   tx.finalizationOperation.findUnique({where:{playthroughId_key:{playthroughId:runId,key}}}),
+   tx.questionnaireVersion.findUniqueOrThrow({where:{id:catalogVersion}}),
+  ]);
+  if(!run)throw new Error("Unavailable");
   if(prior){if(prior.requestHash!==requestHash)throw new Error("Idempotency conflict");return finalResultSchema.parse(prior.result);}
   if(run.status!=="draft" || run.revision!==revision || run.questionnaireVersionId!==catalogVersion)throw new Error("Draft conflict");
-  const version=await tx.questionnaireVersion.findUniqueOrThrow({where:{id:catalogVersion}});
   if(version.contentHash!==catalogHash)throw new Error("Catalog version changed");
   const raw=storedStateSchema.parse(run.state);
   if(requireCheckpoint && (raw.checkpoint?.scene!==9 || (raw.isReplay && (!raw.checkpoint.replayEnergyDone || !raw.fictionalEnergy?.length))))throw new Error("Incomplete playthrough");
@@ -121,8 +124,10 @@ export async function finalize(db:PrismaClient,token:string,runId:string,revisio
   const scoreState={...state,planning:{...Object.fromEntries(Object.entries(state.planning).filter(([key])=>scoreKeys.has(key))),...(raw.isReplay && raw.fictionalEnergy?{energy:raw.fictionalEnergy}:{})}};
   const score=evaluatePersonalityV27(scoreState,activeStoryRelationship(scoreState)?.kind??null,run.seed);
   // Preserve exact IEEE-754 serialization: PostgreSQL JSONB numeric conversion can alter a last bit.
-  await tx.playthrough.update({where:{id:runId},data:{status:"completed",submittedAt:new Date(),score:json(JSON.stringify(score)),scoreInput:json({state:scoreState,seed:run.seed,questionnaireVersion:catalogVersion,catalogHash,scorerSourceHash}),scoringVersion:score.scoringVersion}});
-  const accepted=await tx.acceptedResponse.upsert({where:{participantId},create:{participantId,playthroughId:runId},update:{playthroughId:runId,revision:{increment:1}}});
+  const [, accepted] = await Promise.all([
+   tx.playthrough.update({where:{id:runId},data:{status:"completed",submittedAt:new Date(),score:json(JSON.stringify(score)),scoreInput:json({state:scoreState,seed:run.seed,questionnaireVersion:catalogVersion,catalogHash,scorerSourceHash}),scoringVersion:score.scoringVersion}}),
+   tx.acceptedResponse.upsert({where:{participantId},create:{participantId,playthroughId:runId},update:{playthroughId:runId,revision:{increment:1}}}),
+  ]);
   const result={runId,scoringVersion:score.scoringVersion,selectedPersonaId:score.selectedPersonaId,acceptedRevision:accepted.revision};
   await tx.finalizationOperation.create({data:{playthroughId:runId,key,requestHash,result:json(result)}});
   return result;

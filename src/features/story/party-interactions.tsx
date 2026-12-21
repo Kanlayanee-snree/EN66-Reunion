@@ -196,9 +196,9 @@ export function DressCodeControls({
 }
 
 /** Music choices share the scene's stage rather than rendering a second copy of its artwork. */
-function ConcertBoard({options,selected,onToggle,max,exclusive=[]}:Pick<Props,"options"|"selected"|"onToggle"|"max"|"exclusive">) {
+function ConcertBoard({options,selected,onToggle,max,labels={},exclusive=[]}:Pick<Props,"options"|"selected"|"onToggle"|"max"|"labels"|"exclusive">) {
   return <section className="concert-board" aria-label="เลือกเสียงเพลงสำหรับเวทีคืนนี้">
-    <div className="dream-options concert-choices">{options.map(option=><button type="button" key={option} aria-pressed={selected.includes(option)} disabled={Boolean(max && !selected.includes(option) && !exclusive.includes(option) && selected.length>=max)} onClick={()=>onToggle(option)}>{option}</button>)}</div>
+    <div className="dream-options concert-choices">{options.map(option=><button type="button" key={option} aria-pressed={selected.includes(option)} disabled={Boolean(max && !selected.includes(option) && !exclusive.includes(option) && selected.length>=max)} onClick={()=>onToggle(option)}>{labels[option] ?? option}</button>)}</div>
   </section>;
 }
 
@@ -273,7 +273,7 @@ export function CombinedBudgetPlanner({
 /** Visual interactions retain the original normalized question values. */
 export function PartyInteraction({kind,options,selected,onToggle,max,labels={},comfortable,exclusive=[]}:Props) {
   const stage=kind === "genres" || kind === "performance";
-  if (stage) return <ConcertBoard options={options} selected={selected} onToggle={onToggle} max={max} exclusive={exclusive} />;
+  if (stage) return <ConcertBoard options={options} selected={selected} onToggle={onToggle} max={max} labels={labels} exclusive={exclusive} />;
   return <div className={`party-interaction party-${kind}`}>
     {kind === "drinks" && <p>เลือกเครื่องดื่มที่อยากให้มีในงาน</p>}
     {kind === "budget_max" && !budgetValid(comfortable,selected[0]) && <p role="status">งบสูงสุดที่คุณเลือกต่ำกว่าช่วงที่คุณสบายใจ คุณเปลี่ยนช่วงใดช่วงหนึ่งได้</p>}

@@ -117,7 +117,6 @@ export function FoodMenuControls({
             aria-pressed={selected.includes(option)}
             onClick={(event) => handleSelect(option, event)}
           >
-            {foodArt[option]?.file && <Image src={`/images/phase3/${foodArt[option].file}`} alt="" width={1536} height={1024} sizes="80px" />}
             <span>{optionLabel(option)}</span>
           </button>
         ))}

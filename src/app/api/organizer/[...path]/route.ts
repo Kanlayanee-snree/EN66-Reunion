@@ -96,11 +96,17 @@ async function handle(req:NextRequest,context:{params:Promise<{path:string[]}>})
   }
   if(path==='review')return reply(await loadCategoryReview(db));
   if(path==='draw'||path==='draw-export'){
-   if(!await allowRequest(db,'organizer-draw:'+actor.id,10))return reply({error:'try_later'},429);
-   const [closed,policy]=await Promise.all([db.drawClosure.findUnique({where:{id:'en66'}}),db.eventPolicy.findUnique({where:{id:'en66'}})]);
+   const [allowed,closed,policy]=await Promise.all([
+    allowRequest(db,'organizer-draw:'+actor.id,10),
+    db.drawClosure.findUnique({where:{id:'en66'}}),
+    db.eventPolicy.findUnique({where:{id:'en66'}}),
+   ]);
+   if(!allowed)return reply({error:'try_later'},429);
    const deadline=retentionDeadline(policy??{});const unavailable=Boolean(closed||(deadline&&new Date()>=deadline.deadline));
-   const items=unavailable?[]:await db.drawEntry.findMany({skip:path==='draw-export'?undefined:(search.page-1)*25,take:path==='draw-export'?undefined:25,select:{name:true,major:true,digits:true},orderBy:{participantId:'asc'}});
-   await db.organizerAudit.create({data:{actorId:actor.id,action:path==='draw-export'?'draw_export':'draw_view'}});
+   const [items]=await Promise.all([
+    unavailable?Promise.resolve([]):db.drawEntry.findMany({skip:path==='draw-export'?undefined:(search.page-1)*25,take:path==='draw-export'?undefined:25,select:{name:true,major:true,digits:true},orderBy:{participantId:'asc'}}),
+    db.organizerAudit.create({data:{actorId:actor.id,action:path==='draw-export'?'draw_export':'draw_view'}}),
+   ]);
    if(path==='draw-export')return new NextResponse(safeCsv([['ชื่อ','สาขา','เลขท้ายสี่หลัก'],...items.map(item=>[item.name,item.major,item.digits])]),{headers:{'Content-Type':'text/csv; charset=utf-8','Content-Disposition':'attachment; filename="en66-draw.csv"','Cache-Control':'no-store','X-Robots-Tag':'noindex, nofollow'}});
    return reply({page:search.page,closed:unavailable,items});
   }
