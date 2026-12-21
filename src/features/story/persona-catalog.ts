@@ -97,7 +97,7 @@ export const personas = [
     id: "foodie",
     animal: "Mouse",
     name: "วิศวกรสายตัก",
-    tagline: "งานจะจบได้ แต่ของกินต้องไม่เหลือ",
+    tagline: "ฝันร้ายโรงทาน ของอร่อยต้องมาก่อน",
     description:
       "ภายนอกดูเหมือนคนอารมณ์ดีที่โฟกัสเรื่องกินและเรื่องง่าย ๆ รอบตัว แต่จริง ๆ แล้วคุณเป็นคนแสดงความรักและความห่วงใยผ่านการกระทำเล็ก ๆ มากกว่าคำพูดหวาน ๆ",
     traits: ["สายชิมตัวจริง", "มีน้ำใจ", "บริหารจานเก่ง"],
@@ -620,11 +620,25 @@ export function scorePersonas(state: DreamState, relationship: "friendship" | "r
 }
 
 const CLOSING_LINES: Record<string, string> = {
-  "ถ่ายภาพหมู่": "คืนนี้ก่อนแยกย้าย ยังไงก็ต้องมีรูปหมู่ติดเครื่องไว้หนึ่งใบ",
-  "ร้องเพลงด้วยกัน": "สุดท้ายก็คงลงเอยด้วยเพลงประจำรุ่นที่ร้องกันทั้งโต๊ะ",
-  "ฉายอวตารรวมในจินตนาการ": "ปิดคืนแบบมีลูกเล่นแปลกใหม่ให้เพื่อนจำไปอีกนาน",
-  "เต้นเพลงสุดท้าย": "ขอปล่อยพลังทิ้งท้ายบนฟลอร์ก่อนกลับบ้านแบบไม่ค้างคา",
-  "พักคุยกัน": "ก่อนแยกกันก็ขอนั่งคุยเก็บตกเบา ๆ กับเพื่อนที่คิดถึง",
+  "ถ่ายภาพหมู่": "ต้องมีรูปหมู่ติดเครื่องไว้สักใบ",
+  "ร้องเพลงด้วยกัน": "ร้องเพลงด้วยกันสักครั้งก่อนแยกย้าย",
+  "ฉายอวตารรวมในจินตนาการ": "รวมร่างอวตารขึ้นจอส่งท้ายคืนนี้",
+  "เต้นเพลงสุดท้าย": "สุดท้ายนี้พี่ขอแดนซ์ก่อนกลับบ้าน",
+  "พักคุยกัน": "ขอนั่งเมาท์เก็บตกก่อนแยกย้าย",
+};
+
+const CATERING_LINES: Record<string, string> = {
+  "บุฟเฟต์": "คืนนี้เตรียมรับมือกับฝันร้ายโรงทานได้เลย",
+  "โต๊ะจีน": "ช่วยกันหมุนโต๊ะเองแต่อบอุ่นพร้อมหน้า",
+  "ค็อกเทล": "ยืนถือแก้วเม้าท์ยาว ๆ เมื่อยนิดหน่อยก็คุ้ม",
+  "ซุ้มอาหาร": "ฟีลเดินตลาดนัดย่อม ๆ ชิมไปคุยไปทั้งคืน",
+};
+
+const DRINK_LINES: Record<string, string> = {
+  "ชาและกาแฟ": "ชากาแฟคมเข้ม ตามสไตล์คนเหล่ท่อ",
+  "น้ำเปล่าและน้ำอัดลม": "อัดลมซ่า ๆ สายหวานไม่ใช่สายแอล",
+  "ม็อกเทล": "ถือม็อกเทลแกลม ๆ ถ่ายรูปสวยไว้ก่อน",
+  "แอลกอฮอล์จ่ายแยกเมื่อกฎหมายอนุญาต": "ถึงจะบอกว่าเมารัก แต่ถ้าเมาจริงอย่าลืมกลับบ้านให้ถูกทางนะ",
 };
 
 const TABLE_CHALLENGE_LINES: Record<string, string> = {
@@ -639,8 +653,15 @@ export function resolvePersonaIdentity(
   profile: PersonaProfile,
   planning?: Partial<Record<string, readonly string[]>>,
 ): string {
+  if (profile.id === "foodie" && planning?.catering?.includes("บุฟเฟต์")) {
+    return `${profile.coreIdentity} ${CATERING_LINES["บุฟเฟต์"]}`;
+  }
   const closingPick = planning?.closing?.find((choice) => CLOSING_LINES[choice]);
   if (closingPick) return `${profile.coreIdentity} ${CLOSING_LINES[closingPick]}`;
+  const cateringPick = planning?.catering?.find((choice) => CATERING_LINES[choice]);
+  if (cateringPick) return `${profile.coreIdentity} ${CATERING_LINES[cateringPick]}`;
+  const drinkPick = planning?.drinks?.find((choice) => DRINK_LINES[choice]);
+  if (drinkPick) return `${profile.coreIdentity} ${DRINK_LINES[drinkPick]}`;
   const challengePick = planning?.table_challenge?.find((choice) => TABLE_CHALLENGE_LINES[choice]);
   if (challengePick) return `${profile.coreIdentity} ${TABLE_CHALLENGE_LINES[challengePick]}`;
   return profile.coreIdentity;
