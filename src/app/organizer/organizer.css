@@ -548,6 +548,17 @@
   position: relative;
 }
 
+.org-count-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #241f3b;
+  background: #f6cf8a;
+}
+
 .org-combobox {
   position: relative;
   width: 100%;

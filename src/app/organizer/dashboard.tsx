@@ -20,6 +20,7 @@ type FreeTextEntry = {
   original: string;
   label: string | null;
   approved: boolean;
+  count: number;
 };
 
 const TEXT_PAGE_SIZE = 5;
@@ -98,6 +99,7 @@ export default function OrganizerDashboard({ mode = "test" }: { mode?: string })
   const [page, setPage] = useState(1);
 
   const [pendingReviews, setPendingReviews] = useState<PendingReview[]>([]);
+  const [reviewCounts, setReviewCounts] = useState<Record<string, number>>({});
   const [truncated, setTruncated] = useState(false);
   const [reviews, setReviews] = useState<Review[]>([]);
   const [reviewQuestion, setReviewQuestion] = useState("theme");
@@ -167,6 +169,7 @@ export default function OrganizerDashboard({ mode = "test" }: { mode?: string })
         setData(overview);
         setReviews(reviewRes.items ?? []);
         setPendingReviews(reviewRes.pending ?? []);
+        setReviewCounts(reviewRes.counts ?? {});
         setTruncated(Boolean(reviewRes.truncated));
         if (policyRes) {
           setPolicy(policyRes);
@@ -233,6 +236,7 @@ export default function OrganizerDashboard({ mode = "test" }: { mode?: string })
         original: p.original,
         label: null,
         approved: false,
+        count: reviewCounts[`${p.questionId}\0${p.original}`] ?? 1,
       })),
       ...reviews.map((r) => ({
         key: `review:${r.id}`,
@@ -240,15 +244,17 @@ export default function OrganizerDashboard({ mode = "test" }: { mode?: string })
         original: r.original,
         label: r.label,
         approved: r.approved,
+        count: reviewCounts[`${r.questionId}\0${r.original}`] ?? 0,
       })),
     ];
     return merged.sort((a, b) => {
       if (a.approved !== b.approved) return a.approved ? 1 : -1;
+      if (b.count !== a.count) return b.count - a.count;
       const qCmp = a.questionId.localeCompare(b.questionId);
       if (qCmp !== 0) return qCmp;
       return a.original.localeCompare(b.original, "th");
     });
-  }, [pendingReviews, reviews]);
+  }, [pendingReviews, reviews, reviewCounts]);
 
   const filteredFreeText = useMemo(() => {
     if (textQuestionFilter === "all") return allFreeText;
@@ -609,6 +615,7 @@ export default function OrganizerDashboard({ mode = "test" }: { mode?: string })
                           <span className={`org-status-tag ${entry.approved ? "is-approved" : "is-pending"}`}>
                             {entry.approved ? "อนุมัติแล้ว" : "รอตรวจ"}
                           </span>
+                          <span className="org-count-tag">{entry.count} คน</span>
                         </div>
                         <p className="org-text-body">
                           “{entry.original}”

@@ -62,12 +62,17 @@ export async function loadCategoryReview(db:Prisma.TransactionClient){
  const reviewed=new Set(allReviews.map(i=>i.questionId+'\0'+i.original));
  const rows=await db.acceptedResponse.findMany({select:{playthrough:{select:{state:true}}}});
  const pending=new Map<string,{questionId:string;original:string}>();let truncated=false;
+ const counts:Record<string,number>={};
  for(const row of rows){
   const answers=(row.playthrough.state as {answers:Record<string,string[]>}).answers;
-  for(const q of questions.filter(q=>q.type==='text'))for(const original of answers[q.id]??[]){
-   const key=q.id+'\0'+original;if(reviewed.has(key)||pending.has(key))continue;
-   if(pending.size>=200){truncated=true;continue;}pending.set(key,{questionId:q.id,original});
+  for(const q of questions.filter(q=>q.type==='text')){
+   for(const original of new Set(answers[q.id]??[])){
+    const key=q.id+'\0'+original;
+    counts[key]=(counts[key]??0)+1;
+    if(reviewed.has(key)||pending.has(key))continue;
+    if(pending.size>=200){truncated=true;continue;}pending.set(key,{questionId:q.id,original});
+   }
   }
  }
- return {items,pending:[...pending.values()].sort((a,b)=>a.questionId.localeCompare(b.questionId)||a.original.localeCompare(b.original,'th')),truncated};
+ return {items,pending:[...pending.values()].sort((a,b)=>a.questionId.localeCompare(b.questionId)||a.original.localeCompare(b.original,'th')),truncated,counts};
 }
